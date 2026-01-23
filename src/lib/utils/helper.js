@@ -17,6 +17,8 @@ import { predictScores } from './helperFunctions/predictOptimalScore';
 import { getBrackets } from './helperFunctions/leagueBrackets';
 import { getBlogPosts, generateParagraph } from './helperFunctions/getBlogPosts';
 import { getLeagueStandings } from './helperFunctions/leagueStandings';
+import { getPlayerValues, mapSleeperToFantasyCalc, getPickValue } from './helperFunctions/playerValues';
+import { analyzeTrade, analyzeAllTrades, getManagerStats } from './helperFunctions/tradeAnalysis';
 
 export {
     enableBlog,
@@ -25,7 +27,7 @@ export {
     managers,
     getLeagueData,
     getLeagueTransactions,
-    getNflState, 
+    getNflState,
     getLeagueRosters,
     getLeagueTeamManagers,
     getLeagueMatchups,
@@ -54,4 +56,10 @@ export {
     parseDate,
     getAvatar,
     getTeamFromTeamManagers,
+    getPlayerValues,
+    mapSleeperToFantasyCalc,
+    getPickValue,
+    analyzeTrade,
+    analyzeAllTrades,
+    getManagerStats,
 }

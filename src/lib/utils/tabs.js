@@ -67,6 +67,11 @@ export const tabs = [
                 dest: '/records',
             },
             {
+                icon: 'analytics',
+                label: 'Trade Review',
+                dest: '/trade-review',
+            },
+            {
                 icon: 'history_edu',
                 label: 'Constitution',
                 dest: '/constitution',
