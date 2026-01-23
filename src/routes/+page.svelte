@@ -1,7 +1,7 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
-	import { getNflState, leagueName, getAwards, getLeagueTeamManagers, homepageText, managers, gotoManager, enableBlog, waitForAll } from '$lib/utils/helper';
-	import { Transactions, PowerRankings, HomePost} from '$lib/components';
+	import { getNflState, leagueName, getAwards, getLeagueTeamManagers, managers, gotoManager, enableBlog, waitForAll } from '$lib/utils/helper';
+	import { Transactions, PowerRankings, HomePost, LeagueHistorySummary } from '$lib/components';
 	import { getAvatarFromTeamManagers, getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
 
     const nflState = getNflState();
@@ -27,7 +27,7 @@
 
     .text {
         padding: 0 30px;
-        max-width: 620px;
+        max-width: 720px;
         margin: 0 auto;
     }
 
@@ -140,8 +140,8 @@
     <div id="main">
         <div class="text">
             <h6>{leagueName}</h6>
-            <!-- homepageText contains the intro text for your league, this gets edited in /src/lib/utils/leagueInfo.js -->
-            {@html homepageText }
+            <!-- League History Summary with dynamic content -->
+            <LeagueHistorySummary />
             <!-- Most recent Blog Post (if enabled) -->
             {#if enableBlog}
                 <HomePost />
