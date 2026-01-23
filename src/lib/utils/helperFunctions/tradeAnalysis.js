@@ -62,6 +62,9 @@ export const analyzeTrade = (trade, playerValues, playersInfo, drafts, leagueTea
 				// Use tiered pick value
 				const value = getPickValue(pickInfo.round, pickInfo.season, isFuture, tier);
 
+				// Try to resolve the pick to the player it became (for completed drafts)
+				const resolvedPlayer = resolvePickToPlayer(pickInfo, originalOwner, drafts, playersInfo);
+
 				let asset = {
 					type: 'pick',
 					season: pickInfo.season,
@@ -71,7 +74,8 @@ export const analyzeTrade = (trade, playerValues, playersInfo, drafts, leagueTea
 					value,
 					isFuture,
 					tier,
-					pickPosition: pickPosition?.position
+					pickPosition: pickPosition?.position,
+					resolvedPlayer // Will be null if draft not yet complete
 				};
 
 				sides[i].assets.push(asset);
@@ -100,6 +104,69 @@ export const analyzeTrade = (trade, playerValues, playersInfo, drafts, leagueTea
 		loser,
 		differential,
 		grade
+	};
+};
+
+/**
+ * Resolve a traded pick to the player it became (for completed drafts)
+ *
+ * @param {Object} pick - Pick info {season, round}
+ * @param {number|string} originalOwner - The roster ID of the team whose pick it originally was
+ * @param {Array} drafts - Previous drafts data (from getPreviousDrafts)
+ * @param {Object} playersInfo - Sleeper players data
+ * @returns {Object|null} - {playerId, name, position, team} or null if draft not complete
+ */
+export const resolvePickToPlayer = (pick, originalOwner, drafts, playersInfo) => {
+	if (!drafts || drafts.length === 0 || !originalOwner || !playersInfo) return null;
+
+	// Find the completed draft for this season
+	const draft = drafts.find(d => d.year === pick.season);
+	if (!draft || !draft.draft || !draft.draftOrder) return null;
+
+	const draftOrder = draft.draftOrder;
+
+	// Normalize originalOwner for comparison
+	const ownerNum = parseInt(originalOwner);
+	const ownerStr = String(originalOwner);
+
+	// Find the owner's slot position in the draft order
+	let slotIndex = -1;
+	for (let i = 0; i < draftOrder.length; i++) {
+		const slotOwner = draftOrder[i];
+		if (slotOwner === originalOwner || slotOwner === ownerNum || slotOwner === ownerStr ||
+			parseInt(slotOwner) === ownerNum || String(slotOwner) === ownerStr) {
+			slotIndex = i;
+			break;
+		}
+	}
+
+	if (slotIndex < 0) return null;
+
+	// Get the pick from the draft board
+	const roundIndex = pick.round - 1;
+	if (roundIndex < 0 || roundIndex >= draft.draft.length) return null;
+
+	const draftCell = draft.draft[roundIndex][slotIndex];
+	if (!draftCell || !draftCell.player) return null;
+
+	// Get player info
+	const playerId = draftCell.player;
+	const playerInfo = playersInfo[playerId];
+
+	if (!playerInfo) {
+		return {
+			playerId,
+			name: 'Unknown Player',
+			position: 'N/A',
+			team: 'FA'
+		};
+	}
+
+	return {
+		playerId,
+		name: `${playerInfo.fn} ${playerInfo.ln}`,
+		position: playerInfo.pos || 'N/A',
+		team: playerInfo.t || 'FA'
 	};
 };
 

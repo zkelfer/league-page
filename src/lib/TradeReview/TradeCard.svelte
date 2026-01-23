@@ -225,10 +225,46 @@
         font-weight: normal;
     }
 
-    .resolvedPlayer {
-        font-size: 0.75em;
+    .pickAssetRow {
+        border-bottom: none;
+        padding-bottom: 0.25em;
+        border-radius: 4px 4px 0 0;
+    }
+
+    .resolvedPlayerRow,
+    .draftPending {
+        background-color: var(--fff);
+        border-top: 1px dashed var(--ddd);
+        border-radius: 0 0 4px 4px;
+        margin-top: -0.5em;
+        padding-top: 0.4em;
+        padding-left: 0.75em;
+    }
+
+    .resolvedArrow {
+        color: var(--g666);
+        font-size: 1.1em;
+        margin-right: 0.4em;
+        opacity: 0.6;
+    }
+
+    .resolvedName {
         color: #00ceb8;
-        margin-top: 0.2em;
+    }
+
+    .pendingIcon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 0.5em;
+        border: 2px dashed var(--aaa);
+        background-color: var(--eee);
+        font-weight: bold;
+        font-size: 1.2em;
+        color: var(--g666);
     }
 
     .budgetAsset {
@@ -300,7 +336,7 @@
                                 <div class="assetValue">{formatValue(asset.value)}</div>
                             </div>
                         {:else if asset.type === 'pick'}
-                            <div class="asset">
+                            <div class="asset pickAssetRow">
                                 <div class="pickAsset {asset.tier || ''}">
                                     {asset.round}{getNumEnd(asset.round)}
                                 </div>
@@ -317,6 +353,25 @@
                                 </div>
                                 <div class="assetValue">{formatValue(asset.value)}</div>
                             </div>
+                            <!-- Show resolved player or draft status -->
+                            {#if asset.resolvedPlayer}
+                                <div class="asset resolvedPlayerRow">
+                                    <div class="resolvedArrow">&#8627;</div>
+                                    <div class="assetAvatar" style="{getAvatar(asset.resolvedPlayer.position, asset.resolvedPlayer.playerId)}; border-color: var(--{asset.resolvedPlayer.position})"></div>
+                                    <div class="assetInfo">
+                                        <div class="assetName resolvedName">{asset.resolvedPlayer.name}</div>
+                                        <div class="assetMeta">{asset.resolvedPlayer.position} - {asset.resolvedPlayer.team}</div>
+                                    </div>
+                                </div>
+                            {:else}
+                                <div class="asset draftPending">
+                                    <div class="resolvedArrow">&#8627;</div>
+                                    <div class="pendingIcon">?</div>
+                                    <div class="assetInfo">
+                                        <div class="assetMeta">Draft not complete</div>
+                                    </div>
+                                </div>
+                            {/if}
                         {:else if asset.type === 'budget'}
                             <div class="asset">
                                 <div class="pickAsset budgetAsset">$</div>
