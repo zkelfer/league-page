@@ -265,17 +265,15 @@ const digestTransaction = ({transaction, currentSeason}) => {
 
 		let move = new Array(transactionRosters.length).fill(null);
 
+		// roster_id is ALWAYS the original owner of the draft slot
+		// This is needed to resolve the pick to the player it became
 		move[transactionRosters.indexOf(pick.owner_id)] = {
 			type: "trade",
 			pick: {
 				season: pick.season,
 				round: pick.round,
-				original_owner: null,
+				original_owner: pick.roster_id,
 			},
-		}
-
-		if(pick.roster_id != pick.previous_owner_id) {
-			move[transactionRosters.indexOf(pick.owner_id)].pick.original_owner = pick.roster_id;
 		}
 
 		move[transactionRosters.indexOf(pick.previous_owner_id)] = "origin";

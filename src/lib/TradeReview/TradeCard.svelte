@@ -336,6 +336,7 @@
                                 <div class="assetValue">{formatValue(asset.value)}</div>
                             </div>
                         {:else if asset.type === 'pick'}
+                            {@const pickOwner = asset.originalOwner ? getTeamFromTeamManagers(leagueTeamManagers, asset.originalOwner, trade.season) : null}
                             <div class="asset pickAssetRow">
                                 <div class="pickAsset {asset.tier || ''}">
                                     {asset.round}{getNumEnd(asset.round)}
@@ -348,7 +349,11 @@
                                         {/if}
                                     </div>
                                     <div class="assetMeta">
-                                        {asset.isFuture ? 'Future pick' : 'Draft pick'}
+                                        {#if pickOwner}
+                                            {pickOwner.name}'s pick
+                                        {:else}
+                                            {asset.isFuture ? 'Future pick' : 'Draft pick'}
+                                        {/if}
                                     </div>
                                 </div>
                                 <div class="assetValue">{formatValue(asset.value)}</div>

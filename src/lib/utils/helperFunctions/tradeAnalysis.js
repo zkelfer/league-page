@@ -119,8 +119,9 @@ export const analyzeTrade = (trade, playerValues, playersInfo, drafts, leagueTea
 export const resolvePickToPlayer = (pick, originalOwner, drafts, playersInfo) => {
 	if (!drafts || drafts.length === 0 || !originalOwner || !playersInfo) return null;
 
-	// Find the completed draft for this season
-	const draft = drafts.find(d => d.year === pick.season);
+	// Find the completed draft for this season (handle string/number type mismatch)
+	const pickSeason = parseInt(pick.season);
+	const draft = drafts.find(d => parseInt(d.year) === pickSeason);
 	if (!draft || !draft.draft || !draft.draftOrder) return null;
 
 	const draftOrder = draft.draftOrder;
@@ -182,8 +183,9 @@ export const resolvePickToPlayer = (pick, originalOwner, drafts, playersInfo) =>
 export const getPickPosition = (pick, originalOwner, drafts) => {
 	if (!drafts || drafts.length === 0 || !originalOwner) return null;
 
-	// Find the draft for this season
-	const draft = drafts.find(d => d.year === pick.season);
+	// Find the draft for this season (handle string/number type mismatch)
+	const pickSeason = parseInt(pick.season);
+	const draft = drafts.find(d => parseInt(d.year) === pickSeason);
 	if (!draft || !draft.draftOrder) return null;
 
 	const draftOrder = draft.draftOrder;
