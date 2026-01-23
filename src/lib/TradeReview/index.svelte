@@ -1,24 +1,29 @@
 <script>
     import Select, { Option } from '@smui/select';
+    import Button from '@smui/button';
     import TradeCard from './TradeCard.svelte';
     import ManagerSummary from './ManagerSummary.svelte';
     import Pagination from '../Pagination.svelte';
-    import { analyzeAllTrades } from '$lib/utils/helperFunctions/tradeAnalysis';
+    import { analyzeAllTrades, analyzeTradeWithHindsight } from '$lib/utils/helperFunctions/tradeAnalysis';
     import { goto } from '$app/navigation';
 
     export let transactions, playersInfo, playerValues, drafts, leagueTeamManagers, selectedManager, selectedSeason;
 
     const perPage = 10;
     let page = 0;
+    let showHindsight = false;
 
     // Analyze all trades
-    const { analyzedTrades, managerStats } = analyzeAllTrades(
+    const { analyzedTrades: baseTrades, managerStats } = analyzeAllTrades(
         transactions,
         playerValues,
         playersInfo.players,
         drafts,
         leagueTeamManagers
     );
+
+    // Apply hindsight analysis to all trades
+    const analyzedTrades = baseTrades.map(trade => analyzeTradeWithHindsight(trade));
 
     // Get unique seasons from trades
     const seasons = [...new Set(analyzedTrades.map(t => t.season))].sort((a, b) => b - a);
@@ -199,6 +204,39 @@
         font-size: 0.9em;
     }
 
+    .hindsightToggle {
+        display: flex;
+        align-items: center;
+        background-color: var(--fff);
+        padding: 0.75em 1.25em;
+        border-radius: 4px;
+        border: 1px solid var(--ddd);
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .hindsightToggle:hover {
+        background-color: var(--eee);
+    }
+
+    .hindsightToggle.active {
+        background-color: #9c27b0;
+        border-color: #9c27b0;
+        color: white;
+    }
+
+    .hindsightInfo {
+        background-color: rgba(156, 39, 176, 0.1);
+        border: 1px solid #9c27b0;
+        border-radius: 8px;
+        padding: 0.75em 1em;
+        margin-bottom: 1.5em;
+        font-size: 0.9em;
+        color: #7b1fa2;
+    }
+
     @media (max-width: 600px) {
         .filters {
             flex-direction: column;
@@ -208,6 +246,10 @@
         .leaderboardTable th:nth-child(4),
         .leaderboardTable td:nth-child(4) {
             display: none;
+        }
+
+        .hindsightToggle {
+            justify-content: center;
         }
     }
 </style>
@@ -229,7 +271,20 @@
                 <Option value={season.toString()}>{season}</Option>
             {/each}
         </Select>
+
+        <button
+            class="hindsightToggle {showHindsight ? 'active' : ''}"
+            onclick={() => showHindsight = !showHindsight}
+        >
+            {showHindsight ? '🔮 Hindsight ON' : '📊 Standard Mode'}
+        </button>
     </div>
+
+    {#if showHindsight}
+        <div class="hindsightInfo">
+            <strong>Hindsight Mode:</strong> Showing actual player values for resolved draft picks instead of estimated pick values at trade time.
+        </div>
+    {/if}
 
     {#if selectedManager && selectedManagerStats}
         <div class="summarySection">
@@ -290,7 +345,7 @@
             <Pagination {perPage} total={totalTrades} bind:page={page} target={top} scroll={false} />
 
             {#each displayTrades as trade (trade.id)}
-                <TradeCard {trade} {leagueTeamManagers} playersInfo={playersInfo.players} />
+                <TradeCard {trade} {leagueTeamManagers} playersInfo={playersInfo.players} {showHindsight} />
             {/each}
 
             <Pagination {perPage} total={totalTrades} bind:page={page} target={top} scroll={true} />

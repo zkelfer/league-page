@@ -292,7 +292,7 @@
         <p>The highest scoring team each week wins <span class="highlight">$30</span>.</p>
 
         <h3 class="subSectionHeading">6.2 Shotgun + Forecast Requirement</h3>
-        <p>The <span class="highlight">2 lowest scoring teams</span> each week must submit a "Shotgun + Forecast" video to the Facebook group by the start of Sunday games.</p>
+        <p>The <span class="highlight">lowest scoring team</span> each week must submit a "Shotgun + Forecast" video to the Facebook group by the start of Sunday games.</p>
         <p>See Section 8 for penalties for late/missing videos.</p>
 
         <!-- Section 7: Playoffs & Payouts -->
@@ -323,7 +323,7 @@
         <p><span class="highlight">Tanking is not allowed.</span> All managers must field competitive lineups each week.</p>
 
         <h3 class="subSectionHeading">8.2 Shotgun + Forecast Enforcement</h3>
-        <p>The 2 lowest scoring teams each week must submit their "Shotgun + Forecast" video to the FB group before Sunday games begin.</p>
+        <p>The lowest scoring team each week must submit their "Shotgun + Forecast" video to the FB group before Sunday games begin.</p>
 
         <h3 class="subSectionHeading">8.3 Late Video Penalties</h3>
         <p>Failure to submit video on time results in escalating penalties:</p>

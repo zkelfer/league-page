@@ -4,6 +4,13 @@
     import { getLoserGrade } from '$lib/utils/helperFunctions/tradeAnalysis';
 
     export let trade, leagueTeamManagers, playersInfo;
+    export let showHindsight = false;
+
+    // Use hindsight values if available and enabled
+    $: activeWinner = showHindsight && trade.hindsight ? trade.hindsight.winner : trade.winner;
+    $: activeLoser = showHindsight && trade.hindsight ? trade.hindsight.loser : trade.loser;
+    $: activeGrade = showHindsight && trade.hindsight ? trade.hindsight.grade : trade.grade;
+    $: activeDifferential = showHindsight && trade.hindsight ? trade.hindsight.differential : trade.differential;
 
     const getGradeColor = (grade) => {
         switch (grade) {
@@ -271,6 +278,41 @@
         border-color: var(--Budget);
     }
 
+    .hindsightBadge {
+        background-color: #9c27b0;
+        color: white;
+        padding: 0.15em 0.5em;
+        border-radius: 3px;
+        font-size: 0.7em;
+        font-weight: bold;
+        margin-left: 0.5em;
+        vertical-align: middle;
+    }
+
+    .originalValue {
+        text-decoration: line-through;
+        color: var(--g666);
+        font-size: 0.8em;
+        margin-right: 0.3em;
+    }
+
+    .valueDiff {
+        font-size: 0.85em;
+        font-weight: 500;
+        padding: 0.2em 0.4em;
+        border-radius: 3px;
+    }
+
+    .valueDiff.positive {
+        color: #00ceb8;
+        background-color: rgba(0, 206, 184, 0.1);
+    }
+
+    .valueDiff.negative {
+        color: #c00;
+        background-color: rgba(204, 0, 0, 0.1);
+    }
+
     @media (max-width: 600px) {
         .sides {
             flex-direction: column;
@@ -289,10 +331,10 @@
 
 <div class="tradeCard">
     <div class="header">
-        <span class="date">{trade.date}</span>
-        {#if trade.winner}
-            <span class="gradeBadge" style="background-color: {getGradeColor(trade.grade)}">
-                {trade.grade}
+        <span class="date">{trade.date}{#if showHindsight} <span class="hindsightBadge">HINDSIGHT</span>{/if}</span>
+        {#if activeWinner}
+            <span class="gradeBadge" style="background-color: {getGradeColor(activeGrade)}">
+                {activeGrade}
             </span>
         {:else}
             <span class="gradeBadge" style="background-color: var(--g666)">
@@ -303,20 +345,21 @@
     <div class="sides">
         {#each trade.sides as side}
             {@const teamInfo = getTeamFromTeamManagers(leagueTeamManagers, side.rosterId, trade.season)}
-            {@const isWinner = trade.winner === side.rosterId}
-            {@const isLoser = trade.loser === side.rosterId}
-            {@const sideGrade = isWinner ? trade.grade : (isLoser ? getLoserGrade(trade.grade) : 'C')}
-            <div class="side {isWinner ? 'winner' : ''} {isLoser ? 'loser' : ''} {!trade.winner ? 'draw' : ''}">
+            {@const isWinner = activeWinner === side.rosterId}
+            {@const isLoser = activeLoser === side.rosterId}
+            {@const sideGrade = isWinner ? activeGrade : (isLoser ? getLoserGrade(activeGrade) : 'C')}
+            {@const displayValue = showHindsight && side.hindsightTotal !== undefined ? side.hindsightTotal : side.totalValue}
+            <div class="side {isWinner ? 'winner' : ''} {isLoser ? 'loser' : ''} {!activeWinner ? 'draw' : ''}">
                 <div class="sideHeader" onclick={() => gotoManager({year: trade.season, leagueTeamManagers, rosterID: side.rosterId})}>
                     <img class="avatar" src="{teamInfo.avatar}" alt="{teamInfo.name} avatar"/>
                     <div class="teamInfo">
                         <div class="teamName">{teamInfo.name}</div>
                         <div class="sideValue">
-                            {formatValue(side.totalValue)} value
+                            {formatValue(displayValue)} value
                             {#if isWinner}
-                                <span style="color: #00ceb8">+{formatValue(trade.differential)}</span>
+                                <span style="color: #00ceb8">+{formatValue(activeDifferential)}</span>
                             {:else if isLoser}
-                                <span style="color: #c00">-{formatValue(trade.differential)}</span>
+                                <span style="color: #c00">-{formatValue(activeDifferential)}</span>
                             {/if}
                         </div>
                     </div>
@@ -337,6 +380,8 @@
                             </div>
                         {:else if asset.type === 'pick'}
                             {@const pickOwner = asset.originalOwner ? getTeamFromTeamManagers(leagueTeamManagers, asset.originalOwner, trade.season) : null}
+                            {@const pickDisplayValue = showHindsight && asset.hindsightValue !== undefined ? asset.hindsightValue : asset.value}
+                            {@const valueDiff = asset.valueDiff || (asset.resolvedValue !== null ? asset.resolvedValue - asset.value : null)}
                             <div class="asset pickAssetRow">
                                 <div class="pickAsset {asset.tier || ''}">
                                     {asset.round}{getNumEnd(asset.round)}
@@ -356,7 +401,12 @@
                                         {/if}
                                     </div>
                                 </div>
-                                <div class="assetValue">{formatValue(asset.value)}</div>
+                                <div class="assetValue">
+                                    {#if showHindsight && asset.resolvedValue !== null}
+                                        <span class="originalValue">{formatValue(asset.value)}</span>
+                                    {/if}
+                                    {formatValue(pickDisplayValue)}
+                                </div>
                             </div>
                             <!-- Show resolved player or draft status -->
                             {#if asset.resolvedPlayer}
@@ -367,6 +417,13 @@
                                         <div class="assetName resolvedName">{asset.resolvedPlayer.name}</div>
                                         <div class="assetMeta">{asset.resolvedPlayer.position} - {asset.resolvedPlayer.team}</div>
                                     </div>
+                                    {#if showHindsight && valueDiff !== null}
+                                        <div class="valueDiff {valueDiff >= 0 ? 'positive' : 'negative'}">
+                                            {valueDiff >= 0 ? '+' : ''}{formatValue(valueDiff)}
+                                        </div>
+                                    {:else if asset.resolvedValue !== null}
+                                        <div class="assetValue">{formatValue(asset.resolvedValue)}</div>
+                                    {/if}
                                 </div>
                             {:else}
                                 <div class="asset draftPending">

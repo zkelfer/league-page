@@ -65,17 +65,25 @@ export const analyzeTrade = (trade, playerValues, playersInfo, drafts, leagueTea
 				// Try to resolve the pick to the player it became (for completed drafts)
 				const resolvedPlayer = resolvePickToPlayer(pickInfo, originalOwner, drafts, playersInfo);
 
+				// Get the current value of the resolved player (for hindsight analysis)
+				let resolvedValue = null;
+				if (resolvedPlayer) {
+					const resolvedPlayerData = mapSleeperToFantasyCalc(resolvedPlayer.playerId, playersInfo, playerValues);
+					resolvedValue = resolvedPlayerData?.value || 0;
+				}
+
 				let asset = {
 					type: 'pick',
 					season: pickInfo.season,
 					round: pickInfo.round,
 					originalOwner: originalOwner,
 					fromRoster: rosters[senderIndex],
-					value,
+					value,              // Estimated pick value at trade time
+					resolvedValue,      // Actual player value (null if draft not complete)
 					isFuture,
 					tier,
 					pickPosition: pickPosition?.position,
-					resolvedPlayer // Will be null if draft not yet complete
+					resolvedPlayer      // Will be null if draft not yet complete
 				};
 
 				sides[i].assets.push(asset);
@@ -351,6 +359,106 @@ export const getManagerStats = (analyzedTrades, rosterId, leagueTeamManagers) =>
 		worstTrade,
 		totalTrades: wins + losses + draws
 	};
+};
+
+/**
+ * Recalculate a trade using hindsight values (actual player values for resolved picks)
+ * @param {Object} trade - Analyzed trade object
+ * @returns {Object} - Trade with hindsight analysis added
+ */
+export const analyzeTradeWithHindsight = (trade) => {
+	// Create hindsight sides with recalculated values
+	const hindsightSides = trade.sides.map(side => {
+		let hindsightTotal = 0;
+
+		const hindsightAssets = side.assets.map(asset => {
+			if (asset.type === 'pick' && asset.resolvedValue !== null) {
+				// Use the actual player value instead of estimated pick value
+				hindsightTotal += asset.resolvedValue;
+				return {
+					...asset,
+					hindsightValue: asset.resolvedValue,
+					valueDiff: asset.resolvedValue - asset.value // Positive = pick was worth more than estimated
+				};
+			} else {
+				// For players and unresolved picks, use original value
+				hindsightTotal += asset.value;
+				return {
+					...asset,
+					hindsightValue: asset.value,
+					valueDiff: 0
+				};
+			}
+		});
+
+		return {
+			...side,
+			assets: hindsightAssets,
+			hindsightTotal
+		};
+	});
+
+	// Determine hindsight winner
+	const hindsightResult = determineWinnerFromTotals(hindsightSides.map(s => ({
+		rosterId: s.rosterId,
+		totalValue: s.hindsightTotal
+	})));
+
+	return {
+		...trade,
+		sides: hindsightSides,
+		hindsight: {
+			winner: hindsightResult.winner,
+			loser: hindsightResult.loser,
+			differential: hindsightResult.differential,
+			grade: hindsightResult.grade
+		}
+	};
+};
+
+/**
+ * Helper function to determine winner from side totals
+ * @param {Array} sides - Array of {rosterId, totalValue}
+ * @returns {Object} - Winner determination result
+ */
+const determineWinnerFromTotals = (sides) => {
+	if (sides.length !== 2) {
+		const sorted = [...sides].sort((a, b) => b.totalValue - a.totalValue);
+		return {
+			winner: sorted[0].rosterId,
+			loser: sorted[sorted.length - 1].rosterId,
+			differential: sorted[0].totalValue - sorted[sorted.length - 1].totalValue,
+			grade: calculateGrade(sorted[0].totalValue, sorted[sorted.length - 1].totalValue)
+		};
+	}
+
+	const [side1, side2] = sides;
+	const diff = side1.totalValue - side2.totalValue;
+
+	if (Math.abs(diff) < 500) {
+		return {
+			winner: null,
+			loser: null,
+			differential: Math.abs(diff),
+			grade: 'C'
+		};
+	}
+
+	if (diff > 0) {
+		return {
+			winner: side1.rosterId,
+			loser: side2.rosterId,
+			differential: diff,
+			grade: calculateGrade(side1.totalValue, side2.totalValue)
+		};
+	} else {
+		return {
+			winner: side2.rosterId,
+			loser: side1.rosterId,
+			differential: Math.abs(diff),
+			grade: calculateGrade(side2.totalValue, side1.totalValue)
+		};
+	}
 };
 
 /**
