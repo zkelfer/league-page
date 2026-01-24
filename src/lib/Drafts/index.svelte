@@ -5,7 +5,6 @@
 	import Draft from './Draft.svelte';
 	import GradedDraft from './GradedDraft.svelte';
 	import DraftGradeLeaderboard from './DraftGradeLeaderboard.svelte';
-	import DraftFacts from './DraftFacts.svelte';
 	import DraftMethodology from './DraftMethodology.svelte';
 	import { analyzeAllDrafts, getDraftName } from '$lib/utils/helperFunctions/draftAnalysis';
 
@@ -106,7 +105,7 @@
 		</div>
 
 		{#if showGrades && Object.keys(playerValues).length > 0}
-			{@const { analyzedDrafts, managerStats, draftFacts } = analyzeAllDrafts(previousDrafts, playerValues, players, leagueTeamManagers, [2021])}
+			{@const { analyzedDrafts, managerStats } = analyzeAllDrafts(previousDrafts, playerValues, players, leagueTeamManagers, [2021])}
 
 			<div class="methodology-toggle">
 				<Button
@@ -122,8 +121,6 @@
 			{/if}
 
 			<DraftGradeLeaderboard {managerStats} {leagueTeamManagers} />
-
-			<DraftFacts {draftFacts} {leagueTeamManagers} />
 
 			{#each analyzedDrafts as analyzedDraft}
 				<GradedDraft {analyzedDraft} {leagueTeamManagers} />
