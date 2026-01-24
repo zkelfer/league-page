@@ -1,9 +1,19 @@
 <script>
 	import { waitForAll } from '$lib/utils/helper';
-    import LinearProgress from '@smui/linear-progress';
-    import Draft from './Draft.svelte'; 
+	import LinearProgress from '@smui/linear-progress';
+	import Button, { Label } from '@smui/button';
+	import Draft from './Draft.svelte';
+	import GradedDraft from './GradedDraft.svelte';
+	import DraftGradeLeaderboard from './DraftGradeLeaderboard.svelte';
+	import { analyzeAllDrafts } from '$lib/utils/helperFunctions/draftAnalysis';
 
-    export let upcomingDraftData, previousDraftsData, leagueTeamManagersData, playersData;
+	export let upcomingDraftData, previousDraftsData, leagueTeamManagersData, playersData, playerValuesData;
+
+	let showGrades = false;
+
+	function toggleGrades() {
+		showGrades = !showGrades;
+	}
 </script>
 
 <style>
@@ -14,13 +24,32 @@
 		margin: 80px auto;
 	}
 
-    h4 {
-        text-align: center;
-    }
+	h4 {
+		text-align: center;
+	}
 
-    h6 {
-        text-align: center;
-    }
+	h6 {
+		text-align: center;
+	}
+
+	.toggle-container {
+		display: flex;
+		justify-content: center;
+		margin: 1em 0;
+	}
+
+	:global(.grade-toggle) {
+		min-width: 160px;
+	}
+
+	:global(.grade-toggle.active) {
+		background-color: var(--RB) !important;
+		color: white !important;
+	}
+
+	.section-divider {
+		margin: 2em 0;
+	}
 </style>
 
 
@@ -31,15 +60,15 @@
 		<LinearProgress indeterminate />
 	</div>
 {:then [upcomingDraft, leagueTeamManagers, {players}] }
-    <h4>Upcoming {upcomingDraft.year} Draft</h4>
-    <Draft draftData={upcomingDraft} {leagueTeamManagers} year={upcomingDraft.year} {players} />
+	<h4>Upcoming {upcomingDraft.year} Draft</h4>
+	<Draft draftData={upcomingDraft} {leagueTeamManagers} year={upcomingDraft.year} {players} />
 {:catch error}
 	<!-- promise was rejected -->
 	<p>Something went wrong: {error.message}</p>
 {/await}
 
 
-{#await waitForAll(previousDraftsData, leagueTeamManagersData, playersData) }
+{#await waitForAll(previousDraftsData, leagueTeamManagersData, playersData, playerValuesData) }
 	<hr />
 	<h4>Previous Drafts</h4>
 	<div class="loading">
@@ -47,15 +76,42 @@
 		<br />
 		<LinearProgress indeterminate />
 	</div>
-{:then [previousDrafts, leagueTeamManagers, {players}] }
+{:then [previousDrafts, leagueTeamManagers, {players}, {values: playerValues}] }
 	<!-- Don't display anything unless there are previous drafts -->
 	{#if previousDrafts.length}
-		<hr />
+		<hr class="section-divider" />
 		<h4>Previous Drafts</h4>
-		{#each previousDrafts as previousDraft}
-			<h6>{previousDraft.year} Draft</h6>
-			<Draft draftData={previousDraft} previous={true} {leagueTeamManagers} year={previousDraft.year} {players} />
-		{/each}
+
+		<div class="toggle-container">
+			<Button
+				class="grade-toggle {showGrades ? 'active' : ''}"
+				variant="outlined"
+				onclick={toggleGrades}
+			>
+				<Label>{showGrades ? 'Standard View' : 'Draft Grades'}</Label>
+			</Button>
+		</div>
+
+		{#if showGrades && Object.keys(playerValues).length > 0}
+			{@const { analyzedDrafts, managerStats } = analyzeAllDrafts(previousDrafts, playerValues, players, leagueTeamManagers)}
+
+			<DraftGradeLeaderboard {managerStats} {leagueTeamManagers} />
+
+			{#each analyzedDrafts as analyzedDraft}
+				<GradedDraft {analyzedDraft} {leagueTeamManagers} />
+			{/each}
+		{:else if showGrades}
+			<p style="text-align: center; color: #888;">Unable to load player values for grading.</p>
+			{#each previousDrafts as previousDraft}
+				<h6>{previousDraft.year} Draft</h6>
+				<Draft draftData={previousDraft} previous={true} {leagueTeamManagers} year={previousDraft.year} {players} />
+			{/each}
+		{:else}
+			{#each previousDrafts as previousDraft}
+				<h6>{previousDraft.year} Draft</h6>
+				<Draft draftData={previousDraft} previous={true} {leagueTeamManagers} year={previousDraft.year} {players} />
+			{/each}
+		{/if}
 	{/if}
 {:catch error}
 	<!-- promise was rejected -->

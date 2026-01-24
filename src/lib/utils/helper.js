@@ -19,6 +19,7 @@ import { getBlogPosts, generateParagraph } from './helperFunctions/getBlogPosts'
 import { getLeagueStandings } from './helperFunctions/leagueStandings';
 import { getPlayerValues, mapSleeperToFantasyCalc, getPickValue } from './helperFunctions/playerValues';
 import { analyzeTrade, analyzeAllTrades, getManagerStats, resolvePickToPlayer, getPickPosition, analyzeTradeWithHindsight } from './helperFunctions/tradeAnalysis';
+import { analyzeDraft, analyzeAllDrafts, getManagerDraftStats, calculatePickGrade, getGradeColor, formatValue } from './helperFunctions/draftAnalysis';
 
 export {
     enableBlog,
@@ -65,4 +66,10 @@ export {
     resolvePickToPlayer,
     getPickPosition,
     analyzeTradeWithHindsight,
+    analyzeDraft,
+    analyzeAllDrafts,
+    getManagerDraftStats,
+    calculatePickGrade,
+    getGradeColor,
+    formatValue,
 }

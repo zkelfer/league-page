@@ -1,0 +1,145 @@
+<script>
+	import { Row, Cell } from '@smui/data-table';
+	import { getGradeColor, formatValue } from '$lib/utils/helperFunctions/draftAnalysis';
+
+	export let roundPicks;
+	export let row;
+	export let draftType;
+</script>
+
+<style>
+	:global(.gradedDraftCell) {
+		position: relative;
+	}
+
+	:global(.gradeAPlus) { background-color: rgba(0, 206, 184, 0.15); }
+	:global(.gradeA) { background-color: rgba(0, 206, 184, 0.1); }
+	:global(.gradeB) { background-color: rgba(88, 167, 255, 0.1); }
+	:global(.gradeC) { background-color: rgba(153, 153, 153, 0.08); }
+	:global(.gradeD) { background-color: rgba(255, 174, 88, 0.15); }
+	:global(.gradeF) { background-color: rgba(255, 90, 90, 0.15); }
+	:global(.gradeNA) { background-color: rgba(204, 204, 204, 0.1); }
+
+	.pick-info {
+		position: absolute;
+		top: 0.2em;
+		left: 0.3em;
+		font-style: italic;
+		color: #666;
+		font-size: 0.95em;
+	}
+
+	.grade-badge {
+		position: absolute;
+		top: 0.2em;
+		right: 0.3em;
+		padding: 1px 5px;
+		border-radius: 3px;
+		font-weight: bold;
+		font-size: 0.85em;
+		color: white;
+		text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+	}
+
+	.playerAvatar {
+		display: inline-block;
+		position: absolute;
+		transform: translate(-50%, -50%);
+		left: 50%;
+		top: 38%;
+		height: 25px;
+		width: 25px;
+		background-position: center;
+		border-radius: 100%;
+		background-repeat: no-repeat;
+		background-size: auto 25px;
+	}
+
+	.name {
+		display: block;
+		width: 100%;
+		text-align: center;
+		position: absolute;
+		left: 0;
+		white-space: break-spaces;
+		line-height: 1em;
+		bottom: 1.8em;
+		color: rgba(0, 0, 0, 0.87);
+	}
+
+	.value-display {
+		display: block;
+		width: 100%;
+		text-align: center;
+		position: absolute;
+		left: 0;
+		bottom: 0.4em;
+		font-size: 0.9em;
+	}
+
+	.actual-value {
+		color: var(--g444);
+		font-weight: 500;
+	}
+
+	.voe {
+		font-size: 0.85em;
+		margin-left: 2px;
+	}
+
+	.voe-positive {
+		color: var(--RB);
+	}
+
+	.voe-negative {
+		color: #ff5a5a;
+	}
+
+	.voe-neutral {
+		color: var(--g999);
+	}
+</style>
+
+<Row>
+	{#each roundPicks as pick}
+		{#if pick}
+			{@const gradeClass = pick.grade === 'A+' ? 'gradeAPlus' : pick.grade === 'A' ? 'gradeA' : pick.grade === 'B' ? 'gradeB' : pick.grade === 'C' ? 'gradeC' : pick.grade === 'D' ? 'gradeD' : pick.grade === 'F' ? 'gradeF' : 'gradeNA'}
+			<Cell class="gradedDraftCell {gradeClass}">
+				<span class="pick-info">
+					{#if draftType === 'auction' && pick.auctionAmount}
+						${pick.auctionAmount}
+					{:else}
+						{row}.{pick.pickInRound}
+					{/if}
+				</span>
+
+				<span class="grade-badge" style="background-color: {getGradeColor(pick.grade)}">
+					{pick.grade}
+				</span>
+
+				<div
+					class="playerAvatar"
+					style="{pick.position === 'DEF' ? `background-image: url(https://sleepercdn.com/images/team_logos/nfl/${pick.playerId.toLowerCase()}.png)` : `background-image: url(https://sleepercdn.com/content/nfl/players/thumb/${pick.playerId}.jpg), url(https://sleepercdn.com/images/v2/icons/player_default.webp)`}"
+				></div>
+
+				<div class="name">
+					{pick.playerName}
+					{#if pick.position !== 'DEF'}
+						({pick.team})
+					{/if}
+				</div>
+
+				<div class="value-display">
+					<span class="actual-value">{formatValue(pick.actualValue)}</span>
+					{#if pick.grade !== 'N/A'}
+						<span class="voe {pick.voe > 0 ? 'voe-positive' : pick.voe < 0 ? 'voe-negative' : 'voe-neutral'}">
+							{pick.voe >= 0 ? '+' : ''}{formatValue(pick.voe)}
+						</span>
+					{/if}
+				</div>
+			</Cell>
+		{:else}
+			<Cell class="gradedDraftCell gradeNA">&nbsp;</Cell>
+		{/if}
+	{/each}
+</Row>
