@@ -3,12 +3,16 @@
 	import GradedDraftRow from './GradedDraftRow.svelte';
 	import { gotoManager } from '$lib/utils/helper';
 	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import { getGradeColor, formatValue } from '$lib/utils/helperFunctions/draftAnalysis';
+	import { getGradeColor, formatValue, getDraftName, getDraftTypeDisplay } from '$lib/utils/helperFunctions/draftAnalysis';
 
 	export let analyzedDraft;
 	export let leagueTeamManagers;
 
 	const { year, draftType, draftOrder, gradedPicks, teamData } = analyzedDraft;
+
+	// Format draft name based on year
+	$: draftName = getDraftName(year);
+	$: draftTypeDisplay = getDraftTypeDisplay(year);
 </script>
 
 <style>
@@ -83,7 +87,7 @@
 
 	:global(.gradedDraftBoard td) {
 		border-right: 1px solid #ddd;
-		height: 8em;
+		height: 10em;
 		font-size: 0.7em;
 	}
 
@@ -116,11 +120,11 @@
 </style>
 
 <div class="draft-header">
-	<h6 class="draft-title">{year} Draft</h6>
+	<h6 class="draft-title">{draftName}</h6>
 	<div class="draft-summary">
 		<span class="summary-item">
 			<span class="summary-label">Type:</span>
-			<span>{draftType === 'auction' ? 'Auction' : 'Snake'}</span>
+			<span>{draftTypeDisplay}</span>
 		</span>
 	</div>
 </div>
@@ -156,7 +160,7 @@
 	</Head>
 	<Body>
 		{#each gradedPicks as roundPicks, row}
-			<GradedDraftRow {roundPicks} row={row + 1} {draftType} />
+			<GradedDraftRow {roundPicks} row={row + 1} {draftType} {leagueTeamManagers} {year} />
 		{/each}
 	</Body>
 </DataTable>

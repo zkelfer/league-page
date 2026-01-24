@@ -57,6 +57,11 @@ export const tabs = [
                 dest: '/drafts',
             },
             {
+                icon: 'insights',
+                label: 'Draft Analytics',
+                dest: '/draft-analytics',
+            },
+            {
                 icon: 'emoji_events',
                 label: 'Trophy Room',
                 dest: '/awards',

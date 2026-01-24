@@ -5,7 +5,7 @@ export async function load({ fetch }) {
     const previousDraftsData = getPreviousDrafts();
     const leagueTeamManagersData = getLeagueTeamManagers();
     const playersData = loadPlayers(fetch);
-    const playerValuesData = getPlayerValues();
+    const playerValuesData = getPlayerValues(fetch);
 
     return {
         upcomingDraftData,

@@ -5,14 +5,21 @@
 	import Draft from './Draft.svelte';
 	import GradedDraft from './GradedDraft.svelte';
 	import DraftGradeLeaderboard from './DraftGradeLeaderboard.svelte';
-	import { analyzeAllDrafts } from '$lib/utils/helperFunctions/draftAnalysis';
+	import DraftFacts from './DraftFacts.svelte';
+	import DraftMethodology from './DraftMethodology.svelte';
+	import { analyzeAllDrafts, getDraftName } from '$lib/utils/helperFunctions/draftAnalysis';
 
 	export let upcomingDraftData, previousDraftsData, leagueTeamManagersData, playersData, playerValuesData;
 
 	let showGrades = false;
+	let showMethodology = false;
 
 	function toggleGrades() {
 		showGrades = !showGrades;
+	}
+
+	function toggleMethodology() {
+		showMethodology = !showMethodology;
 	}
 </script>
 
@@ -49,6 +56,12 @@
 
 	.section-divider {
 		margin: 2em 0;
+	}
+
+	.methodology-toggle {
+		display: flex;
+		justify-content: center;
+		margin: 0.5em 0;
 	}
 </style>
 
@@ -93,9 +106,24 @@
 		</div>
 
 		{#if showGrades && Object.keys(playerValues).length > 0}
-			{@const { analyzedDrafts, managerStats } = analyzeAllDrafts(previousDrafts, playerValues, players, leagueTeamManagers)}
+			{@const { analyzedDrafts, managerStats, draftFacts } = analyzeAllDrafts(previousDrafts, playerValues, players, leagueTeamManagers, [2021])}
+
+			<div class="methodology-toggle">
+				<Button
+					variant="text"
+					onclick={toggleMethodology}
+				>
+					<Label>{showMethodology ? 'Hide' : 'Show'} Grading Methodology</Label>
+				</Button>
+			</div>
+
+			{#if showMethodology}
+				<DraftMethodology />
+			{/if}
 
 			<DraftGradeLeaderboard {managerStats} {leagueTeamManagers} />
+
+			<DraftFacts {draftFacts} {leagueTeamManagers} />
 
 			{#each analyzedDrafts as analyzedDraft}
 				<GradedDraft {analyzedDraft} {leagueTeamManagers} />
@@ -103,12 +131,12 @@
 		{:else if showGrades}
 			<p style="text-align: center; color: #888;">Unable to load player values for grading.</p>
 			{#each previousDrafts as previousDraft}
-				<h6>{previousDraft.year} Draft</h6>
+				<h6>{getDraftName(previousDraft.year)}</h6>
 				<Draft draftData={previousDraft} previous={true} {leagueTeamManagers} year={previousDraft.year} {players} />
 			{/each}
 		{:else}
 			{#each previousDrafts as previousDraft}
-				<h6>{previousDraft.year} Draft</h6>
+				<h6>{getDraftName(previousDraft.year)}</h6>
 				<Draft draftData={previousDraft} previous={true} {leagueTeamManagers} year={previousDraft.year} {players} />
 			{/each}
 		{/if}

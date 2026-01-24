@@ -1,10 +1,13 @@
 <script>
 	import { Row, Cell } from '@smui/data-table';
 	import { getGradeColor, formatValue } from '$lib/utils/helperFunctions/draftAnalysis';
+	import { getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
 
 	export let roundPicks;
 	export let row;
 	export let draftType;
+	export let leagueTeamManagers;
+	export let year;
 </script>
 
 <style>
@@ -26,7 +29,21 @@
 		left: 0.3em;
 		font-style: italic;
 		color: #666;
-		font-size: 0.95em;
+		font-size: 0.9em;
+		z-index: 2;
+	}
+
+	.team-name {
+		position: absolute;
+		top: 1.4em;
+		left: 0.3em;
+		font-size: 0.75em;
+		color: #555;
+		max-width: 70%;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		z-index: 2;
 	}
 
 	.grade-badge {
@@ -46,13 +63,14 @@
 		position: absolute;
 		transform: translate(-50%, -50%);
 		left: 50%;
-		top: 38%;
+		top: 45%;
 		height: 25px;
 		width: 25px;
 		background-position: center;
 		border-radius: 100%;
 		background-repeat: no-repeat;
 		background-size: auto 25px;
+		z-index: 1;
 	}
 
 	.name {
@@ -112,6 +130,8 @@
 						{row}.{pick.pickInRound}
 					{/if}
 				</span>
+
+				<span class="team-name">{getTeamNameFromTeamManagers(leagueTeamManagers, pick.rosterId, year)}</span>
 
 				<span class="grade-badge" style="background-color: {getGradeColor(pick.grade)}">
 					{pick.grade}

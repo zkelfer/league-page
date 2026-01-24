@@ -7,10 +7,10 @@
 	export let managerStats;
 	export let leagueTeamManagers;
 
-	// Sort managers by average VOE (best drafters first)
+	// Sort managers by total value (best drafters first)
 	$: sortedManagers = Object.values(managerStats)
 		.filter(m => m.drafts > 0)
-		.sort((a, b) => b.avgVOE - a.avgVOE);
+		.sort((a, b) => b.totalValue - a.totalValue);
 </script>
 
 <style>

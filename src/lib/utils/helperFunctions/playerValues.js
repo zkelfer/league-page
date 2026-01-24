@@ -8,9 +8,10 @@ const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
 /**
  * Fetch current dynasty player values from FantasyCalc API
+ * @param {Function} fetchFn - Optional fetch function (for SSR compatibility)
  * @returns {Promise<{values: Object, stale: boolean}>}
  */
-export const getPlayerValues = async () => {
+export const getPlayerValues = async (fetchFn = fetch) => {
 	const storeVal = get(playerValuesStore);
 
 	if (storeVal && Object.keys(storeVal).length > 0) {
@@ -31,9 +32,8 @@ export const getPlayerValues = async () => {
 
 	// Fetch fresh data from FantasyCalc
 	try {
-		const response = await fetch(
-			'https://api.fantasycalc.com/values/current?isDynasty=true&numQbs=1&numTeams=12&ppr=0.5',
-			{ compress: true }
+		const response = await fetchFn(
+			'https://api.fantasycalc.com/values/current?isDynasty=true&numQbs=1&numTeams=12&ppr=0.5'
 		);
 
 		if (!response.ok) {
