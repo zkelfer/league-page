@@ -25,13 +25,23 @@ export async function POST({request, params}) {
     const authorID = params.id;
     const {comment, postID} = await request.json();
 
+    if (!comment || typeof comment !== 'string' || comment.trim().length === 0) {
+        throw error(400, "Comment is required");
+    }
+    if (!postID || typeof postID !== 'string') {
+        throw error(400, "Post ID is required");
+    }
+
     const leagueTeamManagers = await getLeagueTeamManagers();
 
     const author = validateID(leagueTeamManagers, authorID);
 
     if(!author) {
-        throw error(500, "Invalid author");
+        throw error(400, "Invalid author");
     }
+
+    // Strip HTML tags to prevent stored XSS
+    const sanitizedComment = comment.trim().replace(/<[^>]*>/g, '');
 
     let fields = {
         "blogID": {},
@@ -40,7 +50,7 @@ export async function POST({request, params}) {
     };
 
     fields.blogID[lang] = postID;
-    fields.comment[lang] = comment;
+    fields.comment[lang] = sanitizedComment;
     fields.author[lang] = author;
 
     const newComment = await environment.createEntry('blog_comment', {fields})
