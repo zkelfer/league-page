@@ -89,6 +89,17 @@ Generate a custom league page for your Sleeper fantasy football league in just a
     - For more detailed instructions, follow the [Training Wheels blog instructions](https://github.com/nmelhado/league-page/blob/master/TRAINING_WHEELS.md#iii-add-a-blog)
     - Finally, set `enableBlog` to true in `src/lib/utils/leagueInfo.js`
 - Customize your league constitution `/src/routes/constitution/index.svelte` (remember to adjust the table of contents accordingly)
+
+-----------
+## Development Tools
+
+### GitHub Copilot
+Want to speed up your League Page development with AI assistance? Check out our [**GitHub Copilot Cost and Usage Guide**](./COPILOT_GUIDE.md) to learn about:
+- Pricing tiers ($10/month individual, FREE for students)
+- How to use Copilot with this Svelte/SvelteKit project
+- Cost-benefit analysis and ROI calculator
+- Tips for maximizing value
+
 -----------
 ## For local developing [npm](https://docs.npmjs.com/getting-started/what-is-npm):
 

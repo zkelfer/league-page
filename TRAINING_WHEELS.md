@@ -245,6 +245,17 @@ Generate a custom league page for your Sleeper fantasy football league in just a
 - If you want to add analytics, go to the [Analytics page in Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%5Bproject%5D%2Fanalytics&title=Open+Web+Analytics) and turn them on! They will start tracking after the next deployment.
 - If  you want to delve further, you can also edit your league constitution page `/src/routes/constitution/+page.svelte`
     - This page is primarily HTML, so you can edit this in a similar way to how you edited the homepage
+
+### Want AI assistance for customization?
+- **GitHub Copilot** can help you code faster and add custom features to your league page
+- See the [**GitHub Copilot Cost and Usage Guide**](./COPILOT_GUIDE.md) to learn:
+  - How much it costs ($10/month, FREE for students)
+  - Whether it's worth it for your needs
+  - How to use it with this project
+- **Recommended for**: Adding custom features, learning JavaScript/Svelte, or making frequent updates
+
+---
+
 - If you and your league like League Page, please consider <b><a href="https://www.buymeacoffee.com/nmelhado" target="_blank">donating</a></b> (and encouraging your league-mates to too!)
 <div align="center">
     <a href="https://www.buymeacoffee.com/nmelhado" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-green.png" alt="Buy Me A Coffee" style="height: 60px !important; width: 217px !important;" width="217px" height="60px" ></a>
