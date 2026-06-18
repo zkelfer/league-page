@@ -8,16 +8,22 @@ export const tabs = [
         key: 'home',
     },
     {
-        icon: 'sports',
-        label: 'Matchups',
-        dest: '/matchups',
-        key: 'matchups',
-    },
-    {
-        icon: 'leaderboard',
-        label: 'Standings',
-        dest: '/standings',
-        key: 'standings',
+        icon: 'scoreboard',
+        label: 'Schedule',
+        nest: true,
+        key: 'schedule',
+        children: [
+            {
+                icon: 'sports',
+                label: 'Matchups',
+                dest: '/matchups',
+            },
+            {
+                icon: 'leaderboard',
+                label: 'Standings',
+                dest: '/standings',
+            },
+        ],
     },
     {
         icon: 'groups',
@@ -35,19 +41,48 @@ export const tabs = [
                 label: 'Power Rankings',
                 dest: '/power-rankings',
             },
+            {
+                icon: 'local_fire_department',
+                label: 'Rivalry',
+                dest: '/rivalry',
+            },
         ],
     },
     {
         icon: 'view_comfy',
         label: 'Drafts',
-        dest: '/drafts',
-        key: 'drafts',
+        nest: true,
+        key: 'drafts_group',
+        children: [
+            {
+                icon: 'view_comfy',
+                label: 'Drafts',
+                dest: '/drafts',
+            },
+            {
+                icon: 'insights',
+                label: 'Draft Analytics',
+                dest: '/draft-analytics',
+            },
+        ],
     },
     {
         icon: 'swap_horiz',
         label: 'Trades & Waivers',
-        dest: '/transactions',
-        key: 'transactions',
+        nest: true,
+        key: 'trades',
+        children: [
+            {
+                icon: 'swap_horiz',
+                label: 'Trades & Waivers',
+                dest: '/transactions',
+            },
+            {
+                icon: 'analytics',
+                label: 'Trade Review',
+                dest: '/trade-review',
+            },
+        ],
     },
     {
         icon: 'article',
@@ -56,7 +91,7 @@ export const tabs = [
         key: 'blog',
     },
     {
-        icon: 'view_comfy',
+        icon: 'menu_book',
         label: 'League Info',
         nest: true,
         key: 'league_info',
@@ -65,21 +100,6 @@ export const tabs = [
                 icon: 'groups',
                 label: 'Managers',
                 dest: '/managers',
-            },
-            {
-                icon: 'local_fire_department',
-                label: 'Rivalry',
-                dest: '/rivalry',
-            },
-            {
-                icon: 'insights',
-                label: 'Draft Analytics',
-                dest: '/draft-analytics',
-            },
-            {
-                icon: 'grid_on',
-                label: 'Head-to-Head',
-                dest: '/head-to-head',
             },
             {
                 icon: 'emoji_events',
@@ -92,14 +112,14 @@ export const tabs = [
                 dest: '/records',
             },
             {
-                icon: 'analytics',
-                label: 'Trade Review',
-                dest: '/trade-review',
-            },
-            {
                 icon: 'history_edu',
                 label: 'Constitution',
                 dest: '/constitution',
+            },
+            {
+                icon: 'lightbulb',
+                label: 'Resources',
+                dest: '/resources',
             },
             {
                 icon: 'sports_football',
@@ -107,11 +127,5 @@ export const tabs = [
                 dest: `https://sleeper.app/leagues/${leagueID}`,
             },
         ]
-    },
-    {
-        icon: 'lightbulb',
-        label: 'Resources',
-        dest: '/resources',
-        key: 'resources',
     },
 ];
