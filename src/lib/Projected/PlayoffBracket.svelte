@@ -8,20 +8,29 @@
     champion?.rosterId != null ? teamFor?.(champion.rosterId) : null;
   $: champPct =
     champion?.odds != null ? `${Math.round(champion.odds * 100)}%` : null;
+  $: isUpset = champion?.isUpset === true;
 </script>
 
 <section class="block">
   <h2 class="section-title blitz-title">Projected Playoff Bracket</h2>
   <p class="sub">
-    Single-elimination, top seeds only — a projection of how the bracket <em
-      >could</em
-    > shake out.
+    Single-elimination, top seeds only — this is how the bracket <em
+      >actually</em
+    > played out in the Grand Finale season the sim drew, upsets and all.
   </p>
   {#if champTeam && champPct}
-    <p class="champ-odds">
-      Projected champion:
-      <b>{champTeam.teamName ?? `Roster ${champion.rosterId}`}</b>
-      — <span class="odds">{champPct}</span> title odds in this timeline.
+    <p class="champ-odds" class:upset={isUpset}>
+      {#if isUpset}
+        <span class="upset-tag blitz-mono">UPSET</span>
+        <b>{champTeam.teamName ?? `Roster ${champion.rosterId}`}</b>
+        cut down the nets as the {champion.seed}-seed —
+        <span class="odds">{champPct}</span> title odds going in.
+      {:else}
+        Champion this run:
+        <b>{champTeam.teamName ?? `Roster ${champion.rosterId}`}</b>
+        (the {champion.seed}-seed) — <span class="odds">{champPct}</span> title odds,
+        the favorite held.
+      {/if}
     </p>
   {/if}
   {#if bracket}
@@ -60,11 +69,27 @@
     font-size: 0.92rem;
     line-height: 1.4;
   }
+  .champ-odds.upset {
+    border-color: color-mix(in srgb, var(--pink) 45%, var(--border));
+    border-left-color: var(--pink);
+  }
   .champ-odds .odds {
     font-family: "Roboto Mono", monospace;
     font-weight: 700;
     color: var(--gold);
     text-shadow: var(--glow-gold);
+  }
+  .upset-tag {
+    display: inline-block;
+    margin-right: 0.4em;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--pink);
+    padding: 0.15em 0.55em;
+    border: 1px solid color-mix(in srgb, var(--pink) 50%, var(--border));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pink) 10%, var(--surface));
+    vertical-align: middle;
   }
   .empty {
     color: var(--g999);

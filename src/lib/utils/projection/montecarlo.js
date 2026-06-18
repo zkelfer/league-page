@@ -194,8 +194,14 @@ const simulateOneSeason = (teams, schedule, slotOrder, regLen, playoffTeams, bye
 	const tcount = Math.min(4, standings.length);
 	const tseeds = standings.slice(-tcount).map((s) => s.rosterId).reverse();
 	const toilet = seededBracket(tseeds, (h, a) => playGame(h, a, true));
+	const championSeed = standings.findIndex((s) => s.rosterId === playoff.champion) + 1;
 
-	return { wins, pf, standings, champion: playoff.champion, toiletChampion: toilet.champion, shotguns, playerPts, gamesMissed, injuryEvents };
+	return {
+		wins, pf, standings, shotguns, playerPts, gamesMissed, injuryEvents,
+		champion: playoff.champion, championSeed,
+		bracketSeeds: seeds, bracketRounds: playoff.rounds, bracketByes: playoff.byes,
+		toiletChampion: toilet.champion, toiletSeeds: tseeds, toiletRounds: toilet.rounds, toiletByes: toilet.byes
+	};
 };
 
 /**
@@ -204,54 +210,75 @@ const simulateOneSeason = (teams, schedule, slotOrder, regLen, playoffTeams, bye
 export const runScenario = (cfg, teams, schedule, slots, regLen, playoffTeams, byeWeeks, seededBracket, projPtsById) => {
 	const slotOrder = orderSlots(slots);
 	const N = cfg.trials;
-	const agg = {};      // rosterId → {wins, pfTotal, champ, toilet, shotguns}
-	const pAgg = {};     // playerId → {pts, gm, injCount, sigInjCount, name, pos, value}
+	const champCount = {};       // rosterId → # sims won (title ODDS)
+	const madeCount = {};        // rosterId → # sims made the playoffs (PLAYOFF odds)
+	const sigInjCount = {};      // playerId → # sims with a 3+ week injury (aggregate)
+	const pmeta = {};            // playerId → {name,pos,value,team,rosterId}
+	const repByChamp = {};       // rosterId → first simulated season that team won
 	for (const t of teams) {
-		agg[t.rosterId] = { wins: 0, pf: 0, champ: 0, toilet: 0, shotguns: 0 };
-		for (const pl of t.players) pAgg[pl.id] = pAgg[pl.id] || { pts: 0, gm: 0, injCount: 0, sigInj: 0, name: pl.name, pos: pl.pos, value: pl.value, team: pl.team, rosterId: t.rosterId };
+		champCount[t.rosterId] = 0;
+		madeCount[t.rosterId] = 0;
+		for (const pl of t.players) { pmeta[pl.id] = { name: pl.name, pos: pl.pos, value: pl.value, team: pl.team, rosterId: t.rosterId }; sigInjCount[pl.id] = 0; }
 	}
 
 	for (let n = 0; n < N; n++) {
 		const rng = mulberry32(hashSeed(`${cfg.key}|${n}|mc26`));
 		const r = simulateOneSeason(teams, schedule, slotOrder, regLen, playoffTeams, byeWeeks, cfg.varMult, cfg.injMult, rng, seededBracket);
-		for (const t of teams) {
-			agg[t.rosterId].wins += r.wins[t.rosterId];
-			agg[t.rosterId].pf += r.pf[t.rosterId];
-			agg[t.rosterId].shotguns += r.shotguns[t.rosterId];
-		}
-		agg[r.champion].champ++;
-		agg[r.toiletChampion].toilet++;
-		for (const id in r.playerPts) if (pAgg[id]) pAgg[id].pts += r.playerPts[id];
-		for (const id in r.gamesMissed) if (pAgg[id]) pAgg[id].gm += r.gamesMissed[id];
-		for (const ev of r.injuryEvents) if (pAgg[ev.id]) { pAgg[ev.id].injCount++; if (ev.weeks >= 3) pAgg[ev.id].sigInj++; }
+		champCount[r.champion]++;
+		if (!repByChamp[r.champion]) repByChamp[r.champion] = r;
+		for (const s of r.standings.slice(0, playoffTeams)) if (madeCount[s.rosterId] != null) madeCount[s.rosterId]++;
+		const hurt = new Set();
+		for (const ev of r.injuryEvents) if (ev.weeks >= 3) hurt.add(ev.id);
+		for (const id of hurt) if (sigInjCount[id] != null) sigInjCount[id]++;
 	}
 
-	// per-team averages → standings
-	const standings = teams.map((t) => ({
-		rosterId: t.rosterId,
-		avgWins: agg[t.rosterId].wins / N,
-		avgPF: agg[t.rosterId].pf / N,
-		titleOdds: agg[t.rosterId].champ / N,
-		toiletOdds: agg[t.rosterId].toilet / N,
-		shotgunWeeks: agg[t.rosterId].shotguns / N
-	})).sort((x, y) => y.avgWins - x.avgWins || y.avgPF - x.avgPF);
+	const titleOdds = {}, playoffOdds = {};
+	for (const t of teams) { titleOdds[t.rosterId] = champCount[t.rosterId] / N; playoffOdds[t.rosterId] = madeCount[t.rosterId] / N; }
+	const missRate = {};
+	for (const id in sigInjCount) missRate[id] = sigInjCount[id] / N;
 
-	// per-player season aggregates (means)
-	const players = Object.keys(pAgg).map((id) => {
-		const a = pAgg[id];
-		const projTotal = projPtsById[id] != null ? projPtsById[id] : null;
-		const meanPts = a.pts / N;
+	// ── The "Grand Finale": ONE simulated season, drawn from the real title
+	//    distribution. The sim makes the call (not the data): the favorite usually
+	//    wins it, but a longshot lands here exactly as often as its odds say it should.
+	const order = Object.keys(champCount);
+	const draw = mulberry32(hashSeed(`${cfg.key}|finale|mc26`))();
+	let acc = 0, finaleRid = order.find((r) => champCount[r] > 0) || order[0];
+	for (const rid of order) { acc += champCount[rid] / N; if (draw <= acc) { finaleRid = rid; break; } }
+	const rep = repByChamp[finaleRid] || Object.values(repByChamp)[0];
+
+	// ── the representative season's concrete results ──
+	const standings = rep.standings.map((s, i) => ({
+		rosterId: s.rosterId, wins: s.wins, pf: s.pf, rank: i + 1,
+		titleOdds: round(titleOdds[s.rosterId], 3), playoffOdds: round(playoffOdds[s.rosterId], 3), shotgunWeeks: rep.shotguns[s.rosterId] || 0
+	}));
+	const players = Object.keys(pmeta).map((id) => {
+		const m = pmeta[id];
+		const pts = rep.playerPts[id] || 0;
+		const projTotal = projPtsById[id] != null ? projPtsById[id] * (regLen / 17) : null;
 		return {
-			id, name: a.name, pos: a.pos, value: a.value, team: a.team, rosterId: a.rosterId,
-			meanPts: round(meanPts, 1),
-			meanGamesMissed: round(a.gm / N, 2),
-			injuryRate: round(a.injCount / N, 3),
-			sigInjuryRate: round(a.sigInj / N, 3),
-			vsProjection: projTotal != null ? round(meanPts - projTotal * (regLen / 17), 1) : null
+			id, name: m.name, pos: m.pos, value: m.value, team: m.team, rosterId: m.rosterId,
+			simPts: round(pts, 1),
+			vsProjection: projTotal != null ? round(pts - projTotal, 1) : null,
+			missRate: round(missRate[id] || 0, 3)
 		};
 	});
+	// this season's actual notable injuries (concrete weeks-out, not an average)
+	const injByPlayer = {};
+	for (const ev of rep.injuryEvents) {
+		if (!pmeta[ev.id] || pmeta[ev.id].value < 1500) continue;
+		const e = injByPlayer[ev.id] || (injByPlayer[ev.id] = { id: ev.id, name: ev.name, pos: ev.pos, value: pmeta[ev.id].value, rosterId: pmeta[ev.id].rosterId, weeksOut: 0, firstWeek: ev.week });
+		e.weeksOut += ev.weeks;
+		e.firstWeek = Math.min(e.firstWeek, ev.week);
+	}
+	const injuries = Object.values(injByPlayer).map((e) => ({ ...e, missRate: round(missRate[e.id] || 0, 3) }))
+		.sort((a, b) => b.weeksOut * b.value - a.weeksOut * a.value);
 
-	return { standings, players, agg, N };
+	return {
+		titleOdds, playoffOdds, N, standings, players, injuries,
+		champion: rep.champion, championSeed: rep.championSeed, toiletChampion: rep.toiletChampion,
+		bracket: { seeds: rep.bracketSeeds, byes: rep.bracketByes, rounds: rep.bracketRounds },
+		toilet: { seeds: rep.toiletSeeds, byes: rep.toiletByes, rounds: rep.toiletRounds }
+	};
 };
 
 export const round2 = round;
