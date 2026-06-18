@@ -62,6 +62,16 @@ export const tabs = [
                 dest: '/draft-analytics',
             },
             {
+                icon: 'stacked_bar_chart',
+                label: 'Power Rankings (Dynasty)',
+                dest: '/power-rankings',
+            },
+            {
+                icon: 'grid_on',
+                label: 'Head-to-Head',
+                dest: '/head-to-head',
+            },
+            {
                 icon: 'emoji_events',
                 label: 'Trophy Room',
                 dest: '/awards',

@@ -16,3 +16,5 @@ export const posts = writable([]);
 export const brackets = writable({});
 export const standingsStore = writable({});
 export const playerValuesStore = writable({});
+export const dynastyRankingsStore = writable({});
+export const headToHeadStore = writable({});

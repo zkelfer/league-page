@@ -1,0 +1,259 @@
+<script>
+  import { waitForAll } from "$lib/utils/helper";
+  import { getDynastyRankings } from "$lib/utils/helperFunctions/leaguePowerRankings";
+  import LinearProgress from "@smui/linear-progress";
+
+  export let playersData, playerValuesData;
+
+  const fmt = (n) => (n || 0).toLocaleString("en-US");
+
+  const POS_COLORS = {
+    QB: "#ef5350",
+    RB: "#42a5f5",
+    WR: "#66bb6a",
+    TE: "#ffa726",
+  };
+</script>
+
+<h4>Dynasty Power Rankings</h4>
+<p class="subtitle">
+  Every roster ranked by total current dynasty trade value (FantasyCalc)
+</p>
+
+{#await waitForAll(playersData, playerValuesData)}
+  <div class="loading">
+    <p>Loading roster values...</p>
+    <br />
+    <LinearProgress indeterminate />
+  </div>
+{:then [{ players }, { values: playerValues, stale }]}
+  {#if !players || !playerValues || Object.keys(playerValues).length === 0}
+    <p class="error-message">Unable to load player values for rankings.</p>
+  {:else}
+    {#await getDynastyRankings(playerValues, players)}
+      <div class="loading">
+        <LinearProgress indeterminate />
+      </div>
+    {:then { rankings }}
+      {#if !rankings.length}
+        <p class="error-message">No rosters found to rank.</p>
+      {:else}
+        {@const maxValue = rankings[0].totalValue || 1}
+        {#if stale}
+          <p class="stale">Showing cached values — may be up to 24h old.</p>
+        {/if}
+
+        <div class="legend">
+          {#each Object.keys(POS_COLORS) as pos}
+            <span class="legend-item"
+              ><span class="swatch" style="background:{POS_COLORS[pos]}"
+              ></span>{pos}</span
+            >
+          {/each}
+        </div>
+
+        <div class="wrapper">
+          {#each rankings as team (team.rosterID)}
+            <div class="row">
+              <div class="rank">{team.rank}</div>
+              {#if team.team?.avatar}
+                <img
+                  class="avatar"
+                  src={team.team.avatar}
+                  alt={team.team?.name}
+                  loading="lazy"
+                />
+              {:else}
+                <div class="avatar"></div>
+              {/if}
+              <div class="team">
+                <div class="team-name">{team.team?.name || "Unknown Team"}</div>
+                <div class="bar-track">
+                  {#each Object.keys(POS_COLORS) as pos}
+                    {#if team.positionValue[pos] > 0}
+                      <div
+                        class="bar-seg"
+                        style="width:{(team.positionValue[pos] / maxValue) *
+                          100}%; background:{POS_COLORS[pos]}"
+                        title="{pos}: {fmt(team.positionValue[pos])}"
+                      ></div>
+                    {/if}
+                  {/each}
+                </div>
+                <div class="assets">
+                  {team.topAssets.map((a) => a.name).join(" · ")}
+                </div>
+              </div>
+              <div class="value">
+                <div class="value-total">{fmt(team.totalValue)}</div>
+                {#if team.trend > 0}
+                  <div class="trend-up">▲ {fmt(team.trend)}</div>
+                {:else if team.trend < 0}
+                  <div class="trend-down">▼ {fmt(Math.abs(team.trend))}</div>
+                {/if}
+              </div>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    {:catch error}
+      <p class="error-message">Something went wrong: {error.message}</p>
+    {/await}
+  {/if}
+{:catch error}
+  <p class="error-message">Something went wrong: {error.message}</p>
+{/await}
+
+<style>
+  .loading {
+    display: block;
+    width: 85%;
+    max-width: 500px;
+    margin: 80px auto;
+  }
+
+  h4 {
+    text-align: center;
+    margin-bottom: 0.5em;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--g666);
+    font-size: 0.9em;
+    margin-bottom: 0.5em;
+  }
+
+  .stale {
+    text-align: center;
+    font-size: 0.75em;
+    color: #b8860b;
+    margin-bottom: 1.5em;
+  }
+
+  .wrapper {
+    max-width: 900px;
+    margin: 0 auto 4em;
+    padding: 0 0.5em;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.75em 0.5em;
+    border-bottom: 1px solid var(--g200, #eee);
+  }
+
+  .rank {
+    font-weight: 700;
+    font-size: 1.1em;
+    width: 1.8em;
+    text-align: center;
+    color: var(--g555);
+    flex-shrink: 0;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--g100, #f3f3f3);
+  }
+
+  .team {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .team-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-track {
+    height: 8px;
+    background: var(--g100, #f0f0f0);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    margin-top: 4px;
+  }
+
+  .bar-seg {
+    height: 100%;
+  }
+
+  .assets {
+    font-size: 0.78em;
+    color: var(--g666);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .value {
+    text-align: right;
+    flex-shrink: 0;
+    min-width: 5.5em;
+  }
+
+  .value-total {
+    font-weight: 700;
+    font-size: 1.05em;
+  }
+
+  .trend-up {
+    color: #2e7d32;
+    font-size: 0.78em;
+  }
+
+  .trend-down {
+    color: #c62828;
+    font-size: 0.78em;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 1em;
+    flex-wrap: wrap;
+    font-size: 0.78em;
+    color: var(--g666);
+    margin-bottom: 1.5em;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .error-message {
+    text-align: center;
+    color: #888;
+    padding: 2em;
+  }
+
+  @media (max-width: 500px) {
+    .assets {
+      display: none;
+    }
+    .value {
+      min-width: 4.5em;
+      font-size: 0.9em;
+    }
+  }
+</style>
