@@ -16,15 +16,16 @@
     .draftPos {
         position: absolute;
         top: 0.3em;
-        left: 0.3em;
+        left: 0.6em;
         font-style: italic;
         color: var(--g999);
     }
 
     .draftPosPrev {
         position: absolute;
-        top: 0.1em;
-        left: 0.1em;
+        top: 0.2em;
+        left: 0.6em;
+        right: 0.3em;
         font-style: italic;
         color: var(--text-muted);
     }
