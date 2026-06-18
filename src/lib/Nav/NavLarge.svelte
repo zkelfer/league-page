@@ -80,8 +80,13 @@
 		display: block;
 		position: absolute;
 		z-index: 5;
+		min-width: 215px; /* so labels fit even under a narrow tab (e.g. Teams) */
 		background-color: var(--fff);
 		transition: all 0.4s;
+	}
+
+	:global(.subMenu .subText) {
+		white-space: nowrap;
 	}
 
 	.overlay {
