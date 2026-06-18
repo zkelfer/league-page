@@ -7,7 +7,10 @@ import { getLeagueRosters } from "./leagueRosters";
 import { loadPlayers } from "./players";
 import { getProjectedStandings } from "./draftProjection";
 
-export const getUpcomingDraft = async (fetchFn = fetch) => {
+export const getUpcomingDraft = async (
+  fetchFn = fetch,
+  playersDataPromise = null,
+) => {
   if (get(upcomingDraft).draft) {
     return get(upcomingDraft);
   }
@@ -55,7 +58,9 @@ export const getUpcomingDraft = async (fetchFn = fetch) => {
     // mirroring last year's slot order. Falls back gracefully.
     let projectedOrder = null;
     try {
-      const playersData = await loadPlayers(fetchFn);
+      // Reuse the players promise the page already started (avoids a second
+      // call to the expensive /api/fetch_players_info endpoint).
+      const playersData = await (playersDataPromise ?? loadPlayers(fetchFn));
       const proj = await getProjectedStandings(
         rosters,
         playersData?.players,
