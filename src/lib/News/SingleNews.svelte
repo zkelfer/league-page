@@ -29,7 +29,7 @@
     }
 
     .title-link:hover {
-        color: #920505;
+        color: var(--cyan);
     }
 
     .body {
@@ -108,7 +108,7 @@
 
     .date {
         font-style: italic;
-        color: #888;
+        color: var(--text-muted);
     }
 </style>
 

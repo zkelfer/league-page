@@ -132,7 +132,7 @@ import { dynasty } from './utils/helper';
     }
 
     .disclaimer {
-        color: #888;
+        color: var(--text-muted);
         text-align: center;
     }
 </style>

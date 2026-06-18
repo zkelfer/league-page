@@ -40,13 +40,13 @@
 
 <style>
     :global(.button) {
-        color: #aaa;
+        color: var(--text-muted);
         cursor: pointer;
         vertical-align: sub;
     }
 
     :global(.button:hover) {
-        color: #0082c3;
+        color: var(--cyan);
     }
 
     .paginationBar {
@@ -61,7 +61,7 @@
     .pg {
         font-size: 1.2em;
         padding: .4em;
-        color: #aaa;
+        color: var(--text-muted);
     }
     
     .spacer {
@@ -75,7 +75,7 @@
     }
 
     .dest:hover {
-        color: #0082c3;
+        color: var(--cyan);
     }
 
     .selected {
@@ -92,7 +92,7 @@
         font-style: italic;
         cursor: default;
         user-select: none;
-        color: #bbb;
+        color: var(--text-muted);
         font-size: 0.8em;
         text-align: center;
     }

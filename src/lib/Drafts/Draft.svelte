@@ -157,12 +157,12 @@
 
   .accuracyText {
     font-size: 0.7em;
-    color: #666;
+    color: var(--text-muted);
   }
 
   .disclaimer {
     font-style: italic;
-    color: #888;
+    color: var(--text-muted);
   }
 
   :global(.draftBoard) {
@@ -191,7 +191,7 @@
   }
 
   :global(.draftBoard td) {
-    border-right: 1px solid #ddd;
+    border-right: 1px solid var(--border);
     height: 7em;
     font-size: 0.7em;
   }
@@ -205,7 +205,7 @@
     height: 30px;
     width: 30px;
     margin: 0.4em 0;
-    border: 0.25px solid #777;
+    border: 0.25px solid var(--border);
   }
 
   .clickable {
@@ -213,7 +213,7 @@
   }
 
   :global(.curDraftName) {
-    color: #888;
+    color: var(--text-muted);
     font-size: 0.7em;
     font-style: italic;
   }

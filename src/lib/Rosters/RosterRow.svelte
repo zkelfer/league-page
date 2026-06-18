@@ -111,7 +111,7 @@
 	}
 
 	span.nickname {
-		color: #888;
+		color: var(--text-muted);
 		font-style: italic;
 		font-size: 0.8em;
 	}
@@ -125,19 +125,19 @@
 	}
 
 	:global(.Q) {
-		color: #c09111;
+		color: var(--gold);
 	}
 
 	:global(.OUT) {
-		color: #851313;
+		color: var(--pink);
 	}
 
 	:global(.IR) {
-		color: #851313;
+		color: var(--pink);
 	}
 
 	:global(.PUP) {
-		color: #851313;
+		color: var(--pink);
 	}
 
     .additionalInfo {

@@ -14,8 +14,8 @@
     };
 
     const getNetValueColor = () => {
-        if (stats.netValue > 500) return '#00ceb8';
-        if (stats.netValue < -500) return '#c00';
+        if (stats.netValue > 500) return 'var(--lime)';
+        if (stats.netValue < -500) return 'var(--pink)';
         return 'var(--g666)';
     };
 
@@ -85,11 +85,11 @@
     }
 
     .wins {
-        color: #00ceb8;
+        color: var(--lime);
     }
 
     .losses {
-        color: #c00;
+        color: var(--pink);
     }
 
     .draws {
@@ -116,11 +116,11 @@
     }
 
     .bestTrade {
-        color: #00ceb8;
+        color: var(--lime);
     }
 
     .worstTrade {
-        color: #c00;
+        color: var(--pink);
     }
 
     @media (max-width: 400px) {

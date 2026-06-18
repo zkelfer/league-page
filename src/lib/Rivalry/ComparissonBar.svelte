@@ -13,8 +13,8 @@
         border-radius: 4px;
         width: 75%;
         margin: 0 auto;
-        background-color: #e5e5e5;
-        border: 1px solid #bbb;
+        background-color: var(--surface-2);
+        border: 1px solid var(--border);
     }
     .side {
         position: absolute;

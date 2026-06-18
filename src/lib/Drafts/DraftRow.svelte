@@ -18,7 +18,7 @@
         top: 0.3em;
         left: 0.3em;
         font-style: italic;
-        color: #aaa;
+        color: var(--g999);
     }
 
     .draftPosPrev {
@@ -26,12 +26,12 @@
         top: 0.1em;
         left: 0.1em;
         font-style: italic;
-        color: #444;
+        color: var(--text-muted);
     }
 
     .newOwner {
         font-style: italic;
-        color: #444;
+        color: var(--text-muted);
         text-align: center;
         white-space: break-spaces;
         line-height: 1.2em;
@@ -108,7 +108,7 @@
         white-space: break-spaces;
         line-height: 1em;
         bottom: 0.5em;
-        color: rgba(0, 0, 0, 0.87);
+        color: var(--text);
     }
 </style>
 

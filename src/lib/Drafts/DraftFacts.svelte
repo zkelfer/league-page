@@ -69,11 +69,11 @@
 	}
 
 	.voe.positive {
-		color: #00a67d;
+		color: var(--lime);
 	}
 
 	.voe.negative {
-		color: #e53935;
+		color: var(--pink);
 	}
 
 	.grade-badge {
@@ -185,11 +185,11 @@
 	}
 
 	.draft-class-row.rank-1 {
-		background: rgba(0, 166, 125, 0.1);
+		background: rgba(60, 224, 255, 0.1);
 	}
 
 	.draft-class-row.rank-2 {
-		background: rgba(0, 166, 125, 0.05);
+		background: rgba(60, 224, 255, 0.05);
 	}
 
 	.draft-class-year {

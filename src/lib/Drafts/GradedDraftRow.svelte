@@ -15,10 +15,10 @@
 		position: relative;
 	}
 
-	:global(.gradeAPlus) { background-color: rgba(0, 206, 184, 0.15); }
-	:global(.gradeA) { background-color: rgba(0, 206, 184, 0.1); }
+	:global(.gradeAPlus) { background-color: rgba(60, 224, 255, 0.15); }
+	:global(.gradeA) { background-color: rgba(60, 224, 255, 0.1); }
 	:global(.gradeB) { background-color: rgba(88, 167, 255, 0.1); }
-	:global(.gradeC) { background-color: rgba(153, 153, 153, 0.08); }
+	:global(.gradeC) { background-color: rgba(255, 200, 60, 0.08); }
 	:global(.gradeD) { background-color: rgba(255, 174, 88, 0.15); }
 	:global(.gradeF) { background-color: rgba(255, 90, 90, 0.15); }
 	:global(.gradeNA) { background-color: rgba(204, 204, 204, 0.1); }
@@ -28,7 +28,7 @@
 		top: 0.2em;
 		left: 0.3em;
 		font-style: italic;
-		color: #666;
+		color: var(--text-muted);
 		font-size: 0.9em;
 		z-index: 2;
 	}
@@ -38,7 +38,7 @@
 		top: 1.4em;
 		left: 0.3em;
 		font-size: 0.75em;
-		color: #555;
+		color: var(--g555);
 		max-width: 70%;
 		white-space: nowrap;
 		overflow: hidden;
@@ -82,7 +82,7 @@
 		white-space: break-spaces;
 		line-height: 1em;
 		bottom: 1.8em;
-		color: rgba(0, 0, 0, 0.87);
+		color: var(--text);
 	}
 
 	.value-display {
@@ -110,7 +110,7 @@
 	}
 
 	.voe-negative {
-		color: #ff5a5a;
+		color: var(--pink);
 	}
 
 	.voe-neutral {

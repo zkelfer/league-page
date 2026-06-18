@@ -108,11 +108,11 @@
     }
 
     .add {
-        color: #00ceb8;
+        color: var(--lime);
     }
 
     .drop {
-        color: #ff2a6d;
+        color: var(--pink);
     }
 
     .indicator {

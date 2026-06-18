@@ -28,13 +28,13 @@
 		top: 15px;
 		left: 15px;
 		font-size: 2em;
-		color: #888;
+		color: var(--purple-light);
 		padding: 6px;
 		cursor: pointer;
 	}
 
 	:global(.menuIcon:hover) {
-		color: #00316b;
+		color: var(--cyan);
 	}
 
 	:global(.nav-drawer) {
@@ -44,7 +44,7 @@
 	}
 
 	:global(.nav-item) {
-		color: #858585 !important;
+		color: var(--text-muted) !important;
 	}
 
 	.nav-back {
