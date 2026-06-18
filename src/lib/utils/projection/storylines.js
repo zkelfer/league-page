@@ -7,27 +7,38 @@
  * optional Anthropic call around it but always falls back here.
  *
  * ── Voice ──────────────────────────────────────────────────────────────────
- * Every blurb blends three sportswriter voices:
- *   1. Peter King / "Monday Morning QB" — earnest, "Ten Things I Think I Think,"
- *      coffee/road-trip/beer-of-the-week asides, corny respect-for-the-game.
- *   2. PFT Commenter — lowercase football-guy worship of grit/intangibles/
- *      culture/"dad strength"/compete level; absurd confident takes;
- *      "this is what the league's all about folks."
- *   3. Bill Simmons — 2000s pop-culture + movie/NBA analogies, the Ewing Theory,
- *      overreactions, ranking everything, nostalgia.
+ * A single original comedic narrator that blends three flavors WITHOUT ever
+ * naming or quoting any real-world pundit, writer, broadcaster, podcast, show,
+ * or media brand:
+ *   1. Earnest observational-sportswriter cadence (sincere asides, road-trip /
+ *      coffee / beer-of-the-week color, corny respect-for-the-game).
+ *   2. Lowercase football-guy worship of grit / intangibles / culture / "dad
+ *      strength" / compete level; absurd confident takes.
+ *   3. Pop-culture-junkie analogies, gleeful overreactions, ranking everything.
  * Everything is hedged as a PROJECTION ("projects to," "on paper," "if the
  * rankings hold," "the simulation says"). PG-13. Playful trash-talk only, using
  * the real team/manager names. Never mean-spirited, never a stated result.
  *
+ * ── Grounding (the whole point) ─────────────────────────────────────────────
+ * Every claim is anchored in the enriched engine fields:
+ *   - roster.drivers: { overallRank, bestRooms[], worstRooms[], injuries[],
+ *       byeRisk|null, fragility{score,driver} } with named anchors on each room.
+ *   - scenario.variance { noise, injuryLuck, parity } and scenario.movers
+ *       { risers[], fallers[] } each carrying a pre-written `reason`.
+ *   - signals.topByPosition { QB,RB,WR,TE: top-3 league-wide with the owner }.
+ * We cite named players, named rooms with their league rank, and the specific
+ * mover/reason per scenario so no two scenarios read alike.
+ *
  * ── Determinism ─────────────────────────────────────────────────────────────
  * No Math.random / Date.now / new Date(). Any per-team/per-scenario variety is
- * derived from a string hash of stable keys (rosterId, scenario key). Same input
- * → byte-identical output.
+ * derived from a string hash of stable keys (rosterId, scenario key, card key).
+ * Same input → byte-identical output.
  *
  * ── Exports ─────────────────────────────────────────────────────────────────
- *   buildStorylines(proj)          → array of 6 cards
+ *   buildStorylines(proj)          → array of cards
  *       { key, type, title, body }
- *       keys: favorite, sleeper, trouble, strength, weakness, rivalry
+ *       keys: favorite, sleeper, trouble, strength, weakness, rivalry,
+ *             roomSuperlative, injuryRisk, byeLandmine
  *   buildScenarioNarratives(proj)  → returns the scenarios array, each scenario
  *       mutated with { blurb, narrative:{ headline, standings, playoffs, toilet } }
  *
@@ -52,6 +63,25 @@ function hash(str) {
 function pick(arr, seed) {
 	if (!arr || arr.length === 0) return '';
 	return arr[hash(seed) % arr.length];
+}
+
+// Deterministically pick N DISTINCT elements (best-effort) from a seed string.
+// Used so two fragments inside one sentence don't collide.
+function pickN(arr, n, seed) {
+	if (!arr || arr.length === 0) return [];
+	const out = [];
+	const used = new Set();
+	let i = 0;
+	while (out.length < n && out.length < arr.length) {
+		const idx = hash(seed + ':' + i) % arr.length;
+		if (!used.has(idx)) {
+			used.add(idx);
+			out.push(arr[idx]);
+		}
+		i++;
+		if (i > arr.length * 4) break;
+	}
+	return out;
 }
 
 const POS_NAME = {
@@ -99,23 +129,64 @@ function standRow(scn, rosterId) {
 	return (scn.standings || []).find((s) => s.rosterId === rosterId) || null;
 }
 
+// Format a dynasty value as a friendly "~7.4k" string.
+function kval(v) {
+	const n = Number(v) || 0;
+	if (n >= 1000) return `~${Math.round(n / 100) / 10}k`;
+	return `~${Math.round(n)}`;
+}
+
+// Pull a roster's drivers safely.
+function drivers(r) {
+	return (r && r.drivers) || {};
+}
+function bestRoom(r, i = 0) {
+	const d = drivers(r);
+	return (d.bestRooms && d.bestRooms[i]) || null;
+}
+function worstRoom(r, i = 0) {
+	const d = drivers(r);
+	return (d.worstRooms && d.worstRooms[i]) || null;
+}
+function anchorName(room) {
+	return room && room.anchor && room.anchor.name ? room.anchor.name : null;
+}
+
+// Human label for a fragility driver.
+const FRAGILITY_LABEL = {
+	injuries: 'a banged-up core',
+	'rb-reliance': 'a backfield-or-bust build (lean on the RBs, lean hard)',
+	'star-concentration': 'a top-heavy, eggs-in-one-basket build'
+};
+const FRAGILITY_RISK = {
+	injuries: 'the injury report is already doing the talking',
+	'rb-reliance': 'running back is the most injury-prone position there is, and the season leans on them',
+	'star-concentration': 'one wrong tweak to a centerpiece and the whole projection wobbles'
+};
+
 // Likelihood → little aside flavor.
 const LIKELIHOOD_ASIDE = {
 	Chalk: 'this is the chalkiest of chalk, the chalk you draw the hopscotch board with',
 	Plausible: 'the kind of Tuesday-afternoon plausible you nod along to over a lukewarm coffee',
 	Spicy: "spicy enough that you'd order it medium and still send it back",
-	Lottery: 'pure Powerball energy — squint and anybody is holding the trophy'
+	Lottery: 'pure Powerball energy, squint and anybody is holding the trophy'
 };
 
 /* ─── voice fragment pools (deterministically selected) ─────────────── */
 
 // Earnest observational openers (road-trip / coffee / beer-of-the-week voice).
+// Expanded so 4 scenarios x several cards never visibly repeat.
 const KING_OPENERS = [
 	'Here are a few things I think I think, and the first one is this',
-	'I drove four hours through a rainstorm to tell you',
-	'Beer of the week aside, the tape — er, the spreadsheet — says',
-	"Coffee thought of the morning: I had the dark roast and one idea, and the idea was this",
-	'Before I sign off for the week'
+	'I drove four hours through a rainstorm to tell you this',
+	'Beer of the week aside, the spreadsheet says',
+	'Coffee thought of the morning, I had the dark roast and exactly one idea',
+	'Before I sign off for the week',
+	'Pull up a stool, because the projection has opinions',
+	'Filed this one from a rest-stop parking lot, and here it is',
+	'Quick one between meetings, but it matters',
+	'Stat I cannot stop chewing on this week',
+	'If you only read one line of the sim, make it this one'
 ];
 
 // Lowercase football-guy intangibles takes. Each is a verb-led predicate
@@ -125,16 +196,57 @@ const PFT_TAKES = [
 	'oozes the kind of culture you cannot measure',
 	'has intangibles off the charts, the kind they do NOT put in the box score',
 	'embodies what the league is all about, all grit merchants and lunch-pail guys',
-	'plays high-floor, high-character, hat-backwards football'
+	'plays high-floor, high-character, hat-backwards football',
+	'brings real lunch-pail, first-one-in-the-facility energy',
+	'wins the toughness battle in the trenches, fundamentally sound, folks',
+	'is built on chemistry and locker-room juice you simply cannot quantify'
 ];
 
-// Pop-culture / sports-movie comparisons, delivered as the narrator's own bits.
+// Pop-culture / sports-movie comparisons for DEPTH / underdog / mid-pack rosters
+// (sleeper, trouble, rivalry, weakness). These include "no superstar" framing,
+// so do NOT use them on a star-led contender; those use STAR_COMPS below.
 const SIMMONS_COMPS = [
-	"this is the upset-the-favorite theory waiting to happen",
-	"pencil them in like a beloved trilogy sweeping awards season",
+	'this is the upset-the-favorite theory waiting to happen',
+	'pencil them in like a beloved trilogy sweeping awards season',
 	"giving real 'no superstar, all problem' contender vibes",
-	"this is the fantasy equivalent of a perfectly cast mid-budget heist movie",
-	"this is a sprawling three-hour-epic of a roster that somehow keeps its momentum"
+	'this is the fantasy equivalent of a perfectly cast mid-budget heist movie',
+	'this is a sprawling three-hour epic of a roster that somehow keeps its momentum',
+	'this is the scrappy ensemble cast that steals the whole movie',
+	'this is a cult-classic squad the algorithm keeps recommending for a reason',
+	'this is the plucky road team nobody circled and everybody fears by March'
+];
+
+// Elite-anchor takes — verb-led predicates ABOUT A STAR PLAYER. Used where the
+// subject is a genuine stud, so we never call the league's best player a
+// "lunch-pail guy."
+const STAR_TAKES = [
+	'is a legitimate franchise cornerstone, the kind you build a dynasty around',
+	'is a bona fide, first-name-on-the-marquee superstar',
+	'is the rare cheat-code talent who can tilt a matchup by himself',
+	'is a true alpha, the guy defenses game-plan around and still cannot stop',
+	'is blue-chip, A-list, walks-in-and-everybody-notices talent',
+	'is the kind of weekly bankable star you set your lineup around without blinking'
+];
+
+// Loaded-contender comparisons for a star-led favorite (no "underdog" framing).
+const STAR_COMPS = [
+	'this is the loaded-roster, championship-or-bust setup everybody else is chasing',
+	'you pencil them in like the heavy favorite nobody wanted to draw',
+	'this is the superteam the rest of the league is quietly building to beat',
+	'this is big-budget blockbuster energy with the expectations to match',
+	'this is the best roster on paper, and now it has to go win the thing for real',
+	'this is the prestige-drama frontrunner everyone assumes will sweep'
+];
+
+// Elite-room takes — verb-led predicates ABOUT A POSITION ROOM, for an elite
+// room (strength / room-superlative cards).
+const ROOM_ELITE_TAKES = [
+	'is flat-out the deepest, scariest room at the position in the league',
+	'projects to bully every other lineup at the spot every single week',
+	'is a genuine cheat code, stacked with legit every-week talent',
+	'is the kind of room that wins you weeks all by itself',
+	'is loaded top to bottom, with no soft spot to attack',
+	'is a positional mismatch the rest of the field cannot answer'
 ];
 
 /* ───────────────────────── storyline cards ───────────────────────── */
@@ -148,6 +260,7 @@ export function buildStorylines(proj) {
 
 	const sorted = rosters; // already strongest → weakest
 	const favorite = sorted[0];
+	const runnerUp = sorted[1] || favorite;
 	const trouble = sorted[sorted.length - 1];
 
 	// Sleeper: a mid-pack roster (not top 2, not bottom 2) with the best trend
@@ -214,86 +327,299 @@ export function buildStorylines(proj) {
 
 	const cards = [];
 
-	cards.push({
-		key: 'favorite',
-		type: 'Title Favorite',
-		title: `${teamName(favorite)} is the team to beat (on paper)`,
-		body: `${pick(KING_OPENERS, 'fav' + favorite.rosterId)}: ${teamName(
-			favorite
-		)} grades out as the No. 1 roster in the whole simulation, and ${manager(
-			favorite
-		)} did not have to lift a finger for it. ${
-			topStar ? `${topStar.name} anchors a ${POS_ROOM[favorite.bestPosition] || 'unit'} that ${pick(PFT_TAKES, 'favpft' + favorite.rosterId)}` : `the roster ${pick(PFT_TAKES, 'favpft' + favorite.rosterId)}`
-		}. If the rankings hold, ${pick(SIMMONS_COMPS, 'favsim' + favorite.rosterId)} — but a projection is just a movie trailer, and we've all been burned by a good trailer.`
-	});
+	/* ── favorite: explain WHY they are #1 via their two best rooms + anchors ── */
+	{
+		const r1 = bestRoom(favorite, 0);
+		const r2 = bestRoom(favorite, 1);
+		const why1 =
+			r1 && anchorName(r1)
+				? `the league's #${r1.rank} ${POS_ROOM[r1.pos] || 'room'} behind ${anchorName(r1)}`
+				: null;
+		const why2 =
+			r2 && anchorName(r2)
+				? `#${r2.rank} value at ${POS_NAME[r2.pos] || 'a second spot'} (${anchorName(r2)})`
+				: null;
+		const edge = [why1, why2].filter(Boolean).join(' plus ');
+		cards.push({
+			key: 'favorite',
+			type: 'Title Favorite',
+			title: `${teamName(favorite)} is the team to beat (on paper)`,
+			body: `${pick(KING_OPENERS, 'fav' + favorite.rosterId)}: ${teamName(
+				favorite
+			)} grades out as the No. 1 roster in the whole simulation, and ${manager(
+				favorite
+			)} got there ${edge ? `on ${edge}` : 'on raw top-end value'}. ${
+				topStar
+					? `${topStar.name} ${pick(STAR_TAKES, 'favstar' + favorite.rosterId)}, anchoring a ${POS_ROOM[favorite.bestPosition] || 'unit'} that projects to be flat-out unfair.`
+					: `The roster ${pick(STAR_TAKES, 'favstar' + favorite.rosterId)}.`
+			} The one nit: ${
+				worstRoom(favorite, 0)
+					? `${POS_NAME[worstRoom(favorite, 0).pos] || 'one room'} ranks #${worstRoom(favorite, 0).rank}, so it is not airtight.`
+					: 'no roster is airtight.'
+			} If the rankings hold, ${pick(STAR_COMPS, 'favsim' + favorite.rosterId)}, but a projection is only a movie trailer and we have all been burned by a good trailer.`
+		});
+	}
 
-	cards.push({
-		key: 'sleeper',
-		type: 'Sleeper',
-		title: `Don't sleep on ${teamName(sleeper)}`,
-		body: `Everybody's projecting the top of the board, but the simulation quietly likes ${teamName(
-			sleeper
-		)}. ${manager(sleeper)} is sitting on real depth${
-			topMover && topMover.rosterId === sleeper.rosterId
-				? ` — ${topMover.name} is up ${topMover.trend} on the 30-day trend, a guy who ${pick(PFT_TAKES, 'slppft' + sleeper.rosterId)}`
-				: `, the kind of unglamorous roster construction that ${pick(PFT_TAKES, 'slppft' + sleeper.rosterId)}`
-		}. ${pick(SIMMONS_COMPS, 'slpsim' + sleeper.rosterId)}. On paper this is a sneaky-good outfit; if a couple of bounces go their way, don't say the projection didn't warn you.`
-	});
+	/* ── sleeper: depth + a real riser, framed off drivers ── */
+	{
+		const r1 = bestRoom(sleeper, 0);
+		const depthLine =
+			r1 && anchorName(r1)
+				? `a #${r1.rank} ${POS_ROOM[r1.pos] || 'room'} (fronted by ${anchorName(r1)}) the top seeds are sleeping on`
+				: 'real, unglamorous depth';
+		cards.push({
+			key: 'sleeper',
+			type: 'Sleeper',
+			title: `Don't sleep on ${teamName(sleeper)}`,
+			body: `Everybody's projecting the top of the board, but the simulation quietly likes ${teamName(
+				sleeper
+			)}. ${manager(sleeper)} is sitting on ${depthLine}${
+				topMover && topMover.rosterId === sleeper.rosterId
+					? `, and ${topMover.name} is up ${topMover.trend} on the 30-day trend, a guy who ${pick(PFT_TAKES, 'slppft' + sleeper.rosterId)}`
+					: `, the kind of construction that ${pick(PFT_TAKES, 'slppft' + sleeper.rosterId)}`
+			}. ${pick(SIMMONS_COMPS, 'slpsim' + sleeper.rosterId)}. On paper this is a sneaky-good outfit; if a couple of bounces go their way, don't say the projection didn't warn you.`
+		});
+	}
 
-	cards.push({
-		key: 'trouble',
-		type: 'Team in Trouble',
-		title: `${teamName(trouble)} projects to scuffle`,
-		body: `${pick(KING_OPENERS, 'tbl' + trouble.rosterId)}: the math is not kind to ${teamName(
-			trouble
-		)}. ${manager(trouble)} grades out last on overall strength, thinnest at ${POS_NAME[trouble.worstPosition] || 'a key spot'} (${POS_ROOM[trouble.worstPosition] || 'that room'} ranked dead last-ish), and the simulation has them ${pick(
-			['playing for moral victories', 'auditioning for the No. 1 pick', 'in full rebuild-the-vibes mode'],
-			'tblpft' + trouble.rosterId
-		)}. Now — projections are written in pencil, and ${pick(SIMMONS_COMPS, 'tblsim' + trouble.rosterId)} — exactly the kind of underdog arc that ruins these predictions. Prove the spreadsheet wrong.`
-	});
+	/* ── trouble: WHY they are last, citing the worst room + anchor ── */
+	{
+		const w1 = worstRoom(trouble, 0);
+		const w2 = worstRoom(trouble, 1);
+		const softspot =
+			w1 && anchorName(w1)
+				? `thinnest at ${POS_NAME[w1.pos] || 'a key spot'} (${POS_ROOM[w1.pos] || 'that room'} ranks #${w1.rank}, leaning on ${anchorName(w1)})`
+				: `thinnest at ${POS_NAME[trouble.worstPosition] || 'a key spot'}`;
+		const secondSoft =
+			w2 && anchorName(w2)
+				? ` and not much better at ${POS_NAME[w2.pos] || 'another spot'} (#${w2.rank})`
+				: '';
+		cards.push({
+			key: 'trouble',
+			type: 'Team in Trouble',
+			title: `${teamName(trouble)} projects to scuffle`,
+			body: `${pick(KING_OPENERS, 'tbl' + trouble.rosterId)}: the math is not kind to ${teamName(
+				trouble
+			)}. ${manager(trouble)} grades out last on overall strength, ${softspot}${secondSoft}, with the simulation slotting them ${pick(
+				['into moral-victory season', 'in the No. 1 pick conversation already', 'in full rebuild-the-vibes mode'],
+				'tblpft' + trouble.rosterId
+			)}. Now, projections are written in pencil, and ${pick(SIMMONS_COMPS, 'tblsim' + trouble.rosterId)}, exactly the kind of underdog arc that ruins these predictions. Prove the spreadsheet wrong.`
+		});
+	}
 
-	cards.push({
-		key: 'strength',
-		type: 'Biggest Strength',
-		title: `${teamName(strengthRoster)}'s ${POS_ROOM[strengthPos] || 'room'} is the league's best`,
-		body: `If you're ranking position rooms — and the only honest thing to do is rank everything — the best in the whole league projects to be ${teamName(
-			strengthRoster
-		)} at ${POS_NAME[strengthPos] || 'that spot'}. ${manager(
-			strengthRoster
-		)} built a ${POS_ROOM[strengthPos] || 'unit'} that ${pick(PFT_TAKES, 'strpft' + (strengthRoster ? strengthRoster.rosterId : 0) + strengthPos)}. On paper it's a cheat code; the simulation just hands them an edge there every single week. Beer of the week says enjoy it while the rankings hold.`
-	});
+	/* ── strength: the single best room league-wide, named anchor + rank ── */
+	{
+		const strAnchorRoom =
+			strengthRoster &&
+			(drivers(strengthRoster).bestRooms || []).find((rm) => rm.pos === strengthPos);
+		const strAnchor = anchorName(strAnchorRoom);
+		cards.push({
+			key: 'strength',
+			type: 'Biggest Strength',
+			title: `${teamName(strengthRoster)}'s ${POS_ROOM[strengthPos] || 'room'} is the league's best`,
+			body: `If you're ranking position rooms, and the only honest thing to do is rank everything, the best in the whole league projects to be ${teamName(
+				strengthRoster
+			)} at ${POS_NAME[strengthPos] || 'that spot'}${strAnchor ? `, headlined by ${strAnchor}` : ''}. ${manager(
+				strengthRoster
+			)} built a ${POS_ROOM[strengthPos] || 'unit'} that ${pick(ROOM_ELITE_TAKES, 'strroom' + (strengthRoster ? strengthRoster.rosterId : 0) + strengthPos)} (${kval(
+				bestVal
+			)} in projected value). On paper the simulation just hands them an edge there every single week. Enjoy it while the rankings hold.`
+		});
+	}
 
-	cards.push({
-		key: 'weakness',
-		type: 'Biggest Weakness',
-		title: `Thinnest room in the league: ${teamName(weaknessRoster)} at ${weaknessPos}`,
-		body: `Every projection has a soft spot, and the league's thinnest projects to be ${teamName(
-			weaknessRoster
-		)} at ${POS_NAME[weaknessPos] || 'that position'}. ${manager(
-			weaknessRoster
-		)} is one tweaked hamstring away from starting a guy off the waiver wire — nobody back there ${pick(PFT_TAKES, 'wkpft' + (weaknessRoster ? weaknessRoster.rosterId : 0) + weaknessPos)}, and you can feel it. ${pick(SIMMONS_COMPS, 'wksim' + (weaknessRoster ? weaknessRoster.rosterId : 0))}. It's only a projection — but on paper, that's the loose thread the whole sweater hangs on.`
-	});
+	/* ── weakness: thinnest room, named anchor (the guy they are stuck with) ── */
+	{
+		const wkAnchorRoom =
+			weaknessRoster &&
+			(drivers(weaknessRoster).worstRooms || []).find((rm) => rm.pos === weaknessPos);
+		const wkAnchor = anchorName(wkAnchorRoom);
+		cards.push({
+			key: 'weakness',
+			type: 'Biggest Weakness',
+			title: `Thinnest room in the league: ${teamName(weaknessRoster)} at ${weaknessPos}`,
+			body: `Every projection has a soft spot, and the league's thinnest projects to be ${teamName(
+				weaknessRoster
+			)} at ${POS_NAME[weaknessPos] || 'that position'} (dead last, ${kval(worstVal)} in value). ${manager(
+				weaknessRoster
+			)} is one tweaked hamstring away from starting a guy off the waiver wire${
+				wkAnchor ? `; right now it is ${wkAnchor} and a whole lot of hope` : ''
+			}. Nobody back there ${pick(PFT_TAKES, 'wkpft' + (weaknessRoster ? weaknessRoster.rosterId : 0) + weaknessPos)}, and you can feel it. ${pick(
+				SIMMONS_COMPS,
+				'wksim' + (weaknessRoster ? weaknessRoster.rosterId : 0)
+			)}. On paper, that is the loose thread the whole sweater hangs on.`
+		});
+	}
 
-	cards.push({
-		key: 'rivalry',
-		type: 'Projected Rivalry',
-		title: `${teamName(a)} vs. ${teamName(b)}: the closest projected race`,
-		body: `${pick(KING_OPENERS, 'riv' + a.rosterId + b.rosterId)}: the tightest gap in the whole simulation is between ${teamName(
-			a
-		)} and ${teamName(b)} — separated by a rounding error on overall strength. ${manager(
-			a
-		)} and ${manager(
-			b
-		)} are basically the same roster wearing different hats, and that ${pick(PFT_TAKES, 'rivpft' + a.rosterId)}. ${pick(
-			SIMMONS_COMPS,
-			'rivsim' + b.rosterId
-		)} — circle this one on the projected calendar, because if the rankings hold it decides everything and somebody's getting their heart broken in pencil.`
-	});
+	/* ── rivalry: closest pair, explain who edges who via bestRooms ── */
+	{
+		const ra = bestRoom(a, 0);
+		const rb = bestRoom(b, 0);
+		const aEdge =
+			ra && anchorName(ra)
+				? `${manager(a)} leans on a #${ra.rank} ${POS_ROOM[ra.pos] || 'room'} (${anchorName(ra)})`
+				: `${manager(a)} has the slimmest of edges`;
+		const bEdge =
+			rb && anchorName(rb)
+				? `${manager(b)} answers with a #${rb.rank} ${POS_ROOM[rb.pos] || 'room'} (${anchorName(rb)})`
+				: `${manager(b)} is a hair back`;
+		cards.push({
+			key: 'rivalry',
+			type: 'Projected Rivalry',
+			title: `${teamName(a)} vs. ${teamName(b)}: the closest projected race`,
+			body: `${pick(KING_OPENERS, 'riv' + a.rosterId + b.rosterId)}: the tightest gap in the whole simulation is between ${teamName(
+				a
+			)} and ${teamName(b)}, separated by ${kval(gap)} of overall strength. ${aEdge}, while ${bEdge}, basically the same roster wearing different hats. ${pick(
+				SIMMONS_COMPS,
+				'rivsim' + b.rosterId
+			)}. Circle this one on the projected calendar, because if the rankings hold it decides everything and somebody's getting their heart broken in pencil.`
+		});
+	}
+
+	/* ── NEW: rotating positional-room superlative (uses topByPosition so it is
+	 *    not always WR). Deterministically rotate which position headlines based
+	 *    on the favorite + runner-up so it varies season to season. ── */
+	{
+		const tbp = (proj.signals && proj.signals.topByPosition) || {};
+		const positions = ['QB', 'RB', 'WR', 'TE'].filter(
+			(p) => Array.isArray(tbp[p]) && tbp[p].length
+		);
+		let roomCard = null;
+		if (positions.length) {
+			// Rotate away from the plain "best WR" the strength card may already own:
+			// prefer a position whose #1 owner differs from the strength card owner,
+			// chosen deterministically off the favorite's rosterId.
+			const seedPos = positions[hash('roomsup' + favorite.rosterId + (strengthRoster ? strengthRoster.rosterId : 0)) % positions.length];
+			let chosenPos = seedPos;
+			if (strengthRoster) {
+				const alt = positions.find(
+					(p) => tbp[p][0] && tbp[p][0].rosterId !== strengthRoster.rosterId
+				);
+				// Only switch if the seed landed on the same room the strength card used.
+				const seedOwner = tbp[seedPos][0] && tbp[seedPos][0].rosterId;
+				if (seedPos === strengthPos && seedOwner === strengthRoster.rosterId && alt) {
+					chosenPos = alt;
+				}
+			}
+			const top3 = tbp[chosenPos];
+			const owner = rosterById(proj, top3[0].rosterId);
+			const ownerRank =
+				owner && owner.positionRanks ? owner.positionRanks[chosenPos] : null;
+			const names = top3.map((p) => p.name);
+			roomCard = {
+				key: 'roomSuperlative',
+				type: `Best ${chosenPos} Room`,
+				title: `${teamName(owner)} owns the league's top ${chosenPos} in ${top3[0].name}`,
+				body: `Ranking every ${POS_NAME[chosenPos] || 'spot'} in the league, because we rank everything, the #1 name is ${top3[0].name} (${kval(
+					top3[0].value
+				)}), and ${manager(owner)} has him. ${
+					ownerRank
+						? `${teamName(owner)}'s ${POS_ROOM[chosenPos] || 'room'} grades #${ownerRank} of the field, `
+						: ''
+				}with ${names[1] || 'depth'}${names[2] ? ` and ${names[2]}` : ''} not far behind on the leaguewide board. That room ${pick(
+					ROOM_ELITE_TAKES,
+					'roomsuptake' + top3[0].rosterId + chosenPos
+				)}; on paper it is the matchup edge ${manager(owner)} cashes every week the rankings hold.`
+			};
+		}
+		if (roomCard) cards.push(roomCard);
+	}
+
+	/* ── NEW: injury risk / highest floor risk — most fragile roster. Cite real
+	 *    injuries if any; otherwise frame as injury RISK via fragility.driver. ── */
+	{
+		let frag = null;
+		for (const r of rosters) {
+			const score = (drivers(r).fragility && drivers(r).fragility.score) || r.fragility || 0;
+			if (!frag || score > frag._score) frag = { r, _score: score };
+		}
+		if (frag) {
+			const r = frag.r;
+			const d = drivers(r);
+			const fragDriver = (d.fragility && d.fragility.driver) || 'star-concentration';
+			const injuries = d.injuries || [];
+			const pct = Math.round((frag._score || 0) * 100);
+			let riskBody;
+			if (injuries.length) {
+				const names = injuries
+					.map((p) => `${p.name} (${p.position}, ${p.status || 'banged up'})`)
+					.join(', ');
+				riskBody = `The report already names names: ${names}. That is ${FRAGILITY_LABEL[fragDriver] || 'a fragile build'}, and the sim flags it at a ${pct}% fragility read.`;
+			} else {
+				// Offseason: no current injuries. Frame as RISK off the driver + the
+				// star anchoring the room that would crater.
+				const topRoom = bestRoom(r, 0);
+				const anchor = anchorName(topRoom);
+				riskBody = `No one is hurt today, this is offseason risk, not an injury report. But it is ${FRAGILITY_LABEL[fragDriver] || 'a top-heavy build'}: ${FRAGILITY_RISK[fragDriver] || 'one wrong tweak and it wobbles'}${
+					anchor ? `, and so much rides on ${anchor}` : ''
+				}. The sim pegs the fragility at ${pct}%.`;
+			}
+			cards.push({
+				key: 'injuryRisk',
+				type: 'Highest Floor Risk',
+				title: `${teamName(r)} is the injury bug's first RSVP`,
+				body: `${pick(KING_OPENERS, 'inj' + r.rosterId)}: of everyone in the field, ${teamName(
+					r
+				)} projects as the shakiest if luck turns. ${riskBody} ${manager(
+					r
+				)} ${pick(PFT_TAKES, 'injpft' + r.rosterId)}, which is great until availability becomes the best ability. It is only a projection, but on paper this is the roster holding its breath.`
+			});
+		}
+	}
+
+	/* ── NEW: bye-week landmine — worst byeRisk in the field. Be SPECIFIC
+	 *    (week + named studs + value) or stay SILENT (no byeRisk data). ── */
+	{
+		let worstBye = null;
+		for (const r of rosters) {
+			const br = drivers(r).byeRisk;
+			if (br && (br.lostValue || 0) > 0) {
+				if (!worstBye || (br.lostValue || 0) > (worstBye.br.lostValue || 0)) {
+					worstBye = { r, br };
+				}
+			}
+		}
+		if (worstBye) {
+			const r = worstBye.r;
+			const br = worstBye.br;
+			const sitters = (br.players || [])
+				.slice(0, 3)
+				.map((p) => p.name)
+				.filter(Boolean);
+			const sitList =
+				sitters.length === 1
+					? sitters[0]
+					: sitters.length === 2
+						? `${sitters[0]} and ${sitters[1]}`
+						: sitters.slice(0, -1).join(', ') + `, and ${sitters[sitters.length - 1]}`;
+			cards.push({
+				key: 'byeLandmine',
+				type: 'Bye-Week Landmine',
+				title: `${teamName(r)}'s Week ${br.week} bye is a roster-wide gut punch`,
+				body: `${pick(KING_OPENERS, 'bye' + r.rosterId)}: mark Week ${br.week} on the projected calendar, because that is when ${teamName(
+					r
+				)} gets gutted. The bye sits ${sitList || 'multiple starters'}, roughly ${kval(
+					br.lostValue
+				)} of weekly value parked on the couch at once. ${manager(
+					r
+				)} can sub a flex, sure, but you cannot sub the spine of a lineup. On paper, that one week could swing a playoff seed all by itself.`
+			});
+		}
+		// If no roster reports a byeRisk, we stay SILENT (no bye card) by design.
+	}
 
 	return cards;
 }
 
 /* ──────────────────── per-scenario narratives ────────────────────── */
+
+// Per-scenario flavor of "why this timeline looks the way it does," keyed off
+// variance so each scenario reads differently.
+// Phrased as "with ___" noun/gerund clauses so the standings line reads cleanly.
+const VARIANCE_FRAME = {
+	likely: 'the rankings holding and almost nothing going sideways',
+	realistic: 'normal bounces and a sprinkle of injury luck, nothing cosmic',
+	chaotic: 'the injury bug biting the fragile and depth getting rewarded',
+	madness: 'parity cranked to the rafters and the whole field bunched up'
+};
 
 export function buildScenarioNarratives(proj) {
 	const scenarios = proj.scenarios || [];
@@ -303,10 +629,15 @@ export function buildScenarioNarratives(proj) {
 		const toiletChamp = rosterById(proj, scn.toiletBowl && scn.toiletBowl.champion);
 		const seeds = (scn.bracket && scn.bracket.seeds) || [];
 		const topSeed = rosterById(proj, seeds[0]);
-		const champRow = champ ? standRow(scn, champ.rosterId) : null;
 		const seedNum = champ ? seeds.indexOf(champ.rosterId) + 1 : 0;
 
 		const seed = scn.key || 'scn';
+		const variance = scn.variance || {};
+		const movers = scn.movers || {};
+		const risers = movers.risers || [];
+		const fallers = movers.fallers || [];
+		const topRiser = risers[0] ? { ...risers[0], r: rosterById(proj, risers[0].rosterId) } : null;
+		const topFaller = fallers[0] ? { ...fallers[0], r: rosterById(proj, fallers[0].rosterId) } : null;
 
 		// ── blurb (one snappy line) ──
 		scn.blurb = `${scn.label}: ${teamName(topSeed)} projects to the 1-seed, ${teamName(
@@ -318,43 +649,117 @@ export function buildScenarioNarratives(proj) {
 		// ── headline ──
 		const headline = `${teamName(champ)} wins the ${scn.likelihood} timeline (${scn.tag})`;
 
-		// ── standings narrative ──
+		// ── standings narrative: explain the seeding off drivers + the scenario's
+		//    own variance/movers so no two read alike. ──
 		const second = standRow(scn, (scn.standings && scn.standings[1] && scn.standings[1].rosterId) || 0);
 		const secondR = second ? rosterById(proj, second.rosterId) : null;
-		const standings = `${pick(KING_OPENERS, 'st' + seed)}: if the rankings hold, ${teamName(
-			topSeed
-		)} is your projected 1-seed at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'}, with ${teamName(
-			secondR
-		)} (${secondR ? record(scn, secondR.rosterId) : '?-?'}) breathing down its neck. Everybody below the playoff line is auditioning for a wild-card spot like it's an early-2000s reality dating show, and the simulation likes whoever ${pick(
-			PFT_TAKES,
-			'stpft' + seed
-		)} to survive the bye-week gauntlet. On paper it's tidy; in pencil, it's chaos waiting to happen.`;
+		const topRoom = topSeed ? bestRoom(topSeed, 0) : null;
+		const secondRoom = secondR ? bestRoom(secondR, 0) : null;
+		const topWhy =
+			topRoom && anchorName(topRoom)
+				? `on the strength of the league's #${topRoom.rank} ${POS_ROOM[topRoom.pos] || 'room'} behind ${anchorName(topRoom)}`
+				: 'on raw top-end value';
+		const secondWhy =
+			secondRoom && anchorName(secondRoom)
+				? `a notch back, leaning on a #${secondRoom.rank} ${POS_ROOM[secondRoom.pos] || 'room'} (${anchorName(secondRoom)})`
+				: 'a notch back';
 
-		// ── playoffs narrative ──
-		const worstByeNote =
-			champ && champ.worstByeWeek
-				? `even with a brutal Week ${champ.worstByeWeek} bye projected to cost roughly ${Math.round(
-						(champ.worstByeLoss || 0) / 100
-				  ) / 10}k in roster value`
-				: 'bye weeks and all';
+		let standings;
+		if (seed === 'likely') {
+			// Chalk: explain WHY the favorite is the favorite.
+			standings = `${pick(KING_OPENERS, 'st' + seed)}: with ${VARIANCE_FRAME[seed]}, ${teamName(
+				topSeed
+			)} is your projected 1-seed at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'} ${topWhy}, while ${teamName(
+				secondR
+			)} (${secondR ? record(scn, secondR.rosterId) : '?-?'}) sits ${secondWhy}. Nothing exotic happens here; the better rooms simply win more weeks. On paper it is tidy, and in pencil it is the safest bet on the board.`;
+		} else if (seed === 'realistic') {
+			// Realistic: cite ONE real riser/faller with its reason.
+			const mv =
+				topRiser && topRiser.r
+					? `${teamName(topRiser.r)} climbs ${Math.abs(topRiser.delta)} because ${topRiser.reason}`
+					: topFaller && topFaller.r
+						? `${teamName(topFaller.r)} slides ${Math.abs(topFaller.delta)} because ${topFaller.reason}`
+						: 'the order barely budges';
+			standings = `${pick(KING_OPENERS, 'st' + seed)}: with ${VARIANCE_FRAME[seed]}, ${teamName(
+				topSeed
+			)} grabs the 1-seed at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'} ${topWhy}, with ${teamName(
+				secondR
+			)} (${secondR ? record(scn, secondR.rosterId) : '?-?'}) right there. The one wrinkle worth flagging: ${mv}. Small bounces, big seeding swings, that is plausible-timeline football.`;
+		} else if (seed === 'chaotic') {
+			// Chaotic: lean into injuryLuck — name the faller + WHY, name the climber.
+			const fall =
+				topFaller && topFaller.r
+					? `${teamName(topFaller.r)} craters ${Math.abs(topFaller.delta)} spots (${topFaller.reason})`
+					: 'a contender craters out of nowhere';
+			const rise =
+				topRiser && topRiser.r
+					? `${teamName(topRiser.r)} surges ${Math.abs(topRiser.delta)} on the back of ${topRiser.reason}`
+					: 'a sleeper surges on depth';
+			const luckPct = Math.round((variance.injuryLuck || 0) * 100);
+			standings = `${pick(KING_OPENERS, 'st' + seed)}: crank the injury dial to ${luckPct}% and the board buckles. ${fall.charAt(0).toUpperCase() + fall.slice(1)}, while ${rise}. ${teamName(
+				topSeed
+			)} still tops it at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'} ${topWhy}, but the middle of the standings looks nothing like the chalk. Depth survives; fragile stars do not.`;
+		} else {
+			// Madness: parity — note the surprise champ/riser from movers.
+			const surprise =
+				topRiser && topRiser.r
+					? `${teamName(topRiser.r)} rockets up ${Math.abs(topRiser.delta)} (${topRiser.reason})`
+					: 'a longshot rockets up the board';
+			const parityPct = Math.round((variance.parity || 0) * 100);
+			standings = `${pick(KING_OPENERS, 'st' + seed)}: with parity at ${parityPct}%, seeding is basically a coin tournament. ${surprise}, ${teamName(
+				topSeed
+			)} backs into the 1-seed at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'}, and ${teamName(
+				champ
+			)} ends up cutting down the nets from the ${seedNum > 0 ? ordinal(seedNum) : 'a low'} seed. Squint and any of these names is the champ; that is the whole point of this timeline.`;
+		}
+
+		// ── playoffs narrative: ground the champ in WHY, vary off scenario. ──
+		const champRoom = champ ? bestRoom(champ, 0) : null;
+		const champWhy =
+			champRoom && anchorName(champRoom)
+				? `their #${champRoom.rank} ${POS_ROOM[champRoom.pos] || 'room'} (${anchorName(champRoom)}) carries the run`
+				: 'top-end talent carries the run';
+		// Only invoke a bye if THIS champ actually has byeRisk data; else stay quiet.
+		const champBye = champ ? drivers(champ).byeRisk : null;
+		const byeNote =
+			champBye && (champBye.lostValue || 0) > 0
+				? ` They even survive a Week ${champBye.week} bye that benches ${(champBye.players || [])
+						.slice(0, 2)
+						.map((p) => p.name)
+						.filter(Boolean)
+						.join(' and ') || 'key starters'} (${kval(champBye.lostValue)} gone for a week).`
+				: '';
+		const reaction = pick(
+			[
+				'gets to act like they planned it all along',
+				'will absolutely take a victory lap',
+				"earns bragging rights they will never shut up about",
+				'deserves the parade, pencil or not'
+			],
+			'po' + seed
+		);
+		const champComp = champ
+			? (champRoom && (drivers(champ).fragility || {}).driver === 'rb-reliance'
+					? pick(SIMMONS_COMPS, 'posim' + seed)
+					: pick(STAR_COMPS, 'pocomp' + seed))
+			: '';
 		const playoffs = `Projected bracket: ${teamName(champ)}${
 			seedNum > 0 ? ` rolls in as the ${ordinal(seedNum)} seed and` : ''
-		} is hoisting the trophy, ${worstByeNote}. ${manager(
+		} is hoisting the trophy, ${champWhy}.${byeNote} ${manager(
 			champ
-		)} ${pick(
-			['gets to act like they planned it all along', 'will absolutely take a victory lap', "earns the bragging rights they'll never shut up about"],
-			'po' + seed
-		)}, and honestly ${pick(SIMMONS_COMPS, 'posim' + seed)}. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet — the simulation says champion, but the simulation has never actually watched a snap.`;
+		)} ${reaction}, and honestly ${champComp}. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet; the simulation says champion, but the simulation has never actually watched a snap.`;
 
-		// ── toilet narrative ──
+		// ── toilet narrative: name the soft spot that sank them. ──
+		const toiletWorst = toiletChamp ? worstRoom(toiletChamp, 0) : null;
+		const toiletWhy =
+			toiletWorst && anchorName(toiletWorst)
+				? ` It starts up front at ${POS_NAME[toiletWorst.pos] || 'a thin spot'}, where ${anchorName(toiletWorst)} is asked to carry a #${toiletWorst.rank} room.`
+				: '';
 		const toilet = `And down in the sewer, ${teamName(
 			toiletChamp
-		)} is projected to "win" the Toilet Bowl and the No. 1 pick — projected dead last, tank-commander behavior — a roster that ${pick(
-			PFT_TAKES,
-			'toi' + seed
-		)} but pointed entirely in the wrong direction. ${manager(
+		)} is projected to "win" the Toilet Bowl and the No. 1 pick, projected dead last, pure tank-commander behavior.${toiletWhy} ${manager(
 			toiletChamp
-		)}, the simulation believes in you the way I believe in a gas-station breakfast burrito: it's gonna happen, and we're all a little nervous. It's only a projection — but somebody's gotta hold the plunger.`;
+		)} radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger.`;
 
 		scn.narrative = { headline, standings, playoffs, toilet };
 	}

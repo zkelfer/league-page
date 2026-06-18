@@ -121,6 +121,7 @@ export function aggregateValues({
       name: player.name,
       position: player.position,
       sleeperId,
+      ecrRank: typeof rk === "number" && isFinite(rk) ? rk : null,
       sources,
     };
     if (player.name) playerValues[normalizeName(player.name)] = entry;

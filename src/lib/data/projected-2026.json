@@ -1,10 +1,10 @@
 {
   "meta": {
-    "generatedAt": "2026-06-18T21:01:00.898Z",
+    "generatedAt": "2026-06-18T21:42:52.667Z",
     "season": 2026,
     "rankingSource": "fantasycalc+sleeper+ecr",
     "regularSeasonLength": 14,
-    "playoffTeams": 4,
+    "playoffTeams": 5,
     "leagueName": "East vs. West Coast Dynasty Time",
     "scenarioCount": 4,
     "accountsForByes": false,
@@ -16,10 +16,10 @@
         "ecr": 0.2
       },
       "coverage": {
-        "threeSource": 301,
-        "twoSource": 97,
+        "threeSource": 302,
+        "twoSource": 96,
         "oneSource": 64,
-        "ecrMatched": 301
+        "ecrMatched": 302
       }
     }
   },
@@ -29,15 +29,15 @@
       "managerName": "mbecks",
       "teamName": "Baby Ballers",
       "avatar": "https://sleepercdn.com/avatars/thumbs/7b80656ea2f31a3f7f1a1ea0a0016154",
-      "strength": 48153,
+      "strength": 48107,
       "fragility": 0,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 11953,
-        "RB": 11001,
-        "WR": 21293,
-        "TE": 1808
+        "QB": 11941,
+        "RB": 10976,
+        "WR": 21281,
+        "TE": 1812
       },
       "topPlayers": [
         {
@@ -45,32 +45,32 @@
           "name": "Lamar Jackson",
           "position": "QB",
           "team": "BAL",
-          "value": 6410,
-          "trend": -209
+          "value": 6386,
+          "trend": -257
         },
         {
           "id": "8155",
           "name": "Breece Hall",
           "position": "RB",
           "team": "NYJ",
-          "value": 3980,
-          "trend": -29
+          "value": 3961,
+          "trend": -68
         },
         {
           "id": "3198",
           "name": "Derrick Henry",
           "position": "RB",
           "team": "BAL",
-          "value": 3605,
-          "trend": 196
+          "value": 3599,
+          "trend": 184
         },
         {
           "id": "7564",
           "name": "Ja'Marr Chase",
           "position": "WR",
           "team": "CIN",
-          "value": 7418,
-          "trend": 237
+          "value": 7426,
+          "trend": 254
         }
       ],
       "positionRanks": {
@@ -79,24 +79,74 @@
         "WR": 1,
         "TE": 9
       },
-      "why": "Best at WR (#1 of 10), thinnest at TE (#9)",
       "bestPosition": "WR",
-      "worstPosition": "TE"
+      "worstPosition": "TE",
+      "overallRank": 1,
+      "drivers": {
+        "overallRank": 1,
+        "bestRooms": [
+          {
+            "pos": "WR",
+            "rank": 1,
+            "value": 21281,
+            "anchor": {
+              "name": "Ja'Marr Chase",
+              "value": 7426
+            }
+          },
+          {
+            "pos": "QB",
+            "rank": 3,
+            "value": 11941,
+            "anchor": {
+              "name": "Lamar Jackson",
+              "value": 6386
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "TE",
+            "rank": 9,
+            "value": 1812,
+            "anchor": {
+              "name": "Mark Andrews",
+              "value": 1812
+            }
+          },
+          {
+            "pos": "RB",
+            "rank": 7,
+            "value": 10976,
+            "anchor": {
+              "name": "Breece Hall",
+              "value": 3961
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0,
+          "driver": "star-concentration"
+        }
+      },
+      "why": "#1 overall on strength: best at WR (#1 of 10, behind Ja'Marr Chase), thinnest at TE (#9)."
     },
     {
       "rosterId": 10,
       "managerName": "jwang1993",
       "teamName": "Injured Reserve",
       "avatar": "https://sleepercdn.com/avatars/thumbs/82aec8e811b839b8ec25d7b458afd57b",
-      "strength": 48003,
+      "strength": 48028,
       "fragility": 0.06,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 12923,
-        "RB": 19853,
-        "WR": 11357,
-        "TE": 2162
+        "QB": 12944,
+        "RB": 19835,
+        "WR": 11374,
+        "TE": 2165
       },
       "topPlayers": [
         {
@@ -104,8 +154,8 @@
           "name": "Drake Maye",
           "position": "QB",
           "team": "NE",
-          "value": 7275,
-          "trend": 4
+          "value": 7310,
+          "trend": 74
         },
         {
           "id": "9509",
@@ -113,23 +163,23 @@
           "position": "RB",
           "team": "ATL",
           "value": 7594,
-          "trend": -308
+          "trend": -307
         },
         {
           "id": "8138",
           "name": "James Cook",
           "position": "RB",
           "team": "BUF",
-          "value": 4755,
-          "trend": 268
+          "value": 4730,
+          "trend": 219
         },
         {
           "id": "11632",
           "name": "Malik Nabers",
           "position": "WR",
           "team": "NYG",
-          "value": 5354,
-          "trend": -288
+          "value": 5385,
+          "trend": -225
         }
       ],
       "positionRanks": {
@@ -138,24 +188,74 @@
         "WR": 9,
         "TE": 8
       },
-      "why": "Best at RB (#1 of 10), thinnest at WR (#9)",
       "bestPosition": "RB",
-      "worstPosition": "WR"
+      "worstPosition": "WR",
+      "overallRank": 2,
+      "drivers": {
+        "overallRank": 2,
+        "bestRooms": [
+          {
+            "pos": "RB",
+            "rank": 1,
+            "value": 19835,
+            "anchor": {
+              "name": "Bijan Robinson",
+              "value": 7594
+            }
+          },
+          {
+            "pos": "QB",
+            "rank": 2,
+            "value": 12944,
+            "anchor": {
+              "name": "Drake Maye",
+              "value": 7310
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "WR",
+            "rank": 9,
+            "value": 11374,
+            "anchor": {
+              "name": "Malik Nabers",
+              "value": 5385
+            }
+          },
+          {
+            "pos": "TE",
+            "rank": 8,
+            "value": 2165,
+            "anchor": {
+              "name": "Dalton Kincaid",
+              "value": 2165
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0.06,
+          "driver": "rb-reliance"
+        }
+      },
+      "why": "#2 overall on strength: best at RB (#1 of 10, behind Bijan Robinson), thinnest at WR (#9)."
     },
     {
       "rosterId": 4,
       "managerName": "nkelfer",
       "teamName": "Joe Money Joe Problems",
       "avatar": "https://sleepercdn.com/avatars/thumbs/4f4090e5e9c3941414db40a871e3e909",
-      "strength": 46340,
+      "strength": 46246,
       "fragility": 0,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 11336,
-        "RB": 7200,
-        "WR": 20834,
-        "TE": 5455
+        "QB": 11350,
+        "RB": 7172,
+        "WR": 20789,
+        "TE": 5419
       },
       "topPlayers": [
         {
@@ -163,32 +263,32 @@
           "name": "Joe Burrow",
           "position": "QB",
           "team": "CIN",
-          "value": 6493,
-          "trend": 10
+          "value": 6504,
+          "trend": 33
         },
         {
           "id": "4034",
           "name": "Christian McCaffrey",
           "position": "RB",
           "team": "SF",
-          "value": 4518,
-          "trend": 65
+          "value": 4498,
+          "trend": 27
         },
         {
           "id": "6790",
           "name": "D'Andre Swift",
           "position": "RB",
           "team": "CHI",
-          "value": 2682,
-          "trend": -19
+          "value": 2674,
+          "trend": -35
         },
         {
           "id": "9493",
           "name": "Puka Nacua",
           "position": "WR",
           "team": "LAR",
-          "value": 6641,
-          "trend": 50
+          "value": 6631,
+          "trend": 30
         }
       ],
       "positionRanks": {
@@ -197,24 +297,74 @@
         "WR": 2,
         "TE": 3
       },
-      "why": "Best at WR (#2 of 10), thinnest at RB (#10)",
       "bestPosition": "WR",
-      "worstPosition": "RB"
+      "worstPosition": "RB",
+      "overallRank": 3,
+      "drivers": {
+        "overallRank": 3,
+        "bestRooms": [
+          {
+            "pos": "WR",
+            "rank": 2,
+            "value": 20789,
+            "anchor": {
+              "name": "Puka Nacua",
+              "value": 6631
+            }
+          },
+          {
+            "pos": "TE",
+            "rank": 3,
+            "value": 5419,
+            "anchor": {
+              "name": "Trey McBride",
+              "value": 5419
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "RB",
+            "rank": 10,
+            "value": 7172,
+            "anchor": {
+              "name": "Christian McCaffrey",
+              "value": 4498
+            }
+          },
+          {
+            "pos": "QB",
+            "rank": 4,
+            "value": 11350,
+            "anchor": {
+              "name": "Joe Burrow",
+              "value": 6504
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0,
+          "driver": "star-concentration"
+        }
+      },
+      "why": "#3 overall on strength: best at WR (#2 of 10, behind Puka Nacua), thinnest at RB (#10)."
     },
     {
       "rosterId": 1,
       "managerName": "zaddy28",
       "teamName": "Josh Allen’s OnlyFannins",
       "avatar": "https://sleepercdn.com/avatars/thumbs/b2dc369888291277dcc32d5ef4a29463",
-      "strength": 45840,
+      "strength": 45899,
       "fragility": 0,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 13412,
-        "RB": 7933,
-        "WR": 16811,
-        "TE": 5923
+        "QB": 13415,
+        "RB": 7964,
+        "WR": 16797,
+        "TE": 5955
       },
       "topPlayers": [
         {
@@ -222,32 +372,32 @@
           "name": "Josh Allen",
           "position": "QB",
           "team": "BUF",
-          "value": 8373,
-          "trend": 421
+          "value": 8365,
+          "trend": 407
         },
         {
           "id": "13287",
           "name": "Jeremiyah Love",
           "position": "RB",
           "team": "ARI",
-          "value": 5406,
-          "trend": 137
+          "value": 5422,
+          "trend": 189
         },
         {
           "id": "12489",
           "name": "RJ Harvey",
           "position": "RB",
           "team": "DEN",
-          "value": 2527,
-          "trend": 73
+          "value": 2542,
+          "trend": 103
         },
         {
           "id": "6794",
           "name": "Justin Jefferson",
           "position": "WR",
           "team": "MIN",
-          "value": 5778,
-          "trend": 197
+          "value": 5791,
+          "trend": 221
         }
       ],
       "positionRanks": {
@@ -256,24 +406,74 @@
         "WR": 3,
         "TE": 1
       },
-      "why": "Best at QB (#1 of 10), thinnest at RB (#9)",
       "bestPosition": "QB",
-      "worstPosition": "RB"
+      "worstPosition": "RB",
+      "overallRank": 4,
+      "drivers": {
+        "overallRank": 4,
+        "bestRooms": [
+          {
+            "pos": "QB",
+            "rank": 1,
+            "value": 13415,
+            "anchor": {
+              "name": "Josh Allen",
+              "value": 8365
+            }
+          },
+          {
+            "pos": "TE",
+            "rank": 1,
+            "value": 5955,
+            "anchor": {
+              "name": "Harold Fannin",
+              "value": 3162
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "RB",
+            "rank": 9,
+            "value": 7964,
+            "anchor": {
+              "name": "Jeremiyah Love",
+              "value": 5422
+            }
+          },
+          {
+            "pos": "WR",
+            "rank": 3,
+            "value": 16797,
+            "anchor": {
+              "name": "Justin Jefferson",
+              "value": 5791
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0,
+          "driver": "star-concentration"
+        }
+      },
+      "why": "#4 overall on strength: best at QB (#1 of 10, behind Josh Allen), thinnest at RB (#9)."
     },
     {
       "rosterId": 6,
       "managerName": "Jkelfer",
       "teamName": "Jkelfer",
       "avatar": null,
-      "strength": 42135,
+      "strength": 42147,
       "fragility": 0.01,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 7680,
-        "RB": 14377,
-        "WR": 12614,
-        "TE": 5823
+        "QB": 7673,
+        "RB": 14378,
+        "WR": 12624,
+        "TE": 5828
       },
       "topPlayers": [
         {
@@ -281,58 +481,108 @@
           "name": "Cam Ward",
           "position": "QB",
           "team": "TEN",
-          "value": 4046,
-          "trend": 1
+          "value": 4044,
+          "trend": -4
         },
         {
           "id": "6813",
           "name": "Jonathan Taylor",
           "position": "RB",
           "team": "IND",
-          "value": 5050,
-          "trend": 255
+          "value": 5058,
+          "trend": 274
         },
         {
           "id": "8150",
           "name": "Kyren Williams",
           "position": "RB",
           "team": "LAR",
-          "value": 3562,
-          "trend": -1
+          "value": 3553,
+          "trend": -20
         },
         {
           "id": "9488",
           "name": "Jaxon Smith-Njigba",
           "position": "WR",
           "team": "SEA",
-          "value": 6800,
-          "trend": -542
+          "value": 6798,
+          "trend": -545
         }
       ],
       "positionRanks": {
         "QB": 8,
         "RB": 2,
-        "WR": 6,
+        "WR": 7,
         "TE": 2
       },
-      "why": "Best at RB (#2 of 10), thinnest at QB (#8)",
       "bestPosition": "RB",
-      "worstPosition": "QB"
+      "worstPosition": "QB",
+      "overallRank": 5,
+      "drivers": {
+        "overallRank": 5,
+        "bestRooms": [
+          {
+            "pos": "RB",
+            "rank": 2,
+            "value": 14378,
+            "anchor": {
+              "name": "Jonathan Taylor",
+              "value": 5058
+            }
+          },
+          {
+            "pos": "TE",
+            "rank": 2,
+            "value": 5828,
+            "anchor": {
+              "name": "Brock Bowers",
+              "value": 5828
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "QB",
+            "rank": 8,
+            "value": 7673,
+            "anchor": {
+              "name": "Cam Ward",
+              "value": 4044
+            }
+          },
+          {
+            "pos": "WR",
+            "rank": 7,
+            "value": 12624,
+            "anchor": {
+              "name": "Jaxon Smith-Njigba",
+              "value": 6798
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0.01,
+          "driver": "rb-reliance"
+        }
+      },
+      "why": "#5 overall on strength: best at RB (#2 of 10, behind Jonathan Taylor), thinnest at QB (#8)."
     },
     {
       "rosterId": 9,
       "managerName": "dhmiller0920",
       "teamName": "Hockenson Nightclub",
       "avatar": "https://sleepercdn.com/avatars/thumbs/8eb8f8bf999945d523f2c4033f70473e",
-      "strength": 41651,
+      "strength": 41717,
       "fragility": 0.01,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 10813,
-        "RB": 12711,
-        "WR": 12822,
-        "TE": 3191
+        "QB": 10835,
+        "RB": 12726,
+        "WR": 12836,
+        "TE": 3203
       },
       "topPlayers": [
         {
@@ -340,58 +590,108 @@
           "name": "Patrick Mahomes",
           "position": "QB",
           "team": "KC",
-          "value": 5472,
-          "trend": 6
+          "value": 5474,
+          "trend": 11
         },
         {
           "id": "9226",
           "name": "De'Von Achane",
           "position": "RB",
           "team": "MIA",
-          "value": 5170,
-          "trend": 37
+          "value": 5182,
+          "trend": 62
         },
         {
           "id": "8151",
           "name": "Kenneth Walker",
           "position": "RB",
           "team": "KC",
-          "value": 4135,
-          "trend": 49
+          "value": 4151,
+          "trend": 82
         },
         {
           "id": "7569",
           "name": "Nico Collins",
           "position": "WR",
           "team": "HOU",
-          "value": 4205,
-          "trend": 319
+          "value": 4197,
+          "trend": 303
         }
       ],
       "positionRanks": {
         "QB": 5,
         "RB": 4,
-        "WR": 5,
-        "TE": 7
+        "WR": 6,
+        "TE": 6
       },
-      "why": "Best at RB (#4 of 10), thinnest at TE (#7)",
       "bestPosition": "RB",
-      "worstPosition": "TE"
+      "worstPosition": "WR",
+      "overallRank": 6,
+      "drivers": {
+        "overallRank": 6,
+        "bestRooms": [
+          {
+            "pos": "RB",
+            "rank": 4,
+            "value": 12726,
+            "anchor": {
+              "name": "De'Von Achane",
+              "value": 5182
+            }
+          },
+          {
+            "pos": "QB",
+            "rank": 5,
+            "value": 10835,
+            "anchor": {
+              "name": "Patrick Mahomes",
+              "value": 5474
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "TE",
+            "rank": 6,
+            "value": 3203,
+            "anchor": {
+              "name": "Tucker Kraft",
+              "value": 3203
+            }
+          },
+          {
+            "pos": "WR",
+            "rank": 6,
+            "value": 12836,
+            "anchor": {
+              "name": "Nico Collins",
+              "value": 4197
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0.01,
+          "driver": "rb-reliance"
+        }
+      },
+      "why": "#6 overall on strength: best at RB (#4 of 10, behind De'Von Achane), thinnest at WR (#6)."
     },
     {
       "rosterId": 2,
       "managerName": "ajaykanuri1",
       "teamName": "Jameis Winston Experience",
       "avatar": "https://sleepercdn.com/avatars/thumbs/e7af4deab0289b4f5505646424895246",
-      "strength": 40208,
+      "strength": 40174,
       "fragility": 0.03,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 8561,
-        "RB": 13254,
-        "WR": 11861,
-        "TE": 5121
+        "QB": 8543,
+        "RB": 13231,
+        "WR": 14093,
+        "TE": 2894
       },
       "topPlayers": [
         {
@@ -399,16 +699,16 @@
           "name": "Dak Prescott",
           "position": "QB",
           "team": "DAL",
-          "value": 4585,
-          "trend": -9
+          "value": 4577,
+          "trend": -25
         },
         {
           "id": "9221",
           "name": "Jahmyr Gibbs",
           "position": "RB",
           "team": "DET",
-          "value": 7552,
-          "trend": 304
+          "value": 7523,
+          "trend": 246
         },
         {
           "id": "5850",
@@ -416,41 +716,91 @@
           "position": "RB",
           "team": "GB",
           "value": 3317,
-          "trend": -456
+          "trend": -455
         },
         {
           "id": "6786",
           "name": "CeeDee Lamb",
           "position": "WR",
           "team": "DAL",
-          "value": 5279,
-          "trend": 86
+          "value": 5293,
+          "trend": 115
         }
       ],
       "positionRanks": {
         "QB": 7,
         "RB": 3,
-        "WR": 7,
-        "TE": 4
+        "WR": 5,
+        "TE": 7
       },
-      "why": "Best at RB (#3 of 10), thinnest at QB (#7)",
       "bestPosition": "RB",
-      "worstPosition": "QB"
+      "worstPosition": "QB",
+      "overallRank": 7,
+      "drivers": {
+        "overallRank": 7,
+        "bestRooms": [
+          {
+            "pos": "RB",
+            "rank": 3,
+            "value": 13231,
+            "anchor": {
+              "name": "Jahmyr Gibbs",
+              "value": 7523
+            }
+          },
+          {
+            "pos": "WR",
+            "rank": 5,
+            "value": 14093,
+            "anchor": {
+              "name": "CeeDee Lamb",
+              "value": 5293
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "TE",
+            "rank": 7,
+            "value": 2894,
+            "anchor": {
+              "name": "Sam LaPorta",
+              "value": 2894
+            }
+          },
+          {
+            "pos": "QB",
+            "rank": 7,
+            "value": 8543,
+            "anchor": {
+              "name": "Dak Prescott",
+              "value": 4577
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0.03,
+          "driver": "star-concentration"
+        }
+      },
+      "why": "#7 overall on strength: best at RB (#3 of 10, behind Jahmyr Gibbs), thinnest at QB (#7)."
     },
     {
       "rosterId": 5,
       "managerName": "bsugarman",
-      "teamName": "The Kelfer Killers ",
+      "teamName": "The Kelfer Killers",
       "avatar": "https://sleepercdn.com/avatars/thumbs/f0edbf4278f53f9425db175073df6584",
-      "strength": 38815,
+      "strength": 38814,
       "fragility": 0.02,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 9543,
-        "RB": 12273,
-        "WR": 11476,
-        "TE": 4264
+        "QB": 9547,
+        "RB": 12302,
+        "WR": 11468,
+        "TE": 4240
       },
       "topPlayers": [
         {
@@ -458,58 +808,108 @@
           "name": "Jayden Daniels",
           "position": "QB",
           "team": "WAS",
-          "value": 6166,
-          "trend": -355
+          "value": 6160,
+          "trend": -366
         },
         {
           "id": "12507",
           "name": "Omarion Hampton",
           "position": "RB",
           "team": "LAC",
-          "value": 4916,
-          "trend": 66
+          "value": 4933,
+          "trend": 100
         },
         {
           "id": "9224",
           "name": "Chase Brown",
           "position": "RB",
           "team": "CIN",
-          "value": 3985,
-          "trend": 292
+          "value": 3992,
+          "trend": 306
         },
         {
           "id": "7525",
           "name": "DeVonta Smith",
           "position": "WR",
           "team": "PHI",
-          "value": 3532,
-          "trend": 126
+          "value": 3527,
+          "trend": 117
         }
       ],
       "positionRanks": {
         "QB": 6,
         "RB": 5,
         "WR": 8,
-        "TE": 5
+        "TE": 4
       },
-      "why": "Best at RB (#5 of 10), thinnest at WR (#8)",
-      "bestPosition": "RB",
-      "worstPosition": "WR"
+      "bestPosition": "TE",
+      "worstPosition": "WR",
+      "overallRank": 8,
+      "drivers": {
+        "overallRank": 8,
+        "bestRooms": [
+          {
+            "pos": "TE",
+            "rank": 4,
+            "value": 4240,
+            "anchor": {
+              "name": "Colston Loveland",
+              "value": 4240
+            }
+          },
+          {
+            "pos": "RB",
+            "rank": 5,
+            "value": 12302,
+            "anchor": {
+              "name": "Omarion Hampton",
+              "value": 4933
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "WR",
+            "rank": 8,
+            "value": 11468,
+            "anchor": {
+              "name": "DeVonta Smith",
+              "value": 3527
+            }
+          },
+          {
+            "pos": "QB",
+            "rank": 6,
+            "value": 9547,
+            "anchor": {
+              "name": "Jayden Daniels",
+              "value": 6160
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0.02,
+          "driver": "star-concentration"
+        }
+      },
+      "why": "#8 overall on strength: best at TE (#4 of 10, behind Colston Loveland), thinnest at WR (#8)."
     },
     {
       "rosterId": 8,
       "managerName": "Chill134",
       "teamName": "Ashton Jackson",
       "avatar": "https://sleepercdn.com/avatars/thumbs/b3338675f635c2c1f42b469621d38ec6",
-      "strength": 35472,
+      "strength": 35429,
       "fragility": 0.01,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
         "QB": 7585,
-        "RB": 10692,
-        "WR": 14234,
-        "TE": 1633
+        "RB": 10681,
+        "WR": 14214,
+        "TE": 1620
       },
       "topPlayers": [
         {
@@ -518,31 +918,31 @@
           "position": "QB",
           "team": "HOU",
           "value": 3937,
-          "trend": 109
+          "trend": 108
         },
         {
           "id": "12527",
           "name": "Ashton Jeanty",
           "position": "RB",
           "team": "LV",
-          "value": 5660,
-          "trend": 118
+          "value": 5635,
+          "trend": 69
         },
         {
           "id": "8228",
           "name": "Jaylen Warren",
           "position": "RB",
           "team": "PIT",
-          "value": 2646,
-          "trend": 95
+          "value": 2651,
+          "trend": 104
         },
         {
           "id": "8146",
           "name": "Garrett Wilson",
           "position": "WR",
           "team": "NYJ",
-          "value": 3856,
-          "trend": 16
+          "value": 3847,
+          "trend": -2
         }
       ],
       "positionRanks": {
@@ -551,24 +951,74 @@
         "WR": 4,
         "TE": 10
       },
-      "why": "Best at WR (#4 of 10), thinnest at TE (#10)",
       "bestPosition": "WR",
-      "worstPosition": "TE"
+      "worstPosition": "TE",
+      "overallRank": 9,
+      "drivers": {
+        "overallRank": 9,
+        "bestRooms": [
+          {
+            "pos": "WR",
+            "rank": 4,
+            "value": 14214,
+            "anchor": {
+              "name": "Garrett Wilson",
+              "value": 3847
+            }
+          },
+          {
+            "pos": "RB",
+            "rank": 8,
+            "value": 10681,
+            "anchor": {
+              "name": "Ashton Jeanty",
+              "value": 5635
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "TE",
+            "rank": 10,
+            "value": 1620,
+            "anchor": {
+              "name": "Dalton Schultz",
+              "value": 1620
+            }
+          },
+          {
+            "pos": "QB",
+            "rank": 9,
+            "value": 7585,
+            "anchor": {
+              "name": "C.J. Stroud",
+              "value": 3937
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0.01,
+          "driver": "star-concentration"
+        }
+      },
+      "why": "#9 overall on strength: best at WR (#4 of 10, behind Garrett Wilson), thinnest at TE (#10)."
     },
     {
       "rosterId": 7,
       "managerName": "chulbert",
-      "teamName": "Moo Deng’s Army ",
+      "teamName": "Moo Deng’s Army",
       "avatar": "https://sleepercdn.com/avatars/thumbs/4f4090e5e9c3941414db40a871e3e909",
-      "strength": 33022,
+      "strength": 33037,
       "fragility": 0.03,
       "worstByeWeek": null,
       "worstByeLoss": 0,
       "positionStrength": {
-        "QB": 6174,
-        "RB": 11089,
-        "WR": 10604,
-        "TE": 3976
+        "QB": 6159,
+        "RB": 11125,
+        "WR": 10582,
+        "TE": 3988
       },
       "topPlayers": [
         {
@@ -576,43 +1026,93 @@
           "name": "Caleb Williams",
           "position": "QB",
           "team": "CHI",
-          "value": 6174,
-          "trend": -11
+          "value": 6159,
+          "trend": -42
         },
         {
           "id": "12529",
           "name": "TreVeyon Henderson",
           "position": "RB",
           "team": "NE",
-          "value": 3610,
-          "trend": 49
+          "value": 3608,
+          "trend": 44
         },
         {
           "id": "13286",
           "name": "Jadarian Price",
           "position": "RB",
           "team": "SEA",
-          "value": 2954,
-          "trend": -52
+          "value": 2982,
+          "trend": -17
         },
         {
           "id": "10229",
           "name": "Rashee Rice",
           "position": "WR",
           "team": "KC",
-          "value": 3604,
-          "trend": 63
+          "value": 3597,
+          "trend": 49
         }
       ],
       "positionRanks": {
         "QB": 10,
         "RB": 6,
         "WR": 10,
-        "TE": 6
+        "TE": 5
       },
-      "why": "Best at RB (#6 of 10), thinnest at QB (#10)",
-      "bestPosition": "RB",
-      "worstPosition": "QB"
+      "bestPosition": "TE",
+      "worstPosition": "QB",
+      "overallRank": 10,
+      "drivers": {
+        "overallRank": 10,
+        "bestRooms": [
+          {
+            "pos": "TE",
+            "rank": 5,
+            "value": 3988,
+            "anchor": {
+              "name": "Tyler Warren",
+              "value": 3988
+            }
+          },
+          {
+            "pos": "RB",
+            "rank": 6,
+            "value": 11125,
+            "anchor": {
+              "name": "TreVeyon Henderson",
+              "value": 3608
+            }
+          }
+        ],
+        "worstRooms": [
+          {
+            "pos": "WR",
+            "rank": 10,
+            "value": 10582,
+            "anchor": {
+              "name": "Rashee Rice",
+              "value": 3597
+            }
+          },
+          {
+            "pos": "QB",
+            "rank": 10,
+            "value": 6159,
+            "anchor": {
+              "name": "Caleb Williams",
+              "value": 6159
+            }
+          }
+        ],
+        "injuries": [],
+        "byeRisk": null,
+        "fragility": {
+          "score": 0.03,
+          "driver": "star-concentration"
+        }
+      },
+      "why": "#10 overall on strength: best at TE (#5 of 10, behind Tyler Warren), thinnest at QB (#10)."
     }
   ],
   "scenarios": [
@@ -621,86 +1121,91 @@
       "label": "Most Likely",
       "likelihood": "Chalk",
       "tag": "rankings hold",
+      "variance": {
+        "noise": 0,
+        "injuryLuck": 0,
+        "parity": 0
+      },
       "standings": [
         {
           "rank": 1,
           "rosterId": 3,
           "projectedWins": 12,
           "projectedLosses": 2,
-          "scenarioStrength": 48153,
-          "projectedPF": 1927.8
+          "scenarioStrength": 48107,
+          "projectedPF": 1926.1
         },
         {
           "rank": 2,
           "rosterId": 10,
           "projectedWins": 12,
           "projectedLosses": 2,
-          "scenarioStrength": 48003,
-          "projectedPF": 1921.8
+          "scenarioStrength": 48028,
+          "projectedPF": 1923
         },
         {
           "rank": 3,
           "rosterId": 4,
           "projectedWins": 11,
           "projectedLosses": 3,
-          "scenarioStrength": 46340,
-          "projectedPF": 1855.2
+          "scenarioStrength": 46246,
+          "projectedPF": 1851.6
         },
         {
           "rank": 4,
           "rosterId": 1,
           "projectedWins": 10,
           "projectedLosses": 4,
-          "scenarioStrength": 45840,
-          "projectedPF": 1835.2
+          "scenarioStrength": 45899,
+          "projectedPF": 1837.7
         },
         {
           "rank": 5,
           "rosterId": 6,
           "projectedWins": 7,
           "projectedLosses": 7,
-          "scenarioStrength": 42135,
-          "projectedPF": 1686.8
+          "scenarioStrength": 42147,
+          "projectedPF": 1687.5
         },
         {
           "rank": 6,
           "rosterId": 9,
           "projectedWins": 6,
           "projectedLosses": 8,
-          "scenarioStrength": 41651,
-          "projectedPF": 1667.5
+          "scenarioStrength": 41717,
+          "projectedPF": 1670.3
         },
         {
           "rank": 7,
           "rosterId": 2,
           "projectedWins": 5,
           "projectedLosses": 9,
-          "scenarioStrength": 40208,
-          "projectedPF": 1609.7
+          "scenarioStrength": 40174,
+          "projectedPF": 1608.5
         },
         {
           "rank": 8,
           "rosterId": 5,
           "projectedWins": 4,
           "projectedLosses": 10,
-          "scenarioStrength": 38815,
-          "projectedPF": 1553.9
+          "scenarioStrength": 38814,
+          "projectedPF": 1554
         },
         {
           "rank": 9,
           "rosterId": 8,
           "projectedWins": 2,
           "projectedLosses": 12,
-          "scenarioStrength": 35472,
-          "projectedPF": 1420.1
+          "scenarioStrength": 35429,
+          "projectedPF": 1418.5
         },
         {
           "rank": 10,
           "rosterId": 7,
           "projectedWins": 1,
           "projectedLosses": 13,
-          "scenarioStrength": 33022,
-          "projectedPF": 1322
+          "scenarioStrength": 33037,
+          "projectedPF": 1322.7
         }
       ],
       "bracket": {
@@ -708,9 +1213,23 @@
           3,
           10,
           4,
-          1
+          1,
+          6
+        ],
+        "byes": 3,
+        "byeTeams": [
+          3,
+          10,
+          4
         ],
         "rounds": [
+          [
+            {
+              "home": 1,
+              "away": 6,
+              "winner": 1
+            }
+          ],
           [
             {
               "home": 3,
@@ -740,6 +1259,7 @@
           5,
           2
         ],
+        "byes": 0,
         "rounds": [
           [
             {
@@ -763,12 +1283,16 @@
         ],
         "champion": 7
       },
+      "movers": {
+        "risers": [],
+        "fallers": []
+      },
       "blurb": "Most Likely: Baby Ballers projects to the 1-seed, Baby Ballers cuts down the nets, and Moo Deng’s Army cuts down… nothing. this is the chalkiest of chalk, the chalk you draw the hopscotch board with.",
       "narrative": {
         "headline": "Baby Ballers wins the Chalk timeline (rankings hold)",
-        "standings": "Beer of the week aside, the tape — er, the spreadsheet — says: if the rankings hold, Baby Ballers is your projected 1-seed at 12-2, with Injured Reserve (12-2) breathing down its neck. Everybody below the playoff line is auditioning for a wild-card spot like it's an early-2000s reality dating show, and the simulation likes whoever oozes the kind of culture you cannot measure to survive the bye-week gauntlet. On paper it's tidy; in pencil, it's chaos waiting to happen.",
-        "playoffs": "Projected bracket: Baby Ballers rolls in as the 1st seed and is hoisting the trophy, bye weeks and all. mbecks gets to act like they planned it all along, and honestly this is a sprawling three-hour-epic of a roster that somehow keeps its momentum. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet — the simulation says champion, but the simulation has never actually watched a snap.",
-        "toilet": "And down in the sewer, Moo Deng’s Army is projected to \"win\" the Toilet Bowl and the No. 1 pick — projected dead last, tank-commander behavior — a roster that radiates pure dad strength and an elite compete level, folks but pointed entirely in the wrong direction. chulbert, the simulation believes in you the way I believe in a gas-station breakfast burrito: it's gonna happen, and we're all a little nervous. It's only a projection — but somebody's gotta hold the plunger."
+        "standings": "Beer of the week aside, the spreadsheet says: with the rankings holding and almost nothing going sideways, Baby Ballers is your projected 1-seed at 12-2 on the strength of the league's #1 receiver corps behind Ja'Marr Chase, while Injured Reserve (12-2) sits a notch back, leaning on a #1 backfield (Bijan Robinson). Nothing exotic happens here; the better rooms simply win more weeks. On paper it is tidy, and in pencil it is the safest bet on the board.",
+        "playoffs": "Projected bracket: Baby Ballers rolls in as the 1st seed and is hoisting the trophy, their #1 receiver corps (Ja'Marr Chase) carries the run. mbecks gets to act like they planned it all along, and honestly this is big-budget blockbuster energy with the expectations to match. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet; the simulation says champion, but the simulation has never actually watched a snap.",
+        "toilet": "And down in the sewer, Moo Deng’s Army is projected to \"win\" the Toilet Bowl and the No. 1 pick, projected dead last, pure tank-commander behavior. It starts up front at wide receiver, where Rashee Rice is asked to carry a #10 room. chulbert radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger."
       }
     },
     {
@@ -776,86 +1300,91 @@
       "label": "Realistic",
       "likelihood": "Plausible",
       "tag": "normal bounces, a little injury luck",
+      "variance": {
+        "noise": 0.05,
+        "injuryLuck": 0.08,
+        "parity": 0
+      },
       "standings": [
         {
           "rank": 1,
           "rosterId": 10,
           "projectedWins": 12,
           "projectedLosses": 2,
-          "scenarioStrength": 48949,
-          "projectedPF": 1959.6
+          "scenarioStrength": 48973,
+          "projectedPF": 1960.8
         },
         {
           "rank": 2,
           "rosterId": 3,
           "projectedWins": 11,
           "projectedLosses": 3,
-          "scenarioStrength": 46934,
-          "projectedPF": 1879
+          "scenarioStrength": 46889,
+          "projectedPF": 1877.3
         },
         {
           "rank": 3,
           "rosterId": 4,
           "projectedWins": 11,
           "projectedLosses": 3,
-          "scenarioStrength": 46300,
-          "projectedPF": 1853.6
+          "scenarioStrength": 46205,
+          "projectedPF": 1850
         },
         {
           "rank": 4,
           "rosterId": 1,
           "projectedWins": 9,
           "projectedLosses": 5,
-          "scenarioStrength": 44606,
-          "projectedPF": 1785.8
+          "scenarioStrength": 44663,
+          "projectedPF": 1788.2
         },
         {
           "rank": 5,
           "rosterId": 6,
           "projectedWins": 7,
           "projectedLosses": 7,
-          "scenarioStrength": 42103,
-          "projectedPF": 1685.6
+          "scenarioStrength": 42116,
+          "projectedPF": 1686.2
         },
         {
           "rank": 6,
           "rosterId": 9,
           "projectedWins": 7,
           "projectedLosses": 7,
-          "scenarioStrength": 42465,
-          "projectedPF": 1700
+          "scenarioStrength": 42532,
+          "projectedPF": 1702.9
         },
         {
           "rank": 7,
           "rosterId": 2,
           "projectedWins": 5,
           "projectedLosses": 9,
-          "scenarioStrength": 40928,
-          "projectedPF": 1638.5
+          "scenarioStrength": 40895,
+          "projectedPF": 1637.4
         },
         {
           "rank": 8,
           "rosterId": 5,
           "projectedWins": 5,
           "projectedLosses": 9,
-          "scenarioStrength": 40435,
-          "projectedPF": 1618.8
+          "scenarioStrength": 40433,
+          "projectedPF": 1618.9
         },
         {
           "rank": 9,
           "rosterId": 8,
           "projectedWins": 2,
           "projectedLosses": 12,
-          "scenarioStrength": 36912,
-          "projectedPF": 1477.8
+          "scenarioStrength": 36867,
+          "projectedPF": 1476.1
         },
         {
           "rank": 10,
           "rosterId": 7,
           "projectedWins": 1,
           "projectedLosses": 13,
-          "scenarioStrength": 34208,
-          "projectedPF": 1369.5
+          "scenarioStrength": 34223,
+          "projectedPF": 1370.3
         }
       ],
       "bracket": {
@@ -863,9 +1392,23 @@
           10,
           3,
           4,
-          1
+          1,
+          6
+        ],
+        "byes": 3,
+        "byeTeams": [
+          10,
+          3,
+          4
         ],
         "rounds": [
+          [
+            {
+              "home": 1,
+              "away": 6,
+              "winner": 1
+            }
+          ],
           [
             {
               "home": 10,
@@ -895,6 +1438,7 @@
           5,
           2
         ],
+        "byes": 0,
         "rounds": [
           [
             {
@@ -918,12 +1462,28 @@
         ],
         "champion": 7
       },
+      "movers": {
+        "risers": [
+          {
+            "rosterId": 10,
+            "delta": 1,
+            "reason": "depth and durability held while others wobbled"
+          }
+        ],
+        "fallers": [
+          {
+            "rosterId": 3,
+            "delta": -1,
+            "reason": "a few coin-flip weeks broke the wrong way"
+          }
+        ]
+      },
       "blurb": "Realistic: Injured Reserve projects to the 1-seed, Injured Reserve cuts down the nets, and Moo Deng’s Army cuts down… nothing. the kind of Tuesday-afternoon plausible you nod along to over a lukewarm coffee.",
       "narrative": {
         "headline": "Injured Reserve wins the Plausible timeline (normal bounces, a little injury luck)",
-        "standings": "I drove four hours through a rainstorm to tell you: if the rankings hold, Injured Reserve is your projected 1-seed at 12-2, with Baby Ballers (11-3) breathing down its neck. Everybody below the playoff line is auditioning for a wild-card spot like it's an early-2000s reality dating show, and the simulation likes whoever has intangibles off the charts, the kind they do NOT put in the box score to survive the bye-week gauntlet. On paper it's tidy; in pencil, it's chaos waiting to happen.",
-        "playoffs": "Projected bracket: Injured Reserve rolls in as the 1st seed and is hoisting the trophy, bye weeks and all. jwang1993 will absolutely take a victory lap, and honestly pencil them in like a beloved trilogy sweeping awards season. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet — the simulation says champion, but the simulation has never actually watched a snap.",
-        "toilet": "And down in the sewer, Moo Deng’s Army is projected to \"win\" the Toilet Bowl and the No. 1 pick — projected dead last, tank-commander behavior — a roster that radiates pure dad strength and an elite compete level, folks but pointed entirely in the wrong direction. chulbert, the simulation believes in you the way I believe in a gas-station breakfast burrito: it's gonna happen, and we're all a little nervous. It's only a projection — but somebody's gotta hold the plunger."
+        "standings": "Filed this one from a rest-stop parking lot, and here it is: with normal bounces and a sprinkle of injury luck, nothing cosmic, Injured Reserve grabs the 1-seed at 12-2 on the strength of the league's #1 backfield behind Bijan Robinson, with Baby Ballers (11-3) right there. The one wrinkle worth flagging: Injured Reserve climbs 1 because depth and durability held while others wobbled. Small bounces, big seeding swings, that is plausible-timeline football.",
+        "playoffs": "Projected bracket: Injured Reserve rolls in as the 1st seed and is hoisting the trophy, their #1 backfield (Bijan Robinson) carries the run. jwang1993 gets to act like they planned it all along, and honestly this is the fantasy equivalent of a perfectly cast mid-budget heist movie. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet; the simulation says champion, but the simulation has never actually watched a snap.",
+        "toilet": "And down in the sewer, Moo Deng’s Army is projected to \"win\" the Toilet Bowl and the No. 1 pick, projected dead last, pure tank-commander behavior. It starts up front at wide receiver, where Rashee Rice is asked to carry a #10 room. chulbert radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger."
       }
     },
     {
@@ -931,86 +1491,91 @@
       "label": "Chaotic",
       "likelihood": "Spicy",
       "tag": "the injury bug bites the fragile, depth wins",
+      "variance": {
+        "noise": 0.17,
+        "injuryLuck": 0.3,
+        "parity": 0.3
+      },
       "standings": [
         {
           "rank": 1,
           "rosterId": 10,
           "projectedWins": 14,
           "projectedLosses": 0,
-          "scenarioStrength": 54822,
-          "projectedPF": 2111.9
+          "scenarioStrength": 54850,
+          "projectedPF": 2112.9
         },
         {
           "rank": 2,
           "rosterId": 2,
           "projectedWins": 10,
           "projectedLosses": 4,
-          "scenarioStrength": 42323,
-          "projectedPF": 1716.6
+          "scenarioStrength": 42291,
+          "projectedPF": 1715.9
         },
         {
           "rank": 3,
           "rosterId": 3,
           "projectedWins": 10,
           "projectedLosses": 4,
-          "scenarioStrength": 45600,
-          "projectedPF": 1755.2
+          "scenarioStrength": 45557,
+          "projectedPF": 1754.1
         },
         {
           "rank": 4,
           "rosterId": 1,
           "projectedWins": 7,
           "projectedLosses": 7,
-          "scenarioStrength": 39772,
-          "projectedPF": 1551.9
+          "scenarioStrength": 39823,
+          "projectedPF": 1553.4
         },
         {
           "rank": 5,
           "rosterId": 4,
           "projectedWins": 7,
           "projectedLosses": 7,
-          "scenarioStrength": 40198,
-          "projectedPF": 1563.7
+          "scenarioStrength": 40115,
+          "projectedPF": 1561.5
         },
         {
           "rank": 6,
           "rosterId": 9,
           "projectedWins": 7,
           "projectedLosses": 7,
-          "scenarioStrength": 39461,
-          "projectedPF": 1583.4
+          "scenarioStrength": 39524,
+          "projectedPF": 1585.3
         },
         {
           "rank": 7,
           "rosterId": 5,
           "projectedWins": 5,
           "projectedLosses": 9,
-          "scenarioStrength": 36488,
-          "projectedPF": 1496.3
+          "scenarioStrength": 36483,
+          "projectedPF": 1496.2
         },
         {
           "rank": 8,
-          "rosterId": 8,
-          "projectedWins": 4,
-          "projectedLosses": 10,
-          "scenarioStrength": 33981,
-          "projectedPF": 1435.1
-        },
-        {
-          "rank": 9,
           "rosterId": 6,
           "projectedWins": 4,
           "projectedLosses": 10,
-          "scenarioStrength": 35823,
-          "projectedPF": 1432.4
+          "scenarioStrength": 35833,
+          "projectedPF": 1432.8
+        },
+        {
+          "rank": 9,
+          "rosterId": 8,
+          "projectedWins": 4,
+          "projectedLosses": 10,
+          "scenarioStrength": 33941,
+          "projectedPF": 1434.1
         },
         {
           "rank": 10,
           "rosterId": 7,
           "projectedWins": 2,
           "projectedLosses": 12,
-          "scenarioStrength": 31412,
-          "projectedPF": 1359.7
+          "scenarioStrength": 31426,
+          "projectedPF": 1360.2
         }
       ],
       "bracket": {
@@ -1018,13 +1583,27 @@
           10,
           2,
           3,
-          1
+          1,
+          4
+        ],
+        "byes": 3,
+        "byeTeams": [
+          10,
+          2,
+          3
         ],
         "rounds": [
           [
             {
+              "home": 1,
+              "away": 4,
+              "winner": 4
+            }
+          ],
+          [
+            {
               "home": 10,
-              "away": 1,
+              "away": 4,
               "winner": 10
             },
             {
@@ -1050,6 +1629,7 @@
           6,
           5
         ],
+        "byes": 0,
         "rounds": [
           [
             {
@@ -1073,99 +1653,130 @@
         ],
         "champion": 7
       },
+      "movers": {
+        "risers": [
+          {
+            "rosterId": 2,
+            "delta": 5,
+            "reason": "depth and durability held while others wobbled"
+          },
+          {
+            "rosterId": 10,
+            "delta": 1,
+            "reason": "depth and durability held while others wobbled"
+          }
+        ],
+        "fallers": [
+          {
+            "rosterId": 6,
+            "delta": -3,
+            "reason": "a few coin-flip weeks broke the wrong way"
+          },
+          {
+            "rosterId": 3,
+            "delta": -2,
+            "reason": "a few coin-flip weeks broke the wrong way"
+          }
+        ]
+      },
       "blurb": "Chaotic: Injured Reserve projects to the 1-seed, Injured Reserve cuts down the nets, and Moo Deng’s Army cuts down… nothing. spicy enough that you'd order it medium and still send it back.",
       "narrative": {
         "headline": "Injured Reserve wins the Spicy timeline (the injury bug bites the fragile, depth wins)",
-        "standings": "I drove four hours through a rainstorm to tell you: if the rankings hold, Injured Reserve is your projected 1-seed at 14-0, with Jameis Winston Experience (10-4) breathing down its neck. Everybody below the playoff line is auditioning for a wild-card spot like it's an early-2000s reality dating show, and the simulation likes whoever has intangibles off the charts, the kind they do NOT put in the box score to survive the bye-week gauntlet. On paper it's tidy; in pencil, it's chaos waiting to happen.",
-        "playoffs": "Projected bracket: Injured Reserve rolls in as the 1st seed and is hoisting the trophy, bye weeks and all. jwang1993 earns the bragging rights they'll never shut up about, and honestly giving real 'no superstar, all problem' contender vibes. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet — the simulation says champion, but the simulation has never actually watched a snap.",
-        "toilet": "And down in the sewer, Moo Deng’s Army is projected to \"win\" the Toilet Bowl and the No. 1 pick — projected dead last, tank-commander behavior — a roster that embodies what the league is all about, all grit merchants and lunch-pail guys but pointed entirely in the wrong direction. chulbert, the simulation believes in you the way I believe in a gas-station breakfast burrito: it's gonna happen, and we're all a little nervous. It's only a projection — but somebody's gotta hold the plunger."
+        "standings": "I drove four hours through a rainstorm to tell you this: crank the injury dial to 30% and the board buckles. Jkelfer craters 3 spots (a few coin-flip weeks broke the wrong way), while Jameis Winston Experience surges 5 on the back of depth and durability held while others wobbled. Injured Reserve still tops it at 14-0 on the strength of the league's #1 backfield behind Bijan Robinson, but the middle of the standings looks nothing like the chalk. Depth survives; fragile stars do not.",
+        "playoffs": "Projected bracket: Injured Reserve rolls in as the 1st seed and is hoisting the trophy, their #1 backfield (Bijan Robinson) carries the run. jwang1993 will absolutely take a victory lap, and honestly this is a cult-classic squad the algorithm keeps recommending for a reason. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet; the simulation says champion, but the simulation has never actually watched a snap.",
+        "toilet": "And down in the sewer, Moo Deng’s Army is projected to \"win\" the Toilet Bowl and the No. 1 pick, projected dead last, pure tank-commander behavior. It starts up front at wide receiver, where Rashee Rice is asked to carry a #10 room. chulbert radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger."
       }
     },
     {
       "key": "madness",
       "label": "Madness",
       "likelihood": "Lottery",
-      "tag": "parity maxed — anybody can win this thing",
+      "tag": "parity maxed, anybody can win this thing",
+      "variance": {
+        "noise": 0.16,
+        "injuryLuck": 0.15,
+        "parity": 0.55
+      },
       "standings": [
         {
           "rank": 1,
           "rosterId": 1,
           "projectedWins": 12,
           "projectedLosses": 2,
-          "scenarioStrength": 49261,
-          "projectedPF": 1880.4
+          "scenarioStrength": 49324,
+          "projectedPF": 1881.6
         },
         {
           "rank": 2,
           "rosterId": 3,
           "projectedWins": 12,
           "projectedLosses": 2,
-          "scenarioStrength": 50385,
-          "projectedPF": 1874.5
+          "scenarioStrength": 50336,
+          "projectedPF": 1873.7
         },
         {
           "rank": 3,
           "rosterId": 9,
           "projectedWins": 11,
           "projectedLosses": 3,
-          "scenarioStrength": 45586,
-          "projectedPF": 1832.5
+          "scenarioStrength": 45658,
+          "projectedPF": 1833.9
         },
         {
           "rank": 4,
           "rosterId": 10,
           "projectedWins": 8,
           "projectedLosses": 6,
-          "scenarioStrength": 43860,
-          "projectedPF": 1634.4
+          "scenarioStrength": 43882,
+          "projectedPF": 1634.9
         },
         {
           "rank": 5,
           "rosterId": 4,
           "projectedWins": 7,
           "projectedLosses": 7,
-          "scenarioStrength": 40432,
-          "projectedPF": 1534.6
+          "scenarioStrength": 40350,
+          "projectedPF": 1533.2
         },
         {
           "rank": 6,
           "rosterId": 6,
           "projectedWins": 6,
           "projectedLosses": 8,
-          "scenarioStrength": 37902,
-          "projectedPF": 1514
+          "scenarioStrength": 37913,
+          "projectedPF": 1514.3
         },
         {
           "rank": 7,
           "rosterId": 5,
           "projectedWins": 5,
           "projectedLosses": 9,
-          "scenarioStrength": 35350,
-          "projectedPF": 1478.4
+          "scenarioStrength": 35347,
+          "projectedPF": 1478.3
         },
         {
           "rank": 8,
           "rosterId": 7,
           "projectedWins": 4,
           "projectedLosses": 10,
-          "scenarioStrength": 32260,
-          "projectedPF": 1483.9
+          "scenarioStrength": 32274,
+          "projectedPF": 1484.2
         },
         {
           "rank": 9,
           "rosterId": 8,
           "projectedWins": 3,
           "projectedLosses": 11,
-          "scenarioStrength": 32471,
-          "projectedPF": 1430.8
+          "scenarioStrength": 32432,
+          "projectedPF": 1430.2
         },
         {
           "rank": 10,
           "rosterId": 2,
           "projectedWins": 3,
           "projectedLosses": 11,
-          "scenarioStrength": 35042,
-          "projectedPF": 1436.6
+          "scenarioStrength": 35014,
+          "projectedPF": 1436.2
         }
       ],
       "bracket": {
@@ -1173,9 +1784,23 @@
           1,
           3,
           9,
-          10
+          10,
+          4
+        ],
+        "byes": 3,
+        "byeTeams": [
+          1,
+          3,
+          9
         ],
         "rounds": [
+          [
+            {
+              "home": 10,
+              "away": 4,
+              "winner": 10
+            }
+          ],
           [
             {
               "home": 1,
@@ -1190,8 +1815,8 @@
           ],
           [
             {
-              "home": 3,
-              "away": 1,
+              "home": 1,
+              "away": 3,
               "winner": 3
             }
           ]
@@ -1205,6 +1830,7 @@
           2,
           5
         ],
+        "byes": 0,
         "rounds": [
           [
             {
@@ -1228,12 +1854,38 @@
         ],
         "champion": 7
       },
-      "blurb": "Madness: Josh Allen’s OnlyFannins projects to the 1-seed, Baby Ballers cuts down the nets, and Moo Deng’s Army cuts down… nothing. pure Powerball energy — squint and anybody is holding the trophy.",
+      "movers": {
+        "risers": [
+          {
+            "rosterId": 1,
+            "delta": 3,
+            "reason": "parity dialed to max, the field bunched up and anyone can run"
+          },
+          {
+            "rosterId": 9,
+            "delta": 3,
+            "reason": "parity dialed to max, the field bunched up and anyone can run"
+          }
+        ],
+        "fallers": [
+          {
+            "rosterId": 2,
+            "delta": -3,
+            "reason": "parity dialed to max, the field bunched up and anyone can run"
+          },
+          {
+            "rosterId": 10,
+            "delta": -2,
+            "reason": "parity dialed to max, the field bunched up and anyone can run"
+          }
+        ]
+      },
+      "blurb": "Madness: Josh Allen’s OnlyFannins projects to the 1-seed, Baby Ballers cuts down the nets, and Moo Deng’s Army cuts down… nothing. pure Powerball energy, squint and anybody is holding the trophy.",
       "narrative": {
-        "headline": "Baby Ballers wins the Lottery timeline (parity maxed — anybody can win this thing)",
-        "standings": "Before I sign off for the week: if the rankings hold, Josh Allen’s OnlyFannins is your projected 1-seed at 12-2, with Baby Ballers (12-2) breathing down its neck. Everybody below the playoff line is auditioning for a wild-card spot like it's an early-2000s reality dating show, and the simulation likes whoever embodies what the league is all about, all grit merchants and lunch-pail guys to survive the bye-week gauntlet. On paper it's tidy; in pencil, it's chaos waiting to happen.",
-        "playoffs": "Projected bracket: Baby Ballers rolls in as the 2nd seed and is hoisting the trophy, bye weeks and all. mbecks earns the bragging rights they'll never shut up about, and honestly this is a sprawling three-hour-epic of a roster that somehow keeps its momentum. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet — the simulation says champion, but the simulation has never actually watched a snap.",
-        "toilet": "And down in the sewer, Moo Deng’s Army is projected to \"win\" the Toilet Bowl and the No. 1 pick — projected dead last, tank-commander behavior — a roster that radiates pure dad strength and an elite compete level, folks but pointed entirely in the wrong direction. chulbert, the simulation believes in you the way I believe in a gas-station breakfast burrito: it's gonna happen, and we're all a little nervous. It's only a projection — but somebody's gotta hold the plunger."
+        "headline": "Baby Ballers wins the Lottery timeline (parity maxed, anybody can win this thing)",
+        "standings": "If you only read one line of the sim, make it this one: with parity at 55%, seeding is basically a coin tournament. Josh Allen’s OnlyFannins rockets up 3 (parity dialed to max, the field bunched up and anyone can run), Josh Allen’s OnlyFannins backs into the 1-seed at 12-2, and Baby Ballers ends up cutting down the nets from the 2nd seed. Squint and any of these names is the champ; that is the whole point of this timeline.",
+        "playoffs": "Projected bracket: Baby Ballers rolls in as the 2nd seed and is hoisting the trophy, their #1 receiver corps (Ja'Marr Chase) carries the run. mbecks will absolutely take a victory lap, and honestly this is the superteam the rest of the league is quietly building to beat. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet; the simulation says champion, but the simulation has never actually watched a snap.",
+        "toilet": "And down in the sewer, Moo Deng’s Army is projected to \"win\" the Toilet Bowl and the No. 1 pick, projected dead last, pure tank-commander behavior. It starts up front at wide receiver, where Rashee Rice is asked to carry a #10 room. chulbert radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger."
       }
     }
   ],
@@ -1243,46 +1895,46 @@
         "id": "12519",
         "name": "Luther Burden",
         "position": "WR",
-        "trend": 463,
+        "trend": 423,
         "rosterId": 4,
         "managerName": "nkelfer",
-        "value": 3660
+        "value": 3641
       },
       {
         "id": "4984",
         "name": "Josh Allen",
         "position": "QB",
-        "trend": 421,
+        "trend": 407,
         "rosterId": 1,
         "managerName": "zaddy28",
-        "value": 8373
+        "value": 8365
       },
       {
         "id": "11581",
         "name": "MarShawn Lloyd",
         "position": "RB",
-        "trend": 391,
+        "trend": 392,
         "rosterId": 4,
         "managerName": "nkelfer",
-        "value": 435
-      },
-      {
-        "id": "12517",
-        "name": "Colston Loveland",
-        "position": "TE",
-        "trend": 360,
-        "rosterId": 5,
-        "managerName": "bsugarman",
-        "value": 4264
+        "value": 438
       },
       {
         "id": "5859",
         "name": "A.J. Brown",
         "position": "WR",
-        "trend": 330,
+        "trend": 341,
         "rosterId": 4,
         "managerName": "nkelfer",
-        "value": 2826
+        "value": 2832
+      },
+      {
+        "id": "12518",
+        "name": "Tyler Warren",
+        "position": "TE",
+        "trend": 331,
+        "rosterId": 7,
+        "managerName": "chulbert",
+        "value": 3988
       }
     ],
     "trendLaggards": [
@@ -1290,16 +1942,16 @@
         "id": "9488",
         "name": "Jaxon Smith-Njigba",
         "position": "WR",
-        "trend": -542,
+        "trend": -545,
         "rosterId": 6,
         "managerName": "Jkelfer",
-        "value": 6800
+        "value": 6798
       },
       {
         "id": "5850",
         "name": "Josh Jacobs",
         "position": "RB",
-        "trend": -456,
+        "trend": -455,
         "rosterId": 2,
         "managerName": "ajaykanuri1",
         "value": 3317
@@ -1308,25 +1960,25 @@
         "id": "11566",
         "name": "Jayden Daniels",
         "position": "QB",
-        "trend": -355,
+        "trend": -366,
         "rosterId": 5,
         "managerName": "bsugarman",
-        "value": 6166
+        "value": 6160
       },
       {
         "id": "12485",
         "name": "Tez Johnson",
         "position": "WR",
-        "trend": -328,
+        "trend": -342,
         "rosterId": 8,
         "managerName": "Chill134",
-        "value": 122
+        "value": 119
       },
       {
         "id": "9509",
         "name": "Bijan Robinson",
         "position": "RB",
-        "trend": -308,
+        "trend": -307,
         "rosterId": 10,
         "managerName": "jwang1993",
         "value": 7594
@@ -1337,7 +1989,7 @@
         "id": "4984",
         "name": "Josh Allen",
         "position": "QB",
-        "value": 8373,
+        "value": 8365,
         "rosterId": 1,
         "managerName": "zaddy28"
       },
@@ -1353,7 +2005,7 @@
         "id": "9221",
         "name": "Jahmyr Gibbs",
         "position": "RB",
-        "value": 7552,
+        "value": 7523,
         "rosterId": 2,
         "managerName": "ajaykanuri1"
       },
@@ -1361,7 +2013,7 @@
         "id": "7564",
         "name": "Ja'Marr Chase",
         "position": "WR",
-        "value": 7418,
+        "value": 7426,
         "rosterId": 3,
         "managerName": "mbecks"
       },
@@ -1369,7 +2021,7 @@
         "id": "11564",
         "name": "Drake Maye",
         "position": "QB",
-        "value": 7275,
+        "value": 7310,
         "rosterId": 10,
         "managerName": "jwang1993"
       },
@@ -1377,7 +2029,7 @@
         "id": "9488",
         "name": "Jaxon Smith-Njigba",
         "position": "WR",
-        "value": 6800,
+        "value": 6798,
         "rosterId": 6,
         "managerName": "Jkelfer"
       },
@@ -1385,7 +2037,7 @@
         "id": "9493",
         "name": "Puka Nacua",
         "position": "WR",
-        "value": 6641,
+        "value": 6631,
         "rosterId": 4,
         "managerName": "nkelfer"
       },
@@ -1393,7 +2045,7 @@
         "id": "6770",
         "name": "Joe Burrow",
         "position": "QB",
-        "value": 6493,
+        "value": 6504,
         "rosterId": 4,
         "managerName": "nkelfer"
       },
@@ -1401,19 +2053,161 @@
         "id": "4881",
         "name": "Lamar Jackson",
         "position": "QB",
-        "value": 6410,
+        "value": 6386,
         "rosterId": 3,
         "managerName": "mbecks"
       },
       {
-        "id": "11560",
-        "name": "Caleb Williams",
+        "id": "11566",
+        "name": "Jayden Daniels",
         "position": "QB",
-        "value": 6174,
-        "rosterId": 7,
-        "managerName": "chulbert"
+        "value": 6160,
+        "rosterId": 5,
+        "managerName": "bsugarman"
       }
     ],
+    "topByPosition": {
+      "QB": [
+        {
+          "rank": 1,
+          "id": "4984",
+          "name": "Josh Allen",
+          "team": "BUF",
+          "value": 8365,
+          "trend": 407,
+          "rosterId": 1,
+          "managerName": "zaddy28",
+          "teamName": "Josh Allen’s OnlyFannins"
+        },
+        {
+          "rank": 2,
+          "id": "11564",
+          "name": "Drake Maye",
+          "team": "NE",
+          "value": 7310,
+          "trend": 74,
+          "rosterId": 10,
+          "managerName": "jwang1993",
+          "teamName": "Injured Reserve"
+        },
+        {
+          "rank": 3,
+          "id": "6770",
+          "name": "Joe Burrow",
+          "team": "CIN",
+          "value": 6504,
+          "trend": 33,
+          "rosterId": 4,
+          "managerName": "nkelfer",
+          "teamName": "Joe Money Joe Problems"
+        }
+      ],
+      "RB": [
+        {
+          "rank": 1,
+          "id": "9509",
+          "name": "Bijan Robinson",
+          "team": "ATL",
+          "value": 7594,
+          "trend": -307,
+          "rosterId": 10,
+          "managerName": "jwang1993",
+          "teamName": "Injured Reserve"
+        },
+        {
+          "rank": 2,
+          "id": "9221",
+          "name": "Jahmyr Gibbs",
+          "team": "DET",
+          "value": 7523,
+          "trend": 246,
+          "rosterId": 2,
+          "managerName": "ajaykanuri1",
+          "teamName": "Jameis Winston Experience"
+        },
+        {
+          "rank": 3,
+          "id": "12527",
+          "name": "Ashton Jeanty",
+          "team": "LV",
+          "value": 5635,
+          "trend": 69,
+          "rosterId": 8,
+          "managerName": "Chill134",
+          "teamName": "Ashton Jackson"
+        }
+      ],
+      "WR": [
+        {
+          "rank": 1,
+          "id": "7564",
+          "name": "Ja'Marr Chase",
+          "team": "CIN",
+          "value": 7426,
+          "trend": 254,
+          "rosterId": 3,
+          "managerName": "mbecks",
+          "teamName": "Baby Ballers"
+        },
+        {
+          "rank": 2,
+          "id": "9488",
+          "name": "Jaxon Smith-Njigba",
+          "team": "SEA",
+          "value": 6798,
+          "trend": -545,
+          "rosterId": 6,
+          "managerName": "Jkelfer",
+          "teamName": "Jkelfer"
+        },
+        {
+          "rank": 3,
+          "id": "9493",
+          "name": "Puka Nacua",
+          "team": "LAR",
+          "value": 6631,
+          "trend": 30,
+          "rosterId": 4,
+          "managerName": "nkelfer",
+          "teamName": "Joe Money Joe Problems"
+        }
+      ],
+      "TE": [
+        {
+          "rank": 1,
+          "id": "11604",
+          "name": "Brock Bowers",
+          "team": "LV",
+          "value": 5828,
+          "trend": -37,
+          "rosterId": 6,
+          "managerName": "Jkelfer",
+          "teamName": "Jkelfer"
+        },
+        {
+          "rank": 2,
+          "id": "8130",
+          "name": "Trey McBride",
+          "team": "ARI",
+          "value": 5419,
+          "trend": -71,
+          "rosterId": 4,
+          "managerName": "nkelfer",
+          "teamName": "Joe Money Joe Problems"
+        },
+        {
+          "rank": 3,
+          "id": "12517",
+          "name": "Colston Loveland",
+          "team": "CHI",
+          "value": 4240,
+          "trend": 312,
+          "rosterId": 5,
+          "managerName": "bsugarman",
+          "teamName": "The Kelfer Killers"
+        }
+      ]
+    },
     "positionRanks": {
       "QB": {
         "1": 1,
@@ -1441,67 +2235,87 @@
       },
       "WR": {
         "1": 3,
-        "2": 7,
+        "2": 5,
         "3": 1,
         "4": 2,
         "5": 8,
-        "6": 6,
+        "6": 7,
         "7": 10,
         "8": 4,
-        "9": 5,
+        "9": 6,
         "10": 9
       },
       "TE": {
         "1": 1,
-        "2": 4,
+        "2": 7,
         "3": 9,
         "4": 3,
-        "5": 5,
+        "5": 4,
         "6": 2,
-        "7": 6,
+        "7": 5,
         "8": 10,
-        "9": 7,
+        "9": 6,
         "10": 8
       }
     },
-    "byeWeeks": {}
+    "byeWeeks": {},
+    "shotguns": [
+      {
+        "rosterId": 7,
+        "weeks": 14,
+        "teamName": "Moo Deng’s Army",
+        "managerName": "chulbert"
+      }
+    ]
   },
   "storylines": [
     {
       "key": "favorite",
       "type": "Title Favorite",
       "title": "Baby Ballers is the team to beat (on paper)",
-      "body": "I drove four hours through a rainstorm to tell you: Baby Ballers grades out as the No. 1 roster in the whole simulation, and mbecks did not have to lift a finger for it. Ja'Marr Chase anchors a receiver corps that embodies what the league is all about, all grit merchants and lunch-pail guys. If the rankings hold, giving real 'no superstar, all problem' contender vibes — but a projection is just a movie trailer, and we've all been burned by a good trailer."
+      "body": "I drove four hours through a rainstorm to tell you this: Baby Ballers grades out as the No. 1 roster in the whole simulation, and mbecks got there on the league's #1 receiver corps behind Ja'Marr Chase plus #3 value at quarterback (Lamar Jackson). Ja'Marr Chase is a true alpha, the guy defenses game-plan around and still cannot stop, anchoring a receiver corps that projects to be flat-out unfair. The one nit: tight end ranks #9, so it is not airtight. If the rankings hold, this is the superteam the rest of the league is quietly building to beat, but a projection is only a movie trailer and we have all been burned by a good trailer."
     },
     {
       "key": "sleeper",
       "type": "Sleeper",
       "title": "Don't sleep on Josh Allen’s OnlyFannins",
-      "body": "Everybody's projecting the top of the board, but the simulation quietly likes Josh Allen’s OnlyFannins. zaddy28 is sitting on real depth, the kind of unglamorous roster construction that embodies what the league is all about, all grit merchants and lunch-pail guys. pencil them in like a beloved trilogy sweeping awards season. On paper this is a sneaky-good outfit; if a couple of bounces go their way, don't say the projection didn't warn you."
+      "body": "Everybody's projecting the top of the board, but the simulation quietly likes Josh Allen’s OnlyFannins. zaddy28 is sitting on a #1 QB room (fronted by Josh Allen) the top seeds are sleeping on, the kind of construction that oozes the kind of culture you cannot measure. this is a sprawling three-hour epic of a roster that somehow keeps its momentum. On paper this is a sneaky-good outfit; if a couple of bounces go their way, don't say the projection didn't warn you."
     },
     {
       "key": "trouble",
       "type": "Team in Trouble",
       "title": "Moo Deng’s Army projects to scuffle",
-      "body": "Here are a few things I think I think, and the first one is this: the math is not kind to Moo Deng’s Army. chulbert grades out last on overall strength, thinnest at quarterback (QB room ranked dead last-ish), and the simulation has them in full rebuild-the-vibes mode. Now — projections are written in pencil, and this is a sprawling three-hour-epic of a roster that somehow keeps its momentum — exactly the kind of underdog arc that ruins these predictions. Prove the spreadsheet wrong."
+      "body": "Here are a few things I think I think, and the first one is this: the math is not kind to Moo Deng’s Army. chulbert grades out last on overall strength, thinnest at wide receiver (receiver corps ranks #10, leaning on Rashee Rice) and not much better at quarterback (#10), with the simulation slotting them in full rebuild-the-vibes mode. Now, projections are written in pencil, and this is the plucky road team nobody circled and everybody fears by March, exactly the kind of underdog arc that ruins these predictions. Prove the spreadsheet wrong."
     },
     {
       "key": "strength",
       "type": "Biggest Strength",
       "title": "Baby Ballers's receiver corps is the league's best",
-      "body": "If you're ranking position rooms — and the only honest thing to do is rank everything — the best in the whole league projects to be Baby Ballers at wide receiver. mbecks built a receiver corps that radiates pure dad strength and an elite compete level, folks. On paper it's a cheat code; the simulation just hands them an edge there every single week. Beer of the week says enjoy it while the rankings hold."
+      "body": "If you're ranking position rooms, and the only honest thing to do is rank everything, the best in the whole league projects to be Baby Ballers at wide receiver, headlined by Ja'Marr Chase. mbecks built a receiver corps that is a positional mismatch the rest of the field cannot answer (~21.3k in projected value). On paper the simulation just hands them an edge there every single week. Enjoy it while the rankings hold."
     },
     {
       "key": "weakness",
       "type": "Biggest Weakness",
       "title": "Thinnest room in the league: Ashton Jackson at TE",
-      "body": "Every projection has a soft spot, and the league's thinnest projects to be Ashton Jackson at tight end. Chill134 is one tweaked hamstring away from starting a guy off the waiver wire — nobody back there radiates pure dad strength and an elite compete level, folks, and you can feel it. this is the upset-the-favorite theory waiting to happen. It's only a projection — but on paper, that's the loose thread the whole sweater hangs on."
+      "body": "Every projection has a soft spot, and the league's thinnest projects to be Ashton Jackson at tight end (dead last, ~1.6k in value). Chill134 is one tweaked hamstring away from starting a guy off the waiver wire; right now it is Dalton Schultz and a whole lot of hope. Nobody back there has intangibles off the charts, the kind they do NOT put in the box score, and you can feel it. this is a cult-classic squad the algorithm keeps recommending for a reason. On paper, that is the loose thread the whole sweater hangs on."
     },
     {
       "key": "rivalry",
       "type": "Projected Rivalry",
       "title": "Baby Ballers vs. Injured Reserve: the closest projected race",
-      "body": "Beer of the week aside, the tape — er, the spreadsheet — says: the tightest gap in the whole simulation is between Baby Ballers and Injured Reserve — separated by a rounding error on overall strength. mbecks and jwang1993 are basically the same roster wearing different hats, and that plays high-floor, high-character, hat-backwards football. pencil them in like a beloved trilogy sweeping awards season — circle this one on the projected calendar, because if the rankings hold it decides everything and somebody's getting their heart broken in pencil."
+      "body": "Beer of the week aside, the spreadsheet says: the tightest gap in the whole simulation is between Baby Ballers and Injured Reserve, separated by ~79 of overall strength. mbecks leans on a #1 receiver corps (Ja'Marr Chase), while jwang1993 answers with a #1 backfield (Bijan Robinson), basically the same roster wearing different hats. this is a cult-classic squad the algorithm keeps recommending for a reason. Circle this one on the projected calendar, because if the rankings hold it decides everything and somebody's getting their heart broken in pencil."
+    },
+    {
+      "key": "roomSuperlative",
+      "type": "Best QB Room",
+      "title": "Josh Allen’s OnlyFannins owns the league's top QB in Josh Allen",
+      "body": "Ranking every quarterback in the league, because we rank everything, the #1 name is Josh Allen (~8.4k), and zaddy28 has him. Josh Allen’s OnlyFannins's QB room grades #1 of the field, with Drake Maye and Joe Burrow not far behind on the leaguewide board. That room is a positional mismatch the rest of the field cannot answer; on paper it is the matchup edge zaddy28 cashes every week the rankings hold."
+    },
+    {
+      "key": "injuryRisk",
+      "type": "Highest Floor Risk",
+      "title": "Injured Reserve is the injury bug's first RSVP",
+      "body": "Quick one between meetings, but it matters: of everyone in the field, Injured Reserve projects as the shakiest if luck turns. No one is hurt today, this is offseason risk, not an injury report. But it is a backfield-or-bust build (lean on the RBs, lean hard): running back is the most injury-prone position there is, and the season leans on them, and so much rides on Bijan Robinson. The sim pegs the fragility at 6%. jwang1993 embodies what the league is all about, all grit merchants and lunch-pail guys, which is great until availability becomes the best ability. It is only a projection, but on paper this is the roster holding its breath."
     }
   ],
   "awards": {
@@ -1510,49 +2324,49 @@
       "player": "Ja'Marr Chase",
       "manager": "mbecks",
       "team": "Baby Ballers",
-      "detail": "Ten Things I Think: I think the sim has Ja'Marr Chase dragging Baby Ballers up the rankings like prime Vince Carter in a contract year — on paper, no single asset is carrying a contender harder."
+      "detail": "The sim's MVP is Ja'Marr Chase, dragging Baby Ballers up the rankings like prime Vince Carter in a contract year. On paper, no single asset is carrying a contender harder."
     },
     "breakout": {
       "title": "Breakout Pick",
       "player": "Luther Burden",
       "manager": "nkelfer",
       "team": "Joe Money Joe Problems",
-      "detail": "I think Luther Burden has the kind of +463 30-day arrow that makes you whisper \"culture guy\" — the sim projects him to pop the way Bradley Cooper popped after Wedding Crashers, and nkelfer gets the upside on paper."
+      "detail": "Breakout watch: Luther Burden carries a +423 30-day arrow, the kind that makes a draft room lean in. The sim projects him to pop the way Bradley Cooper did after Wedding Crashers, and nkelfer owns the upside on paper."
     },
     "bust": {
       "title": "Bust Risk",
       "player": "Jaxon Smith-Njigba",
       "manager": "Jkelfer",
       "team": "Jkelfer",
-      "detail": "I think that -542 trend on Jaxon Smith-Njigba is the projection equivalent of a straight-to-DVD sequel — the sim says Jkelfer is buying high and could be cooking a Battlefield Earth, but hey, intangibles."
-    },
-    "bestValue": {
-      "title": "Best Draft Value",
-      "player": "Josh Allen",
-      "manager": "zaddy28",
-      "team": "Josh Allen’s OnlyFannins",
-      "detail": "I think Josh Allen is the best chip on the board at a projected 8,373 — on paper that's first-round-pick-for-a-veteran value, and zaddy28 is sitting on it like it's blue-chip stock."
+      "detail": "Buyer beware on Jaxon Smith-Njigba: that -545 trend is the projection equivalent of a straight-to-DVD sequel. The sim says Jkelfer is buying high and might be cooking a Battlefield Earth, but hey, intangibles."
     },
     "mostFragile": {
       "title": "Most Fragile (Injury-Bug Bait)",
       "player": null,
       "manager": "jwang1993",
       "team": "Injured Reserve",
-      "detail": "I think Injured Reserve is the team the sim's injury bug RSVPs to first at a 6% fragility read — grit and toughness are great, but on paper jwang1993 is one hamstring away from a Grey's Anatomy bottle episode."
+      "detail": "The team the sim's injury bug RSVPs to first is Injured Reserve, a 6% fragility read. Grit and toughness are great, but on paper jwang1993 is one hamstring away from a Grey's Anatomy bottle episode."
     },
     "deepestRoster": {
       "title": "Deepest Roster (Best Bench)",
       "player": null,
       "manager": "zaddy28",
       "team": "Josh Allen’s OnlyFannins",
-      "detail": "I think Josh Allen’s OnlyFannins is the deepest room on paper — the sim says zaddy28 goes nine-deep like the 2004 Pistons, no superstar required, just chemistry, depth, and the kind of grit that wins ugly."
+      "detail": "Deepest room on paper belongs to Josh Allen’s OnlyFannins. The sim says zaddy28 goes nine-deep like the 2004 Pistons, no superstar required, just chemistry, depth, and the kind of grit that wins ugly."
     },
     "onePositionPony": {
       "title": "One-Position Pony",
       "player": null,
       "manager": "mbecks",
       "team": "Baby Ballers",
-      "detail": "I think Baby Ballers is the most one-note act in the sim — elite WR, ghost-town TE — and on paper mbecks is running a Highlander offense: there can be only one (good position group)."
+      "detail": "Most one-note act in the sim is Baby Ballers: elite WR, ghost-town TE. On paper mbecks is running a Highlander offense, there can be only one (good position group)."
+    },
+    "mostShotguns": {
+      "title": "Most Shotguns (Weekly Low)",
+      "player": null,
+      "manager": "chulbert",
+      "team": "Moo Deng’s Army",
+      "detail": "House rule: low score each week shotguns a beer. The sim projects Moo Deng’s Army to post the weekly low 14 times, so chulbert is staring down roughly 14 beers. Hydrate accordingly."
     }
   }
 }
