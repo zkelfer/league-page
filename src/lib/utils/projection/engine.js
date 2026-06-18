@@ -361,14 +361,16 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 	const meanStrength = strengths.reduce((t, s) => t + s, 0) / (strengths.length || 1);
 	const baseScale = Math.max(1, (Math.max(...strengths) - Math.min(...strengths)) / 6);
 
-	// ── Monte Carlo: build per-player sim models, simulate the season N times per
-	//    scenario. Champion, awards, injuries, shotguns are all sim OUTCOMES → swing.
+	// ── Monte Carlo: per-player sim models (exclude NFL free agents — no team, can't
+	//    score), run N sims per scenario for the title-odds DISTRIBUTION, and surface
+	//    ONE representative season per scenario so timelines actually diverge: chalk
+	//    for Most Likely, a genuine upset for Madness. Odds shown; winner is a choice.
 	const teams = [];
 	for (const rid in rosters) {
 		const plist = [];
 		for (const id of rosters[rid]?.players || []) {
 			const m = playerMeta(id, players, playerValues);
-			if (!POSITIONS.includes(m.position)) continue;
+			if (!POSITIONS.includes(m.position) || !m.team) continue; // skip free agents / no NFL team
 			const md = maddenByName[normalizeName(m.name)] || null;
 			plist.push(buildPlayerModel({ id, name: m.name, pos: m.position, team: m.team }, valueFn(id), seasonProj[id] != null ? seasonProj[id] : null, md, regularSeasonLength, 0.03));
 		}
@@ -377,37 +379,36 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 
 	const scenarios = MC_SCENARIOS.map((cfg) => {
 		const res = runScenario(cfg, teams, scheduleByWeek, slots, regularSeasonLength, playoffTeams, byeWeeks, seededBracket, seasonProj);
-		const winBy = {}; res.standings.forEach((s) => { winBy[s.rosterId] = s.avgWins; });
-		const standings = res.standings.map((s, i) => ({
-			rank: i + 1, rosterId: s.rosterId,
-			projectedWins: Math.round(s.avgWins), projectedLosses: regularSeasonLength - Math.round(s.avgWins),
-			titleOdds: round(s.titleOdds, 3), projectedPF: round(s.avgPF), shotgunWeeks: round(s.shotgunWeeks, 1)
+		// standings = the representative season's actual finish; titleOdds = the MC average
+		const standings = res.standings.map((s) => ({
+			rank: s.rank, rosterId: s.rosterId,
+			projectedWins: s.wins, projectedLosses: regularSeasonLength - s.wins,
+			titleOdds: s.titleOdds, playoffOdds: s.playoffOdds, projectedPF: round(s.pf), shotgunWeeks: round(s.shotgunWeeks, 1)
 		}));
-		const seeds = standings.slice(0, playoffTeams).map((s) => s.rosterId);
-		const pbr = seededBracket(seeds, (h, a) => (winBy[h] >= winBy[a] ? h : a));
-		const tcount = Math.min(4, standings.length);
-		const tseeds = standings.slice(-tcount).map((s) => s.rosterId).reverse();
-		const tbr = seededBracket(tseeds, (h, a) => (winBy[h] <= winBy[a] ? h : a));
-		const modal = standings.slice().sort((a, b) => b.titleOdds - a.titleOdds)[0];
+		const champRid = res.champion;
+		const champOdds = round(res.titleOdds[champRid] || 0, 3);
+		const oddsPct = Math.round(champOdds * 100);
+		const upset = res.championSeed > 1;
 
-		// injuries that ramp with the variance dial — the notable stars + how often hurt
-		const injuryReport = res.players.filter((p) => p.value > 2000 && p.sigInjuryRate > 0)
-			.sort((a, b) => b.sigInjuryRate * b.value - a.sigInjuryRate * a.value).slice(0, 4)
-			.map((p) => ({ id: p.id, name: p.name, position: p.pos, rosterId: p.rosterId, teamName: teamName(p.rosterId), managerName: managerName(p.rosterId), missRate: round(p.sigInjuryRate, 2), meanGamesMissed: p.meanGamesMissed }));
+		// concrete injuries from THIS season: who went down and for how long (varies per timeline)
+		const injuryReport = res.injuries.slice(0, 4).map((p) => ({
+			id: p.id, name: p.name, position: p.pos, rosterId: p.rosterId,
+			teamName: teamName(p.rosterId), managerName: managerName(p.rosterId),
+			weeksOut: p.weeksOut, firstWeek: p.firstWeek, missRate: p.missRate
+		}));
 
-		// per-scenario (swinging) awards from the sim
-		const champRid = modal.rosterId;
-		const mvpP = res.players.filter((p) => p.rosterId === champRid).sort((a, b) => b.meanPts - a.meanPts)[0];
+		// awards from THIS representative season
+		const mvpP = res.players.filter((p) => p.rosterId === champRid).sort((a, b) => b.simPts - a.simPts)[0];
 		const buPool = res.players.filter((p) => p.vsProjection != null && p.value > 1000);
 		const buP = buPool.slice().sort((a, b) => b.vsProjection - a.vsProjection)[0];
 		const bsP = buPool.slice().sort((a, b) => a.vsProjection - b.vsProjection)[0];
 		const sgTeam = standings.slice().sort((a, b) => b.shotgunWeeks - a.shotgunWeeks)[0];
-		const oddsPct = Math.round(modal.titleOdds * 100);
+		const bustHurt = bsP && res.injuries.some((i) => i.id === bsP.id);
 		const awards = {
-			mvp: mvpP ? { title: 'Timeline MVP', player: mvpP.name, team: teamName(champRid), manager: managerName(champRid), detail: `${mvpP.name} pours in a projected ${mvpP.meanPts} points to anchor ${teamName(champRid)}'s ${oddsPct}% title run in this timeline.` } : null,
-			breakout: buP && buP.vsProjection > 0 ? { title: 'Breakout', player: buP.name, team: teamName(buP.rosterId), manager: managerName(buP.rosterId), detail: `${buP.name} clears his projection by about ${round(buP.vsProjection)} points when the sims break his way.` } : null,
-			bust: bsP && bsP.vsProjection < 0 ? { title: 'Bust', player: bsP.name, team: teamName(bsP.rosterId), manager: managerName(bsP.rosterId), detail: `${bsP.name} lands roughly ${Math.abs(round(bsP.vsProjection))} points under projection, usually after the sims cost him time.` } : null,
-			mostShotguns: sgTeam ? { title: 'Most Shotguns', team: teamName(sgTeam.rosterId), manager: managerName(sgTeam.rosterId), player: null, detail: `${teamName(sgTeam.rosterId)} posts the weekly low about ${sgTeam.shotgunWeeks} times, so ${managerName(sgTeam.rosterId)} is on the hook for roughly that many beers.` } : null
+			mvp: mvpP ? { title: 'Timeline MVP', player: mvpP.name, team: teamName(champRid), manager: managerName(champRid), detail: `${mvpP.name} drops ${mvpP.simPts} points to carry ${teamName(champRid)} to the title in this run${upset ? `, a ${oddsPct}% long shot that actually broke right here` : ''}.` } : null,
+			breakout: buP && buP.vsProjection > 0 ? { title: 'Breakout', player: buP.name, team: teamName(buP.rosterId), manager: managerName(buP.rosterId), detail: `${buP.name} smashes his projection by about ${round(buP.vsProjection)} points in this timeline.` } : null,
+			bust: bsP && bsP.vsProjection < 0 ? { title: 'Bust', player: bsP.name, team: teamName(bsP.rosterId), manager: managerName(bsP.rosterId), detail: `${bsP.name} comes in roughly ${Math.abs(round(bsP.vsProjection))} points under projection here${bustHurt ? ', mostly after losing time to injury' : ''}.` } : null,
+			mostShotguns: sgTeam ? { title: 'Most Shotguns', team: teamName(sgTeam.rosterId), manager: managerName(sgTeam.rosterId), player: null, detail: `${teamName(sgTeam.rosterId)} posts the weekly low ${sgTeam.shotgunWeeks} time${sgTeam.shotgunWeeks === 1 ? '' : 's'} in this run, so ${managerName(sgTeam.rosterId)} owes that many beers.` } : null
 		};
 
 		return {
@@ -415,9 +416,9 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 			variance: { weeklyVariance: cfg.varMult, injuryLuck: cfg.injMult },
 			trials: cfg.trials,
 			standings,
-			champion: { rosterId: modal.rosterId, odds: round(modal.titleOdds, 3) },
-			bracket: { seeds, byes: pbr.byes, byeTeams: seeds.slice(0, pbr.byes), rounds: pbr.rounds, champion: pbr.champion },
-			toiletBowl: { seeds: tseeds, byes: tbr.byes, rounds: tbr.rounds, champion: tbr.champion },
+			champion: { rosterId: champRid, odds: champOdds, seed: res.championSeed, isUpset: upset },
+			bracket: { seeds: res.bracket.seeds, byes: res.bracket.byes, byeTeams: res.bracket.seeds.slice(0, res.bracket.byes), rounds: res.bracket.rounds, champion: champRid },
+			toiletBowl: { seeds: res.toilet.seeds, byes: res.toilet.byes, rounds: res.toilet.rounds, champion: res.toiletChampion },
 			injuryReport,
 			awards,
 			movers: { risers: [], fallers: [] },

@@ -13,7 +13,6 @@
 
 import { generateProjection } from "./engine.js";
 import { aggregateValues, loadCsvValues, parseEcr, parseMadden } from "./aggregate.js";
-import { buildAwards } from "./awards.js";
 import { generateNarrativesAI } from "./storylinesAI.js";
 
 const SLEEPER = "https://api.sleeper.app";
@@ -255,8 +254,8 @@ export async function buildProjectionJSON({
     }
   }
 
-  say("building awards…");
-  proj.awards = buildAwards(proj);
+  // Season "superlatives" removed — awards are now per-scenario sim outcomes.
+  proj.awards = {};
 
   say("done.");
   return proj;

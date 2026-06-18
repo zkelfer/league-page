@@ -13,7 +13,6 @@
   import TimelineAwards from "./TimelineAwards.svelte";
   import InjuryReport from "./InjuryReport.svelte";
   import StorylineCards from "./StorylineCards.svelte";
-  import ProjectedAwards from "./ProjectedAwards.svelte";
   import RegenerateButton from "./RegenerateButton.svelte";
 
   export let projection;
@@ -22,7 +21,6 @@
   $: rosters = projection?.rosters ?? [];
   $: scenarios = projection?.scenarios ?? [];
   $: storylines = projection?.storylines ?? [];
-  $: awards = projection?.awards ?? {};
   $: signals = projection?.signals ?? {};
 
   // rosterId -> roster lookup for brackets/standings.
@@ -57,6 +55,8 @@
         <TimelineAwards awards={activeScenario.awards} />
         <ProjectedStandings
           standings={activeScenario.standings ?? []}
+          champion={activeScenario.champion}
+          trials={activeScenario.trials ?? meta.trials}
           {teamFor}
           playoffTeams={meta.playoffTeams ?? 4}
         />
@@ -77,7 +77,6 @@
   {/if}
 
   <StorylineCards {storylines} />
-  <ProjectedAwards {awards} />
 
   {#if dev}
     <RegenerateButton lastGenerated={meta.generatedAt} />

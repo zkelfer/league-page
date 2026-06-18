@@ -2,6 +2,14 @@
   export let standings = [];
   export let teamFor; // (rosterId) => roster object
   export let playoffTeams = 4;
+  export let champion = null; // this run's Grand Finale winner { rosterId, odds, seed, isUpset }
+  export let trials = null; // number of simulated seasons (e.g. 2000)
+
+  // The Grand Finale team for the header callout.
+  $: champTeam =
+    champion?.rosterId != null ? teamFor?.(champion.rosterId) : null;
+  $: champOddsPct =
+    champion?.odds != null ? Math.round(champion.odds * 100) : null;
 
   const defaultAvatar =
     "https://sleepercdn.com/images/v2/icons/player_default.webp";
@@ -42,10 +50,40 @@
 </script>
 
 <section class="standings">
-  <h2 class="section-title blitz-title">Projected Standings</h2>
+  <div class="head">
+    <span class="kicker blitz-mono">Grand Finale</span>
+    <h2 class="section-title blitz-title">Projected Standings</h2>
+  </div>
+
+  {#if champTeam}
+    <div class="finale" class:upset={champion?.isUpset}>
+      <span class="crown" aria-hidden="true"
+        >{champion?.isUpset ? "🎲" : "🏆"}</span
+      >
+      <div class="finale-body">
+        <p class="finale-line">
+          The Grand Finale season the sim drew:
+          <b>{champTeam.teamName ?? `Roster ${champion.rosterId}`}</b>
+          {#if champOddsPct != null}
+            <span class="finale-odds blitz-mono"
+              >won this run · {champOddsPct}% title odds</span
+            >
+          {/if}
+        </p>
+        {#if champion?.isUpset}
+          <span class="upset-badge blitz-mono"
+            >UPSET — won as the {champion.seed}-seed</span
+          >
+        {/if}
+      </div>
+    </div>
+  {/if}
+
   <p class="sub">
-    Where the dice <em>might</em> land — top {playoffTeams} would make the playoff
-    bracket.
+    This is <em>one</em> simulated season the sim drew{#if trials}
+      out of {trials.toLocaleString("en-US")}{/if} — the standings & W-L below are
+    that run's actual finish, while Title % and Playoff % are the averages across
+    every sim. Top {playoffTeams} make the bracket.
   </p>
 
   <div class="scroll">
@@ -55,6 +93,7 @@
           <th class="c-rank">#</th>
           <th class="c-team">Team</th>
           <th class="c-rec">Proj. W-L</th>
+          <th class="c-playoff">Playoff %</th>
           <th class="c-title">Title %</th>
           <th class="c-pf">Proj. PF</th>
           <th class="c-bar">Projected Strength</th>
@@ -93,6 +132,13 @@
             <td class="c-rec">
               <b>{s.projectedWins}</b><span class="dash">-</span
               >{s.projectedLosses}
+            </td>
+            <td class="c-playoff">
+              <span
+                class="playoff-odds"
+                class:strong={(s.playoffOdds ?? 0) >= 0.6}
+                >{fmtPct(s.playoffOdds)}</span
+              >
             </td>
             <td class="c-title">
               <div class="title-cell">
@@ -139,7 +185,7 @@
           {#if open && (t?.why || d)}
             {@const f = d?.fragility}
             <tr class="why-row">
-              <td colspan="7">
+              <td colspan="8">
                 <div class="why-panel">
                   {#if t?.why}
                     <p class="why-head">{t.why}</p>
@@ -223,14 +269,86 @@
   .standings {
     margin: 2em 0;
   }
+  .head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5em 0.7em;
+  }
+  .kicker {
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 0.18em 0.6em;
+    border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+    border-radius: 999px;
+    background: var(--surface-glass);
+  }
   .section-title {
     margin: 0 0 0.15em;
     font-size: 1.5rem;
   }
   .sub {
-    margin: 0 0 0.9em;
+    margin: 0.5em 0 0.9em;
     color: var(--text-muted);
     font-size: 0.9rem;
+  }
+
+  /* --- Grand Finale callout --- */
+  .finale {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    margin: 0.7em 0 0;
+    padding: 0.6em 0.85em;
+    border-radius: var(--radius-sm);
+    background: var(--surface-glass);
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border));
+    border-left: 4px solid var(--gold);
+  }
+  .finale.upset {
+    border-color: color-mix(in srgb, var(--pink) 45%, var(--border));
+    border-left-color: var(--pink);
+  }
+  .finale .crown {
+    font-size: 1.5rem;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+  .finale-body {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em 0.6em;
+  }
+  .finale-line {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+  .finale-line b {
+    color: var(--text);
+  }
+  .finale-odds {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .upset-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pink);
+    padding: 0.2em 0.6em;
+    border: 1px solid color-mix(in srgb, var(--pink) 50%, var(--border));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pink) 10%, var(--surface));
+    white-space: nowrap;
   }
   .scroll {
     overflow-x: auto;
@@ -327,6 +445,19 @@
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
     white-space: nowrap;
+  }
+  .c-playoff {
+    white-space: nowrap;
+  }
+  .playoff-odds {
+    font-family: "Roboto Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  .playoff-odds.strong {
+    color: var(--cyan);
   }
   .c-title {
     white-space: nowrap;
