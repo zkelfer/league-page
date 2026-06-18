@@ -6,6 +6,7 @@
   import GradedDraft from "./GradedDraft.svelte";
   import DraftGradeLeaderboard from "./DraftGradeLeaderboard.svelte";
   import DraftMethodology from "./DraftMethodology.svelte";
+  import BlitzLoading from "$lib/Blitz/BlitzLoading.svelte";
   import {
     analyzeAllDrafts,
     getDraftName,
@@ -30,11 +31,7 @@
 </script>
 
 {#await waitForAll(upcomingDraftData, leagueTeamManagersData, playersData)}
-  <div class="loading">
-    <p>Retrieving upcoming draft...</p>
-    <br />
-    <LinearProgress indeterminate />
-  </div>
+  <BlitzLoading label="Retrieving upcoming draft..." />
 {:then [upcomingDraft, leagueTeamManagers, { players }]}
   <h4>Upcoming {upcomingDraft.year} Draft</h4>
   <Draft
@@ -57,11 +54,7 @@
 {#await waitForAll(previousDraftsData, leagueTeamManagersData, playersData)}
   <hr />
   <h4>Previous Drafts</h4>
-  <div class="loading">
-    <p>Retrieving previous drafts...</p>
-    <br />
-    <LinearProgress indeterminate />
-  </div>
+  <BlitzLoading label="Retrieving previous drafts..." />
 {:then [previousDrafts, leagueTeamManagers, { players }]}
   <!-- Don't display anything unless there are previous drafts -->
   {#if previousDrafts.length}
@@ -80,11 +73,7 @@
 
     {#if showGrades}
       {#await playerValuesData}
-        <div class="loading">
-          <p>Loading draft grades...</p>
-          <br />
-          <LinearProgress indeterminate />
-        </div>
+        <BlitzLoading label="Loading draft grades..." />
       {:then { values: playerValues }}
         {#if playerValues && Object.keys(playerValues).length > 0}
           {@const { analyzedDrafts, managerStats } = analyzeAllDrafts(

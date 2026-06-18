@@ -1,5 +1,6 @@
 <script>
     import LinearProgress from '@smui/linear-progress';
+    import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
     import { dues, leagueName } from '$lib/utils/helper';
 
     export let data;
@@ -169,11 +170,7 @@
 
 <div class="constitution">
     {#await leagueDataPromise}
-        <div class="loading">
-            <p>Loading league constitution...</p>
-            <br />
-            <LinearProgress indeterminate />
-        </div>
+        <BlitzLoading label="Loading league constitution..." />
     {:then leagueData}
         <h1 class="noUnderscore">{leagueName.toUpperCase()} CONSTITUTION</h1>
 

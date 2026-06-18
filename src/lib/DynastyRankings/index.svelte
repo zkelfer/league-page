@@ -1,7 +1,8 @@
 <script>
   import { waitForAll } from "$lib/utils/helper";
   import { getDynastyRankings } from "$lib/utils/helperFunctions/leaguePowerRankings";
-  import LinearProgress from "@smui/linear-progress";
+  import BlitzLoading from "$lib/Blitz/BlitzLoading.svelte";
+  import { burst, countUp } from "$lib/utils/blitzFx";
 
   export let playersData, playerValuesData;
 
@@ -13,6 +14,20 @@
     WR: "#66bb6a",
     TE: "#ffa726",
   };
+
+  // roster id of the biggest 30-day riser (real data → 🔥 sticker)
+  const hottestId = (rankings) => {
+    let best = null;
+    for (const t of rankings)
+      if (t.trend > 0 && (!best || t.trend > best.trend)) best = t;
+    return best?.rosterID;
+  };
+
+  // Tier-2: one-shot burst celebrating the dynasty #1 team when it renders.
+  // burst() is a no-op under prefers-reduced-motion.
+  const celebrate = (node, rank) => {
+    if (rank === 1) setTimeout(() => burst({ y: 0.3, count: 90 }), 350);
+  };
 </script>
 
 <h4>Dynasty Power Rankings</h4>
@@ -21,24 +36,19 @@
 </p>
 
 {#await waitForAll(playersData, playerValuesData)}
-  <div class="loading">
-    <p>Loading roster values...</p>
-    <br />
-    <LinearProgress indeterminate />
-  </div>
+  <BlitzLoading label="Loading roster values..." rows={6} />
 {:then [{ players }, { values: playerValues, stale }]}
   {#if !players || !playerValues || Object.keys(playerValues).length === 0}
     <p class="error-message">Unable to load player values for rankings.</p>
   {:else}
     {#await getDynastyRankings(playerValues, players)}
-      <div class="loading">
-        <LinearProgress indeterminate />
-      </div>
+      <BlitzLoading rows={6} />
     {:then { rankings }}
       {#if !rankings.length}
         <p class="error-message">No rosters found to rank.</p>
       {:else}
         {@const maxValue = rankings[0].totalValue || 1}
+        {@const hotId = hottestId(rankings)}
         {#if stale}
           <p class="stale">Showing cached values — may be up to 24h old.</p>
         {/if}
@@ -54,8 +64,8 @@
 
         <div class="wrapper">
           {#each rankings as team (team.rosterID)}
-            <div class="row">
-              <div class="rank">{team.rank}</div>
+            <div class="row" class:top={team.rank === 1} use:celebrate={team.rank}>
+              <div class="rank" class:rank-gold={team.rank === 1}>{team.rank}</div>
               {#if team.team?.avatar}
                 <img
                   class="avatar"
@@ -67,7 +77,11 @@
                 <div class="avatar"></div>
               {/if}
               <div class="team">
-                <div class="team-name">{team.team?.name || "Unknown Team"}</div>
+                <div class="team-name">
+                  {team.team?.name || "Unknown Team"}
+                  {#if team.rank === 1}<span class="blitz-sticker" title="Dynasty #1">🏆</span>{/if}
+                  {#if team.rosterID === hotId}<span class="blitz-sticker r" title="Hottest 30-day riser">🔥</span>{/if}
+                </div>
                 <div class="bar-track">
                   {#each Object.keys(POS_COLORS) as pos}
                     {#if team.positionValue[pos] > 0}
@@ -85,7 +99,9 @@
                 </div>
               </div>
               <div class="value">
-                <div class="value-total">{fmt(team.totalValue)}</div>
+                <div class="value-total">
+                  <span use:countUp={{ value: team.totalValue }}>{fmt(team.totalValue)}</span>
+                </div>
                 {#if team.trend > 0}
                   <div class="trend-up">▲ {fmt(team.trend)}</div>
                 {:else if team.trend < 0}
@@ -143,6 +159,21 @@
     gap: 0.75em;
     padding: 0.75em 0.5em;
     border-bottom: 1px solid var(--g200, #eee);
+  }
+
+  .row.top {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 210, 74, 0.14),
+      transparent 70%
+    );
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius-sm);
+  }
+
+  .rank.rank-gold {
+    color: var(--gold);
+    text-shadow: var(--glow-gold);
   }
 
   .rank {

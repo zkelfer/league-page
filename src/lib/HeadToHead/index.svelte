@@ -1,5 +1,6 @@
 <script>
   import LinearProgress from "@smui/linear-progress";
+  import BlitzLoading from "$lib/Blitz/BlitzLoading.svelte";
   import { goto } from "$app/navigation";
 
   export let headToHeadData;
@@ -59,11 +60,7 @@
 </p>
 
 {#await headToHeadData}
-  <div class="loading">
-    <p>Crunching every matchup in league history...</p>
-    <br />
-    <LinearProgress indeterminate />
-  </div>
+  <BlitzLoading label="Crunching every matchup in league history..." />
 {:then { managers, matrix }}
   {#if !managers || !managers.length}
     <p class="error-message">No head-to-head data available yet.</p>

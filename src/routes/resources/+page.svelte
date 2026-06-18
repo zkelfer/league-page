@@ -1,5 +1,6 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 	import { News, Resources } from '$lib/components';
 
 	export let data;
@@ -21,11 +22,7 @@
 <hr />
 
 {#await articlesData}
-	<div class="loading">
-		<p>Retrieving fantasy news...</p>
-		<br />
-		<LinearProgress indeterminate />
-	</div>
+	<BlitzLoading label="Retrieving fantasy news..." />
 {:then news}
 	<!-- promise was fulfilled -->
 	<News {news}/>

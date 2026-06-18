@@ -4,6 +4,7 @@
 	import DraftFacts from '../Drafts/DraftFacts.svelte';
 	import DraftMethodology from '../Drafts/DraftMethodology.svelte';
 	import ManagerPerformance from './ManagerPerformance.svelte';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 	import { analyzeAllDrafts } from '$lib/utils/helperFunctions/draftAnalysis';
 
 	export let previousDraftsData, leagueTeamManagersData, playersData, playerValuesData;
@@ -66,11 +67,7 @@
 <p class="subtitle">Historical draft performance analysis for your league</p>
 
 {#await waitForAll(previousDraftsData, leagueTeamManagersData, playersData, playerValuesData)}
-	<div class="loading">
-		<p>Loading draft data...</p>
-		<br />
-		<LinearProgress indeterminate />
-	</div>
+	<BlitzLoading label="Loading draft data..." />
 {:then [previousDrafts, leagueTeamManagers, {players}, {values: playerValues}]}
 	{#if previousDrafts.length && Object.keys(playerValues).length > 0}
 		{@const { analyzedDrafts, managerStats, draftFacts } = analyzeAllDrafts(previousDrafts, playerValues, players, leagueTeamManagers, [2021])}

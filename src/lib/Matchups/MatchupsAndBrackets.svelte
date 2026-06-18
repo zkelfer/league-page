@@ -1,6 +1,7 @@
 
 <script>
 	import LinearProgress from '@smui/linear-progress';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 	import MatchupWeeks from './MatchupWeeks.svelte';
 	import Brackets from './Brackets.svelte';
     import Button, { Group, Label } from '@smui/button';
@@ -67,8 +68,7 @@
 {#if loading}
     <!-- promise is pending -->
     <div class="message">
-        <p>Loading league matchups...</p>
-        <LinearProgress indeterminate />
+        <BlitzLoading label="Loading league matchups..." />
     </div>
 {:else}
     {#if matchupWeeks.length}

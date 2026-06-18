@@ -1,5 +1,6 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 	import { Rivalry } from '$lib/components'
 	import { waitForAll } from '$lib/utils/helper';
 
@@ -29,11 +30,7 @@
 
 <div class="holder">
 	{#await waitForAll(leagueTeamManagerData, playersData, transactionsData, recordsData)}
-		<div class="loading">
-			<p>Gathering information...</p>
-			<br />
-			<LinearProgress indeterminate />
-		</div>
+		<BlitzLoading label="Gathering information..." />
 	{:then [leagueTeamManagers, playersInfo, transactionsInfo, recordsInfo]}
 		<!-- promise was fulfilled -->
 		<Rivalry {leagueTeamManagers} {playersInfo} {transactionsInfo} {recordsInfo} {playerOne} {playerTwo} />

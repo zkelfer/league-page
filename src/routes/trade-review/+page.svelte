@@ -1,5 +1,6 @@
 <script>
     import LinearProgress from '@smui/linear-progress';
+    import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
     import TradeReview from '$lib/TradeReview/index.svelte';
     import { waitForAll } from '$lib/utils/helper';
 
@@ -36,10 +37,7 @@
 
 <div id="main">
     {#await waitForAll(transactionsData, playersData, leagueTeamManagersData, draftsData, playerValuesData)}
-        <div class="loading">
-            <p>Loading trade analysis...</p>
-            <LinearProgress indeterminate />
-        </div>
+        <BlitzLoading label="Loading trade analysis..." />
     {:then [transactionsInfo, playersInfo, leagueTeamManagers, drafts, playerValuesInfo]}
         <TradeReview
             transactions={transactionsInfo.transactions}

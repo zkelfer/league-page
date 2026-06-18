@@ -4,6 +4,7 @@
 	import { getLeagueRecords, getLeagueTransactions, getRivalryMatchups, loadPlayers, round } from "$lib/utils/helper";
 	import { getRosterIDFromManagerIDAndYear } from "$lib/utils/helperFunctions/universalFunctions";
 	import LinearProgress from '@smui/linear-progress';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 	import { onMount } from "svelte";
 	import ComparissonBar from "./ComparissonBar.svelte";
 	import ManagerSelectors from "./ManagerSelectors.svelte";
@@ -164,11 +165,7 @@
 
 {#if loading }
     {#if playerOne && playerTwo }
-        <div class="loading">
-            <p>Analyzing rivalry...</p>
-            <br />
-            <LinearProgress indeterminate />
-        </div>
+        <BlitzLoading label="Analyzing rivalry..." />
     {:else}
         <div class="center">
             <img class="helmets" src="/helmets.png" alt="placeholder of helmets clashing" />

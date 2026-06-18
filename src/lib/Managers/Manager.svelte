@@ -2,6 +2,7 @@
     import Button, { Group, Label } from '@smui/button';
 	import LinearProgress from '@smui/linear-progress';
     import {loadPlayers, getLeagueTransactions} from '$lib/utils/helper';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 	import Roster from '../Rosters/Roster.svelte';
 	import TransactionsPage from '../Transactions/TransactionsPage.svelte';
     import { goto } from '$app/navigation';
@@ -307,10 +308,7 @@
 
     {#if loading}
         <!-- promise is pending -->
-        <div class="loading">
-            <p>Retrieving players...</p>
-            <LinearProgress indeterminate />
-        </div>
+        <BlitzLoading label="Retrieving players..." />
     {:else}
         <Roster division="1" expanded={false} {rosterPositions} {roster} {leagueTeamManagers} {players} {startersAndReserve} />
     {/if}
@@ -319,10 +317,7 @@
     <div class="managerConstrained">
         {#if loading}
             <!-- promise is pending -->
-            <div class="loading">
-                <p>Retrieving players...</p>
-                <LinearProgress indeterminate />
-            </div>
+            <BlitzLoading label="Retrieving players..." />
         {:else}
             <TransactionsPage {playersInfo} transactions={teamTransactions} {leagueTeamManagers} show='both' query='' page={0} perPage={5} />
         {/if}

@@ -4,6 +4,7 @@
 	import { Transactions, PowerRankings, HomePost, LeagueHistorySummary } from '$lib/components';
 	import { getAvatarFromTeamManagers, getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
 	import BlitzHero from '$lib/Blitz/BlitzHero.svelte';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 
     const nflState = getNflState();
     const podiumsData = getAwards();
@@ -164,8 +165,7 @@
     <div class="leagueData">
         <div class="homeBanner">
             {#await nflState}
-                <div class="center">Retrieving NFL state...</div>
-                <LinearProgress indeterminate />
+                <BlitzLoading label="Retrieving NFL state..." />
             {:then nflStateData}
                 <div class="center">NFL {nflStateData.season} 
                     {#if nflStateData.season_type == 'pre'}
@@ -183,8 +183,7 @@
 
         <div id="currentChamp">
             {#await waitForAll(podiumsData, leagueTeamManagersData)}
-                <p class="center">Retrieving awards...</p>
-                <LinearProgress indeterminate />
+                <BlitzLoading label="Retrieving awards..." />
             {:then [podiums, leagueTeamManagers]}
                 {#if podiums[0]}
                     <h4>{podiums[0].year} Fantasy Champ</h4>
