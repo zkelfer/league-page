@@ -15,18 +15,20 @@
 		position: relative;
 	}
 
-	:global(.gradeAPlus) { background-color: rgba(60, 224, 255, 0.15); }
-	:global(.gradeA) { background-color: rgba(60, 224, 255, 0.1); }
-	:global(.gradeB) { background-color: rgba(88, 167, 255, 0.1); }
-	:global(.gradeC) { background-color: rgba(255, 200, 60, 0.08); }
-	:global(.gradeD) { background-color: rgba(255, 174, 88, 0.15); }
-	:global(.gradeF) { background-color: rgba(255, 90, 90, 0.15); }
-	:global(.gradeNA) { background-color: rgba(204, 204, 204, 0.1); }
+	/* Grade-coded cells: a dark tint + a bold left stripe in the grade color
+	   (lime A+ → pink F), matching the position-coded board. */
+	:global(.gradeAPlus) { background-color: rgba(93, 255, 159, 0.16); box-shadow: inset 4px 0 0 0 #5dff9f; }
+	:global(.gradeA) { background-color: rgba(60, 224, 255, 0.14); box-shadow: inset 4px 0 0 0 #3ce0ff; }
+	:global(.gradeB) { background-color: rgba(88, 167, 255, 0.13); box-shadow: inset 4px 0 0 0 #58a7ff; }
+	:global(.gradeC) { background-color: rgba(255, 210, 74, 0.12); box-shadow: inset 4px 0 0 0 #ffd24a; }
+	:global(.gradeD) { background-color: rgba(255, 138, 0, 0.15); box-shadow: inset 4px 0 0 0 #ff8a00; }
+	:global(.gradeF) { background-color: rgba(255, 60, 172, 0.16); box-shadow: inset 4px 0 0 0 #ff3cac; }
+	:global(.gradeNA) { background-color: rgba(122, 79, 142, 0.12); box-shadow: inset 3px 0 0 0 #6a4f8e; }
 
 	.pick-info {
 		position: absolute;
 		top: 0.2em;
-		left: 0.3em;
+		left: 0.6em;
 		font-style: italic;
 		color: var(--text-muted);
 		font-size: 0.9em;
@@ -36,7 +38,7 @@
 	.team-name {
 		position: absolute;
 		top: 1.4em;
-		left: 0.3em;
+		left: 0.6em;
 		font-size: 0.75em;
 		color: var(--g555);
 		max-width: 70%;
@@ -83,6 +85,8 @@
 		line-height: 1em;
 		bottom: 1.8em;
 		color: var(--text);
+		font-weight: 600;
+		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 	}
 
 	.value-display {

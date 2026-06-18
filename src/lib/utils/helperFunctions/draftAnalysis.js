@@ -564,17 +564,18 @@ export const getManagerDraftStats = (analyzedDrafts, rosterId) => {
  * @returns {string} - CSS color value
  */
 export const getGradeColor = (grade) => {
+	// Blitz-aligned grade colors — medium-dark so white badge text stays legible.
 	const colors = {
-		'A+': '#00a67d',
-		'A': '#00ceb8',
-		'B+': '#4dabf7',
-		'B': '#58a7ff',
-		'C': '#999',
-		'D': '#ffae58',
-		'F': '#ff5a5a',
-		'N/A': '#ccc'
+		'A+': '#00b07a',
+		'A': '#00b8a3',
+		'B+': '#3a92ff',
+		'B': '#2f7fe0',
+		'C': '#9b7bc4',
+		'D': '#cc6a1f',
+		'F': '#e0297a',
+		'N/A': '#6a4f8e'
 	};
-	return colors[grade] || '#999';
+	return colors[grade] || '#6a4f8e';
 };
 
 /**

@@ -323,7 +323,7 @@
 					<span class="draft-class-year">#{idx + 1} - {getDraftName(draftClass.year)}</span>
 					<div class="draft-class-stats">
 						<div class="draft-class-stat">
-							<div class="draft-class-stat-value">{formatValue(draftClass.avgValue)}</div>
+							<div class="draft-class-stat-value">{Math.round(draftClass.avgValue).toLocaleString('en-US')}</div>
 							<div class="draft-class-stat-label">Avg/Pick</div>
 						</div>
 						<div class="draft-class-stat">
