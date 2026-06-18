@@ -4,9 +4,13 @@
   export let teamFor; // (rosterId) => roster
   export let variant = "playoff"; // 'playoff' | 'toilet'
   export let championOdds = null; // formatted "49%" win probability (playoff only)
+  export let odds = null; // { rosterId: 0-1 } — per-team odds shown on each bracket team (title % / poop %)
 
   const defaultAvatar =
     "https://sleepercdn.com/images/v2/icons/player_default.webp";
+
+  const pct = (rid) =>
+    odds && odds[rid] != null ? `${Math.round(odds[rid] * 100)}%` : null;
 
   $: rounds = bracket?.rounds ?? [];
   $: champion = bracket?.champion;
@@ -44,6 +48,8 @@
                   defaultAvatar}'), url('{defaultAvatar}')"
               ></span>
               <span class="nm">{home?.teamName ?? `Roster ${m.home}`}</span>
+              {#if pct(m.home)}<span class="odds blitz-mono">{pct(m.home)}</span
+                >{/if}
               {#if m.winner === m.home}<span class="chk" aria-label="advances"
                   >✓</span
                 >{/if}
@@ -58,6 +64,8 @@
                   defaultAvatar}'), url('{defaultAvatar}')"
               ></span>
               <span class="nm">{away?.teamName ?? `Roster ${m.away}`}</span>
+              {#if pct(m.away)}<span class="odds blitz-mono">{pct(m.away)}</span
+                >{/if}
               {#if m.winner === m.away}<span class="chk" aria-label="advances"
                   >✓</span
                 >{/if}
@@ -86,7 +94,12 @@
         <div class="champ-name">{champ?.teamName ?? `Roster ${champion}`}</div>
         <div class="champ-mgr">{champ?.managerName ?? ""}</div>
         {#if variant === "toilet"}
-          <div class="champ-tag blitz-mono">"wins" the No. 1 pick</div>
+          {#if pct(champion)}
+            <div class="champ-odds toilet-odds blitz-mono">
+              {pct(champion)} to finish dead last
+            </div>
+          {/if}
+          <div class="champ-tag blitz-mono">the punishment seat</div>
         {:else}
           {#if championOdds}
             <div class="champ-odds blitz-mono">{championOdds} title odds</div>
@@ -174,6 +187,19 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .odds {
+    flex: 0 0 auto;
+    font-size: 0.64rem;
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .toilet .odds {
+    color: var(--orange);
+  }
+  .toilet-odds {
+    color: var(--orange) !important;
   }
   .chk {
     color: var(--lime);
