@@ -1,7 +1,6 @@
-import { getHeadToHead } from "$lib/utils/helper";
+import { redirect } from '@sveltejs/kit';
 
-export async function load() {
-  return {
-    headToHeadData: getHeadToHead(),
-  };
+// Head-to-Head now lives as a tab on the Rivalry page.
+export function load() {
+	throw redirect(308, '/rivalry?view=h2h');
 }
