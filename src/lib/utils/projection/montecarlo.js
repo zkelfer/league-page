@@ -212,12 +212,14 @@ export const runScenario = (cfg, teams, schedule, slots, regLen, playoffTeams, b
 	const N = cfg.trials;
 	const champCount = {};       // rosterId → # sims won (title ODDS)
 	const madeCount = {};        // rosterId → # sims made the playoffs (PLAYOFF odds)
+	const toiletCount = {};      // rosterId → # sims finished dead last (TOILET odds / "poop %")
 	const sigInjCount = {};      // playerId → # sims with a 3+ week injury (aggregate)
 	const pmeta = {};            // playerId → {name,pos,value,team,rosterId}
 	const repByChamp = {};       // rosterId → first simulated season that team won
 	for (const t of teams) {
 		champCount[t.rosterId] = 0;
 		madeCount[t.rosterId] = 0;
+		toiletCount[t.rosterId] = 0;
 		for (const pl of t.players) { pmeta[pl.id] = { name: pl.name, pos: pl.pos, value: pl.value, team: pl.team, rosterId: t.rosterId }; sigInjCount[pl.id] = 0; }
 	}
 
@@ -225,6 +227,7 @@ export const runScenario = (cfg, teams, schedule, slots, regLen, playoffTeams, b
 		const rng = mulberry32(hashSeed(`${cfg.key}|${n}|mc26`));
 		const r = simulateOneSeason(teams, schedule, slotOrder, regLen, playoffTeams, byeWeeks, cfg.varMult, cfg.injMult, rng, seededBracket);
 		champCount[r.champion]++;
+		if (toiletCount[r.toiletChampion] != null) toiletCount[r.toiletChampion]++;
 		if (!repByChamp[r.champion]) repByChamp[r.champion] = r;
 		for (const s of r.standings.slice(0, playoffTeams)) if (madeCount[s.rosterId] != null) madeCount[s.rosterId]++;
 		const hurt = new Set();
@@ -232,8 +235,8 @@ export const runScenario = (cfg, teams, schedule, slots, regLen, playoffTeams, b
 		for (const id of hurt) if (sigInjCount[id] != null) sigInjCount[id]++;
 	}
 
-	const titleOdds = {}, playoffOdds = {};
-	for (const t of teams) { titleOdds[t.rosterId] = champCount[t.rosterId] / N; playoffOdds[t.rosterId] = madeCount[t.rosterId] / N; }
+	const titleOdds = {}, playoffOdds = {}, toiletOdds = {};
+	for (const t of teams) { titleOdds[t.rosterId] = champCount[t.rosterId] / N; playoffOdds[t.rosterId] = madeCount[t.rosterId] / N; toiletOdds[t.rosterId] = toiletCount[t.rosterId] / N; }
 	const missRate = {};
 	for (const id in sigInjCount) missRate[id] = sigInjCount[id] / N;
 
@@ -265,7 +268,7 @@ export const runScenario = (cfg, teams, schedule, slots, regLen, playoffTeams, b
 	// ── the representative season's concrete results ──
 	const standings = rep.standings.map((s, i) => ({
 		rosterId: s.rosterId, wins: s.wins, pf: s.pf, rank: i + 1,
-		titleOdds: round(titleOdds[s.rosterId], 3), playoffOdds: round(playoffOdds[s.rosterId], 3), shotgunWeeks: rep.shotguns[s.rosterId] || 0
+		titleOdds: round(titleOdds[s.rosterId], 3), playoffOdds: round(playoffOdds[s.rosterId], 3), toiletOdds: round(toiletOdds[s.rosterId], 3), shotgunWeeks: rep.shotguns[s.rosterId] || 0
 	}));
 	const players = Object.keys(pmeta).map((id) => {
 		const m = pmeta[id];
@@ -290,7 +293,7 @@ export const runScenario = (cfg, teams, schedule, slots, regLen, playoffTeams, b
 		.sort((a, b) => b.weeksOut * b.value - a.weeksOut * a.value);
 
 	return {
-		titleOdds, playoffOdds, N, standings, players, injuries,
+		titleOdds, playoffOdds, toiletOdds, N, standings, players, injuries,
 		champion: rep.champion, championSeed: rep.championSeed, toiletChampion: rep.toiletChampion,
 		bracket: { seeds: rep.bracketSeeds, byes: rep.bracketByes, rounds: rep.bracketRounds },
 		toilet: { seeds: rep.toiletSeeds, byes: rep.toiletByes, rounds: rep.toiletRounds }

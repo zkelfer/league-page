@@ -383,7 +383,7 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 		const standings = res.standings.map((s) => ({
 			rank: s.rank, rosterId: s.rosterId,
 			projectedWins: s.wins, projectedLosses: regularSeasonLength - s.wins,
-			titleOdds: s.titleOdds, playoffOdds: s.playoffOdds, projectedPF: round(s.pf), shotgunWeeks: round(s.shotgunWeeks, 1)
+			titleOdds: s.titleOdds, playoffOdds: s.playoffOdds, toiletOdds: s.toiletOdds, projectedPF: round(s.pf), shotgunWeeks: round(s.shotgunWeeks, 1)
 		}));
 		const champRid = res.champion;
 		const champOdds = round(res.titleOdds[champRid] || 0, 3);
@@ -469,6 +469,41 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 		byeWeeks,
 	};
 
+	// ── Sim-driven storyline hooks: short, number-backed takes pulled straight from
+	//    the Monte Carlo (favorite, bubble team, poop lock, chaos riser, injury risk,
+	//    most volatile). Realistic = canonical odds; likely/madness = the chaos delta.
+	const scnOf = (k) => scenarios.find((s) => s.key === k) || scenarios[0];
+	const realistic = scnOf('realistic'), likelyS = scnOf('likely'), madnessS = scnOf('madness'), chaoticS = scnOf('chaotic');
+	const rowOf = (scn, rid) => (scn.standings || []).find((s) => s.rosterId === rid);
+	const rids = (realistic.standings || []).map((s) => s.rosterId);
+	const pctTxt = (v) => `${Math.round((v || 0) * 100)}%`;
+	const storylines = [];
+	if (realistic.standings && realistic.standings.length) {
+		const byTitle = realistic.standings.slice().sort((a, b) => b.titleOdds - a.titleOdds);
+		const fav = byTitle[0];
+		storylines.push({ key: 'favorite', label: 'Title Favorite', team: teamName(fav.rosterId), manager: managerName(fav.rosterId), value: pctTxt(fav.titleOdds), detail: `The sim's pick to win it all, hoisting the trophy in ${pctTxt(fav.titleOdds)} of simulated seasons.` });
+
+		const bubble = realistic.standings.slice().sort((a, b) => Math.abs(a.playoffOdds - 0.5) - Math.abs(b.playoffOdds - 0.5))[0];
+		storylines.push({ key: 'bubble', label: 'On the Bubble', team: teamName(bubble.rosterId), manager: managerName(bubble.rosterId), value: pctTxt(bubble.playoffOdds), detail: `A coin flip to make the playoffs at ${pctTxt(bubble.playoffOdds)} — this season swings on a few weeks.` });
+
+		const poop = realistic.standings.slice().sort((a, b) => b.toiletOdds - a.toiletOdds)[0];
+		storylines.push({ key: 'poop', label: 'Toilet Bowl Favorite', team: teamName(poop.rosterId), manager: managerName(poop.rosterId), value: pctTxt(poop.toiletOdds), detail: `Finishes dead last in ${pctTxt(poop.toiletOdds)} of sims. Keep the plunger handy.` });
+
+		// chaos riser: biggest title-odds gain from the calm timeline to Madness
+		let riser = null, riserGain = -2;
+		for (const rid of rids) { const g = (rowOf(madnessS, rid)?.titleOdds || 0) - (rowOf(likelyS, rid)?.titleOdds || 0); if (g > riserGain) { riserGain = g; riser = rid; } }
+		if (riser != null) storylines.push({ key: 'chaos', label: 'Chaos Agent', team: teamName(riser), manager: managerName(riser), value: pctTxt(rowOf(madnessS, riser)?.titleOdds), detail: `Gains the most when the league goes haywire — title odds jump to ${pctTxt(rowOf(madnessS, riser)?.titleOdds)} in the Madness timeline.` });
+
+		// injury risk: the star the chaotic timeline punished hardest
+		const gi = (chaoticS.injuryReport || [])[0];
+		if (gi) storylines.push({ key: 'injury', label: 'Injury Risk', team: gi.teamName, manager: gi.managerName, player: gi.name, value: pctTxt(gi.missRate), detail: `${gi.name} carries real injury risk (${pctTxt(gi.missRate)} to miss 3+ games in a season) — ${gi.teamName}'s ceiling rides on his health.` });
+
+		// most volatile: widest projected-win range across the four timelines
+		let vol = null, volRange = -1;
+		for (const rid of rids) { const ws = scenarios.map((s) => rowOf(s, rid)?.projectedWins ?? 0); const r = Math.max(...ws) - Math.min(...ws); if (r > volRange) { volRange = r; vol = rid; } }
+		if (vol != null) storylines.push({ key: 'volatile', label: 'Most Volatile', team: teamName(vol), manager: managerName(vol), value: `${volRange}-win swing`, detail: `The widest spread of outcomes across the timelines — a contender in one, a flop in another.` });
+	}
+
 	return {
 		meta: {
 			generatedAt: now || new Date().toISOString(), season: 2026,
@@ -478,7 +513,7 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 		},
 		rosters: rosterCards.sort((a, b) => b.strength - a.strength),
 		scenarios, signals,
-		storylines: [], awards: {},
+		storylines, awards: {},
 	};
 };
 

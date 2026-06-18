@@ -12,7 +12,7 @@
   import ScenarioNarrative from "./ScenarioNarrative.svelte";
   import TimelineAwards from "./TimelineAwards.svelte";
   import InjuryReport from "./InjuryReport.svelte";
-  import StorylineCards from "./StorylineCards.svelte";
+  import SimStorylines from "./SimStorylines.svelte";
   import RegenerateButton from "./RegenerateButton.svelte";
 
   export let projection;
@@ -20,8 +20,8 @@
   $: meta = projection?.meta ?? {};
   $: rosters = projection?.rosters ?? [];
   $: scenarios = projection?.scenarios ?? [];
-  $: storylines = projection?.storylines ?? [];
   $: signals = projection?.signals ?? {};
+  $: storylines = projection?.storylines ?? [];
 
   // rosterId -> roster lookup for brackets/standings.
   $: rosterById = new Map(rosters.map((r) => [r.rosterId, r]));
@@ -29,6 +29,14 @@
 
   let activeIndex = 0;
   $: activeScenario = scenarios[activeIndex] ?? scenarios[0];
+
+  // per-team odds maps for the brackets (title % on the playoff side, poop % on the toilet side)
+  $: titleOddsMap = Object.fromEntries(
+    (activeScenario?.standings ?? []).map((s) => [s.rosterId, s.titleOdds]),
+  );
+  $: toiletOddsMap = Object.fromEntries(
+    (activeScenario?.standings ?? []).map((s) => [s.rosterId, s.toiletOdds]),
+  );
 
   function onScenarioChange() {
     // Celebrate the champion reveal on the wilder scenarios.
@@ -64,19 +72,23 @@
         <PlayoffBracket
           bracket={activeScenario.bracket}
           champion={activeScenario.champion}
+          odds={titleOddsMap}
           {teamFor}
         />
-        <ToiletBowl bracket={activeScenario.toiletBowl} {teamFor} />
+        <ToiletBowl
+          bracket={activeScenario.toiletBowl}
+          odds={toiletOddsMap}
+          {teamFor}
+        />
       {/key}
     {/if}
 
-    <!-- Scenario-independent: league-wide positional top 3 -->
+    <!-- Scenario-independent: sim-driven storyline hooks + league-wide positional top 3 -->
+    <SimStorylines {storylines} />
     <PositionalTop3 topByPosition={signals.topByPosition ?? {}} />
   {:else}
     <p class="empty">No projected scenarios available.</p>
   {/if}
-
-  <StorylineCards {storylines} />
 
   {#if dev}
     <RegenerateButton lastGenerated={meta.generatedAt} />

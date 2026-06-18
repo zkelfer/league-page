@@ -242,10 +242,11 @@ export async function buildProjectionJSON({
       ? "generating AI narratives (Bill Simmons × PFT × MMQB)…"
       : "building template narratives (no API key)…",
   );
-  const { storylines, narratives } = await generateNarrativesAI(proj, {
+  // Only the per-scenario narratives are used now; storyline "cards" were replaced
+  // by the engine's sim-driven hooks (proj.storylines), so don't overwrite them.
+  const { narratives } = await generateNarrativesAI(proj, {
     apiKey,
   });
-  proj.storylines = storylines;
   for (const scn of proj.scenarios) {
     const n = narratives[scn.key];
     if (n) {

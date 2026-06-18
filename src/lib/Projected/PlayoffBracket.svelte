@@ -3,6 +3,7 @@
   export let bracket;
   export let teamFor;
   export let champion = null; // { rosterId, odds (0–1) } for this scenario
+  export let odds = null; // { rosterId: 0-1 } per-team title odds, shown on each bracket team
 
   $: champTeam =
     champion?.rosterId != null ? teamFor?.(champion.rosterId) : null;
@@ -37,6 +38,7 @@
     <BracketView
       {bracket}
       {teamFor}
+      {odds}
       variant="playoff"
       championOdds={champPct}
     />

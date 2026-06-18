@@ -2,16 +2,18 @@
   import BracketView from "./BracketView.svelte";
   export let bracket;
   export let teamFor;
+  export let odds = null; // { rosterId: 0-1 } chance of finishing dead last
 </script>
 
 <section class="block">
   <h2 class="section-title blitz-title toilet-title">The Toilet Bowl</h2>
   <p class="sub">
-    The race to the bottom. The "winner" here is projected <b>dead last</b> — and
-    would be first on the clock for the No. 1 pick. Flush with pride.
+    The race to the bottom, purely for <b>punishment</b>. The "winner" here is
+    projected to finish <b>dead last</b> — no draft reward (the No. 1 pick comes
+    from standings). Each team's poop&nbsp;% is its chance of bottoming out.
   </p>
   {#if bracket}
-    <BracketView {bracket} {teamFor} variant="toilet" />
+    <BracketView {bracket} {teamFor} {odds} variant="toilet" />
   {:else}
     <p class="empty">No projected toilet bowl for this scenario.</p>
   {/if}

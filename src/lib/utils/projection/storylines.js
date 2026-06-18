@@ -951,9 +951,9 @@ export function buildScenarioNarratives(proj) {
     const toiletShots = toiletRow ? shotguns(toiletRow.shotgunWeeks) : 0;
     const toilet = `And down in the sewer, ${teamName(
       toiletChamp,
-    )} "wins" the Toilet Bowl and the No. 1 pick in this run, dead last at ${
+    )} "wins" the Toilet Bowl in this run, dead last at ${
       toiletChamp ? record(scn, toiletChamp.rosterId) : "?-?"
-    } and posting the weekly low ${toiletShots} times, pure tank-commander behavior.${toiletWhy} ${manager(
+    } and posting the weekly low ${toiletShots} times, pure punishment-seat behavior (no draft reward, just shame).${toiletWhy} ${manager(
       toiletChamp,
     )} radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger.`;
 
