@@ -1,5 +1,6 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
     import {Manager} from '$lib/components';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -29,10 +30,7 @@
 <div class="main">
         {#await managersInfo}
             <!-- promise is pending -->
-            <div class="loading">
-                <p>Retrieving managers...</p>
-                <LinearProgress indeterminate />
-            </div>
+            <BlitzLoading label="Retrieving managers..." />
         {:then [rostersData, leagueTeamManagers, leagueData, transactionsData, awards, records]}
             {#if managers.length && manager > -1}
                 <Manager {awards} {records} {manager} {managers} {rostersData} {leagueTeamManagers} rosterPositions={leagueData.roster_positions} {transactionsData} />

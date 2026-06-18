@@ -1,5 +1,6 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 	import { Rosters } from '$lib/components'
 
 	export let data;
@@ -21,11 +22,7 @@
 
 <div class="holder">
 	{#await rostersInfo}
-		<div class="loading">
-			<p>Retrieving roster data...</p>
-			<br />
-			<LinearProgress indeterminate />
-		</div>
+		<BlitzLoading label="Retrieving roster data..." />
 	{:then [leagueData, rosterData, leagueTeamManagers, playersInfo]}
 		<!-- promise was fulfilled -->
 		<Rosters {leagueData} {rosterData} {leagueTeamManagers} {playersInfo} /> <!-- displays rosters -->

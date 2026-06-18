@@ -1,5 +1,6 @@
 <script>
     import LinearProgress from '@smui/linear-progress';
+    import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
     import { getLeagueRecords, getAwards, getLeagueTransactions, getLeagueTeamManagers, waitForAll } from '$lib/utils/helper';
 
     import HallOfChampions from './HallOfChampions.svelte';
@@ -35,10 +36,7 @@
 
 <div class="league-history-summary">
     {#await waitForAll(recordsData, podiumsData, transactionsData, leagueTeamManagersData)}
-        <div class="loading">
-            <p>Loading league history...</p>
-            <LinearProgress indeterminate />
-        </div>
+        <BlitzLoading label="Loading league history..." />
     {:then [records, podiums, transactions, leagueTeamManagers]}
         <LeagueSummaryText
             {podiums}

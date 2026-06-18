@@ -1,5 +1,6 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
+	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
 	import { TransactionsPage } from '$lib/components'
     import { waitForAll } from '$lib/utils/helper';
 
@@ -32,10 +33,7 @@
 
 <div id="main">
     {#await waitForAll(transactionsData, playersData, leagueTeamManagersData)}
-        <div class="loading" >
-            <p>Loading league transactions...</p>
-            <LinearProgress indeterminate />
-        </div>
+        <BlitzLoading label="Loading league transactions..." />
     {:then [{transactions, currentTeams, stale}, playersInfo, leagueTeamManagers]}
         <TransactionsPage {playersInfo} {stale} {transactions} {currentTeams} {show} {query} queryPage={page} {perPage} postUpdate={true} {leagueTeamManagers} />
     {:catch error}

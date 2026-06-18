@@ -207,25 +207,41 @@
     .hindsightToggle {
         display: flex;
         align-items: center;
-        background-color: var(--fff);
+        background-color: var(--surface-2);
         padding: 0.75em 1.25em;
-        border-radius: 4px;
-        border: 1px solid var(--ddd);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: 'Oswald', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
         cursor: pointer;
-        font-size: 0.9em;
-        font-weight: 500;
+        font-size: 0.85em;
+        font-weight: 600;
         transition: all 0.2s ease;
     }
 
     .hindsightToggle:hover {
-        background-color: var(--eee);
+        border-color: var(--cyan);
+        box-shadow: var(--glow-cyan);
     }
 
     .hindsightToggle.active {
-        background-color: var(--purple-light);
+        background: linear-gradient(180deg, #e6a6ff, var(--purple-light));
         border-color: var(--purple-light);
-        color: white;
+        color: #1a0526;
     }
+
+    /* Themed SMUI selects */
+    :global(.tradeReview .mdc-select__selected-text) { color: var(--text); }
+    :global(.tradeReview .mdc-select:not(.mdc-select--disabled) .mdc-floating-label) { color: var(--text-muted); }
+    :global(.tradeReview .mdc-select__dropdown-icon) { fill: var(--purple-light); }
+    :global(.tradeReview .mdc-notched-outline__leading),
+    :global(.tradeReview .mdc-notched-outline__notch),
+    :global(.tradeReview .mdc-notched-outline__trailing) { border-color: var(--border) !important; }
+    :global(.tradeReview .mdc-select--focused .mdc-notched-outline__leading),
+    :global(.tradeReview .mdc-select--focused .mdc-notched-outline__notch),
+    :global(.tradeReview .mdc-select--focused .mdc-notched-outline__trailing) { border-color: var(--cyan) !important; }
 
     .hindsightInfo {
         background-color: rgba(156, 39, 176, 0.1);
