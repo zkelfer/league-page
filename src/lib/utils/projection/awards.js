@@ -252,15 +252,14 @@ export function buildAwards(proj) {
 	const safe = proj && typeof proj === 'object' ? proj : {};
 	const awards = {};
 
+	// Season "superlatives" — these are roster-CONSTRUCTION facts, so they do not
+	// swing with the simulation dial. The swinging awards (MVP / Breakout / Bust /
+	// Most Shotguns) are now per-scenario sim outcomes, built in the engine.
 	const candidates = {
-		mvp: buildMvp(safe),
-		breakout: buildBreakout(safe),
-		bust: buildBust(safe),
 		mostFragile: buildMostFragile(safe),
 		byeWeekVictim: buildByeWeekVictim(safe),
 		deepestRoster: buildDeepestRoster(safe),
-		onePositionPony: buildOnePositionPony(safe),
-		mostShotguns: buildMostShotguns(safe)
+		onePositionPony: buildOnePositionPony(safe)
 	};
 
 	// Normalize: ensure every emitted award has all five fields present

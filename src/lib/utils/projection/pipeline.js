@@ -12,7 +12,7 @@
 // ============================================================================
 
 import { generateProjection } from "./engine.js";
-import { aggregateValues, loadCsvValues, parseEcr } from "./aggregate.js";
+import { aggregateValues, loadCsvValues, parseEcr, parseMadden } from "./aggregate.js";
 import { buildAwards } from "./awards.js";
 import { generateNarrativesAI } from "./storylinesAI.js";
 
@@ -77,6 +77,7 @@ export async function buildProjectionJSON({
   apiKey,
   ecrCsv,
   overrideCsv,
+  maddenCsv,
   weights,
   now,
   log,
@@ -206,7 +207,8 @@ export async function buildProjectionJSON({
     users: usersById,
   };
 
-  say("running projection engine…");
+  const maddenByName = parseMadden(maddenCsv || "");
+  say(`running Monte Carlo simulation… (madden injury data: ${Object.keys(maddenByName).length} players)`);
   const proj = generateProjection({
     rosters,
     players,
@@ -216,6 +218,8 @@ export async function buildProjectionJSON({
     scheduleByWeek,
     byeWeeks,
     csvValues,
+    seasonProj,
+    maddenByName,
     rankingSource:
       ecr && Object.keys(ecr).length
         ? "fantasycalc+sleeper+ecr"

@@ -13,8 +13,18 @@
 // modeled injury fragility + parity compression) — chaotic but reproducible.
 // ============================================================================
 
+import { buildPlayerModel, runScenario } from './montecarlo.js';
+
 const POSITIONS = ['QB', 'RB', 'WR', 'TE'];
 const INJURED = new Set(['Out', 'IR', 'PUP', 'Doubtful', 'Sus', 'NA']);
+
+// Monte Carlo scenario dials — variance (weekly scoring spread) + injury rate.
+const MC_SCENARIOS = [
+	{ key: 'likely', label: 'Most Likely', likelihood: 'Chalk', tag: 'low variance, a healthy season', trials: 2000, varMult: 1.0, injMult: 0.55 },
+	{ key: 'realistic', label: 'Realistic', likelihood: 'Plausible', tag: 'normal swings, real injury luck', trials: 2000, varMult: 1.2, injMult: 1.0 },
+	{ key: 'chaotic', label: 'Chaotic', likelihood: 'Spicy', tag: 'high variance, the injury bug bites', trials: 2000, varMult: 1.45, injMult: 1.7 },
+	{ key: 'madness', label: 'Madness', likelihood: 'Lottery', tag: 'maximum chaos, anyone can win', trials: 2000, varMult: 1.7, injMult: 1.45 }
+];
 
 const SCENARIOS = [
 	{ key: 'likely', label: 'Most Likely', likelihood: 'Chalk', noiseAmp: 0, fragAmp: 0, parity: 0,
@@ -154,7 +164,7 @@ const winProb = (a, b, scale) => 1 / (1 + Math.exp(-(a - b) / scale));
 // round (the top remaining seed always draws the lowest remaining seed). For a
 // 5-team field this is the standard format: seeds 1-3 bye round 1, 4 v 5 play in,
 // the winner joins the top 3 in the semis. `advance(home, away)` returns the winner.
-const seededBracket = (seeds, advance) => {
+export const seededBracket = (seeds, advance) => {
 	const seedIdx = {};
 	seeds.forEach((rid, i) => { seedIdx[rid] = i; });
 	const N = seeds.length;
@@ -246,7 +256,7 @@ const buildScenario = (cfg, base, weeklyStrength, scheduleByWeek, regularSeasonL
 	};
 };
 
-export const generateProjection = ({ rosters, players, playerValues, leagueData, teamManagers, scheduleByWeek, byeWeeks = {}, csvValues, rankingSource, now }) => {
+export const generateProjection = ({ rosters, players, playerValues, leagueData, teamManagers, scheduleByWeek, byeWeeks = {}, csvValues, rankingSource, now, seasonProj = {}, maddenByName = {} }) => {
 	const valueFn = makeValueResolver(players, playerValues, csvValues);
 	const slots = getStarterSlots(leagueData);
 	const regularSeasonLength = (leagueData?.settings?.playoff_week_start || 15) - 1;
@@ -351,32 +361,85 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 	const meanStrength = strengths.reduce((t, s) => t + s, 0) / (strengths.length || 1);
 	const baseScale = Math.max(1, (Math.max(...strengths) - Math.min(...strengths)) / 6);
 
-	const scenarios = SCENARIOS.map((cfg) =>
-		buildScenario(cfg, base, weeklyStrength, scheduleByWeek, regularSeasonLength, playoffTeams, baseScale, meanStrength));
+	// ── Monte Carlo: build per-player sim models, simulate the season N times per
+	//    scenario. Champion, awards, injuries, shotguns are all sim OUTCOMES → swing.
+	const teams = [];
+	for (const rid in rosters) {
+		const plist = [];
+		for (const id of rosters[rid]?.players || []) {
+			const m = playerMeta(id, players, playerValues);
+			if (!POSITIONS.includes(m.position)) continue;
+			const md = maddenByName[normalizeName(m.name)] || null;
+			plist.push(buildPlayerModel({ id, name: m.name, pos: m.position, team: m.team }, valueFn(id), seasonProj[id] != null ? seasonProj[id] : null, md, regularSeasonLength, 0.03));
+		}
+		teams.push({ rosterId: Number(rid), players: plist });
+	}
 
-	// per-scenario movers vs the chalk ('likely') baseline — what makes each
-	// timeline read differently: who climbed, who slid, and the actual reason.
+	const scenarios = MC_SCENARIOS.map((cfg) => {
+		const res = runScenario(cfg, teams, scheduleByWeek, slots, regularSeasonLength, playoffTeams, byeWeeks, seededBracket, seasonProj);
+		const winBy = {}; res.standings.forEach((s) => { winBy[s.rosterId] = s.avgWins; });
+		const standings = res.standings.map((s, i) => ({
+			rank: i + 1, rosterId: s.rosterId,
+			projectedWins: Math.round(s.avgWins), projectedLosses: regularSeasonLength - Math.round(s.avgWins),
+			titleOdds: round(s.titleOdds, 3), projectedPF: round(s.avgPF), shotgunWeeks: round(s.shotgunWeeks, 1)
+		}));
+		const seeds = standings.slice(0, playoffTeams).map((s) => s.rosterId);
+		const pbr = seededBracket(seeds, (h, a) => (winBy[h] >= winBy[a] ? h : a));
+		const tcount = Math.min(4, standings.length);
+		const tseeds = standings.slice(-tcount).map((s) => s.rosterId).reverse();
+		const tbr = seededBracket(tseeds, (h, a) => (winBy[h] <= winBy[a] ? h : a));
+		const modal = standings.slice().sort((a, b) => b.titleOdds - a.titleOdds)[0];
+
+		// injuries that ramp with the variance dial — the notable stars + how often hurt
+		const injuryReport = res.players.filter((p) => p.value > 2000 && p.sigInjuryRate > 0)
+			.sort((a, b) => b.sigInjuryRate * b.value - a.sigInjuryRate * a.value).slice(0, 4)
+			.map((p) => ({ id: p.id, name: p.name, position: p.pos, rosterId: p.rosterId, teamName: teamName(p.rosterId), managerName: managerName(p.rosterId), missRate: round(p.sigInjuryRate, 2), meanGamesMissed: p.meanGamesMissed }));
+
+		// per-scenario (swinging) awards from the sim
+		const champRid = modal.rosterId;
+		const mvpP = res.players.filter((p) => p.rosterId === champRid).sort((a, b) => b.meanPts - a.meanPts)[0];
+		const buPool = res.players.filter((p) => p.vsProjection != null && p.value > 1000);
+		const buP = buPool.slice().sort((a, b) => b.vsProjection - a.vsProjection)[0];
+		const bsP = buPool.slice().sort((a, b) => a.vsProjection - b.vsProjection)[0];
+		const sgTeam = standings.slice().sort((a, b) => b.shotgunWeeks - a.shotgunWeeks)[0];
+		const oddsPct = Math.round(modal.titleOdds * 100);
+		const awards = {
+			mvp: mvpP ? { title: 'Timeline MVP', player: mvpP.name, team: teamName(champRid), manager: managerName(champRid), detail: `${mvpP.name} pours in a projected ${mvpP.meanPts} points to anchor ${teamName(champRid)}'s ${oddsPct}% title run in this timeline.` } : null,
+			breakout: buP && buP.vsProjection > 0 ? { title: 'Breakout', player: buP.name, team: teamName(buP.rosterId), manager: managerName(buP.rosterId), detail: `${buP.name} clears his projection by about ${round(buP.vsProjection)} points when the sims break his way.` } : null,
+			bust: bsP && bsP.vsProjection < 0 ? { title: 'Bust', player: bsP.name, team: teamName(bsP.rosterId), manager: managerName(bsP.rosterId), detail: `${bsP.name} lands roughly ${Math.abs(round(bsP.vsProjection))} points under projection, usually after the sims cost him time.` } : null,
+			mostShotguns: sgTeam ? { title: 'Most Shotguns', team: teamName(sgTeam.rosterId), manager: managerName(sgTeam.rosterId), player: null, detail: `${teamName(sgTeam.rosterId)} posts the weekly low about ${sgTeam.shotgunWeeks} times, so ${managerName(sgTeam.rosterId)} is on the hook for roughly that many beers.` } : null
+		};
+
+		return {
+			key: cfg.key, label: cfg.label, likelihood: cfg.likelihood, tag: cfg.tag,
+			variance: { weeklyVariance: cfg.varMult, injuryLuck: cfg.injMult },
+			trials: cfg.trials,
+			standings,
+			champion: { rosterId: modal.rosterId, odds: round(modal.titleOdds, 3) },
+			bracket: { seeds, byes: pbr.byes, byeTeams: seeds.slice(0, pbr.byes), rounds: pbr.rounds, champion: pbr.champion },
+			toiletBowl: { seeds: tseeds, byes: tbr.byes, rounds: tbr.rounds, champion: tbr.champion },
+			injuryReport,
+			awards,
+			movers: { risers: [], fallers: [] },
+			blurb: '', narrative: { headline: '', standings: '', playoffs: '', toilet: '' }
+		};
+	});
+
+	// movers vs the 'likely' baseline (by projected wins) — what shifts per timeline
 	const likely = scenarios.find((s) => s.key === 'likely') || scenarios[0];
 	const likelyRank = {};
 	(likely.standings || []).forEach((row) => { likelyRank[row.rosterId] = row.rank; });
-	const fragOf = (rid) => (base[rid] ? base[rid].fragility : 0);
 	for (const scn of scenarios) {
-		const moves = (scn.standings || []).map((row) => ({
-			rosterId: row.rosterId,
-			delta: (likelyRank[row.rosterId] || row.rank) - row.rank // +delta = climbed
-		}));
+		const hurt = new Set((scn.injuryReport || []).map((i) => i.rosterId));
+		const moves = (scn.standings || []).map((row) => ({ rosterId: row.rosterId, delta: (likelyRank[row.rosterId] || row.rank) - row.rank }));
 		const reasonFor = (rid, dir) => {
-			if (scn.key === 'madness') return 'parity dialed to max, the field bunched up and anyone can run';
 			if (scn.key === 'likely') return 'chalk, the rankings held';
-			const frag = fragOf(rid);
-			if (dir === 'down') return frag >= 0.4 ? 'injury luck turned on a fragile roster' : 'a few coin-flip weeks broke the wrong way';
-			return frag < 0.25 ? 'depth and durability held while others wobbled' : 'normal bounces went their way';
+			if (dir === 'down') return hurt.has(rid) ? 'a key player kept getting hurt across the sims' : 'a run of cold weeks in the sims';
+			return 'depth carried them while others got unlucky';
 		};
 		scn.movers = {
-			risers: moves.filter((m) => m.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 2)
-				.map((m) => ({ rosterId: m.rosterId, delta: m.delta, reason: reasonFor(m.rosterId, 'up') })),
-			fallers: moves.filter((m) => m.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 2)
-				.map((m) => ({ rosterId: m.rosterId, delta: m.delta, reason: reasonFor(m.rosterId, 'down') }))
+			risers: moves.filter((m) => m.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 2).map((m) => ({ rosterId: m.rosterId, delta: m.delta, reason: reasonFor(m.rosterId, 'up') })),
+			fallers: moves.filter((m) => m.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 2).map((m) => ({ rosterId: m.rosterId, delta: m.delta, reason: reasonFor(m.rosterId, 'down') }))
 		};
 	}
 
@@ -396,20 +459,6 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 			rosterId: p.rosterId, managerName: p.managerName, teamName: teamName(p.rosterId)
 		}));
 	}
-	// "Most Shotguns" — the weekly punishment: the lowest projected lineup each week
-	// shotguns a beer. Tally the bye-aware weekly low across the season.
-	const shotgunCount = {};
-	for (const rid in weeklyStrength) shotgunCount[rid] = 0;
-	for (let w = 1; w <= regularSeasonLength; w++) {
-		let lowRid = null, lowVal = Infinity;
-		for (const rid in weeklyStrength) { const v = weeklyStrength[rid][w]; if (v != null && v < lowVal) { lowVal = v; lowRid = rid; } }
-		if (lowRid != null) shotgunCount[lowRid]++;
-	}
-	const shotguns = Object.keys(shotgunCount)
-		.map((rid) => ({ rosterId: Number(rid), weeks: shotgunCount[rid], teamName: teamName(rid), managerName: managerName(rid) }))
-		.filter((x) => x.weeks > 0).sort((a, b) => b.weeks - a.weeks);
-
-
 	const signals = {
 		trendLeaders: byTrend.slice(0, 5).map((p) => ({ id: p.id, name: p.name, position: p.position, trend: round(p.trend), rosterId: p.rosterId, managerName: p.managerName, value: round(p.value) })),
 		trendLaggards: byTrend.slice(-5).reverse().map((p) => ({ id: p.id, name: p.name, position: p.position, trend: round(p.trend), rosterId: p.rosterId, managerName: p.managerName, value: round(p.value) })),
@@ -417,7 +466,6 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 		topByPosition,
 		positionRanks: posRanks,
 		byeWeeks,
-		shotguns,
 	};
 
 	return {

@@ -168,6 +168,45 @@ export function parseEcr(csvText) {
 }
 
 /**
+ * Parse the Madden NFL 26 ratings CSV → { [normalizedName]: { inj, age } }.
+ * Quote-aware (rows contain a bracketed traits array with commas). We only need
+ * the injury rating (higher = more durable) and age for the injury model.
+ */
+export function parseMadden(csvText) {
+  if (!csvText || typeof csvText !== "string") return {};
+  const splitRow = (row) => {
+    const out = [];
+    let cur = "",
+      q = false;
+    for (const ch of row) {
+      if (ch === '"') q = !q;
+      else if (ch === "," && !q) {
+        out.push(cur);
+        cur = "";
+      } else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  };
+  const lines = csvText.split(/\r?\n/).filter((l) => l.trim() !== "");
+  if (lines.length < 2) return {};
+  const H = splitRow(lines[0]).map((h) => h.trim().toLowerCase());
+  const ni = H.indexOf("name"),
+    ii = H.indexOf("injury"),
+    ai = H.indexOf("age");
+  if (ni === -1 || ii === -1) return {};
+  const out = {};
+  for (let i = 1; i < lines.length; i++) {
+    const r = splitRow(lines[i]);
+    const nm = (r[ni] || "").trim();
+    const inj = parseFloat(r[ii]);
+    if (!nm || !isFinite(inj)) continue;
+    out[normalizeName(nm)] = { inj, age: ai !== -1 ? parseFloat(r[ai]) : null };
+  }
+  return out;
+}
+
+/**
  * Parse a committed `static/projections-2026.csv` (header: sleeper_id,name,value)
  * into the { byId, byName } shape the engine applies as a top-priority override.
  * Tolerant of quotes, blank lines, and column reordering by header name.
