@@ -37,52 +37,62 @@
         line-height: 1.2em;
     }
 
+	/* Position-coded pick cells: a dark tint of the position color (so text
+	   stays readable) + a bold inset left stripe in the full position color. */
+	:global(.draftCell.changedHands) {
+		transition: filter 0.12s ease;
+	}
+	:global(.draftCell.changedHands:hover) {
+		filter: brightness(1.18);
+	}
+
 	:global(.prevQB) {
-		background-color: var(--QBfade);
+		background-color: color-mix(in srgb, var(--QB) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--QB);
 	}
-
 	:global(.prevWR) {
-		background-color: var(--WRfade);
+		background-color: color-mix(in srgb, var(--WR) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--WR);
 	}
-
 	:global(.prevRB) {
-		background-color: var(--RBfade);
+		background-color: color-mix(in srgb, var(--RB) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--RB);
 	}
-
 	:global(.prevTE) {
-		background-color: var(--TEfade);
+		background-color: color-mix(in srgb, var(--TE) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--TE);
 	}
-
 	:global(.prevK) {
-		background-color: var(--Kfade);
+		background-color: color-mix(in srgb, var(--K) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--K);
 	}
-
 	:global(.prevDEF) {
-		background-color: var(--DEfadeFfade);
+		background-color: color-mix(in srgb, var(--DEF) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--DEF);
 	}
-
     :global(.prevCB) {
-        background-color: var(--CBfade);
+		background-color: color-mix(in srgb, var(--DB) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--DB);
     }
-
     :global(.prevSS) {
-        background-color: var(--SSfade);
+		background-color: color-mix(in srgb, var(--DB) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--DB);
     }
-
     :global(.prevFS) {
-        background-color: var(--FSfade);
+		background-color: color-mix(in srgb, var(--DB) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--DB);
     }
-
     :global(.prevDE) {
-        background-color: var(--DEfade);
+		background-color: color-mix(in srgb, var(--DL) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--DL);
     }
-
     :global(.prevDL) {
-        background-color: var(--DLfade);
+		background-color: color-mix(in srgb, var(--DL) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--DL);
     }
-
     :global(.prevLB) {
-        background-color: var(--LBfade);
+		background-color: color-mix(in srgb, var(--LB) 22%, var(--surface));
+		box-shadow: inset 4px 0 0 0 var(--LB);
     }
 
 	.playerAvatar {
@@ -109,6 +119,14 @@
         line-height: 1em;
         bottom: 0.5em;
         color: var(--text);
+        font-weight: 600;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .draftPosPrev {
+        font-weight: 600;
+        color: var(--g111);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
     }
 </style>
 
