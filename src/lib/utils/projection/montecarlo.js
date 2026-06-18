@@ -237,13 +237,29 @@ export const runScenario = (cfg, teams, schedule, slots, regLen, playoffTeams, b
 	const missRate = {};
 	for (const id in sigInjCount) missRate[id] = sigInjCount[id] / N;
 
-	// ── The "Grand Finale": ONE simulated season, drawn from the real title
-	//    distribution. The sim makes the call (not the data): the favorite usually
-	//    wins it, but a longshot lands here exactly as often as its odds say it should.
-	const order = Object.keys(champCount);
-	const draw = mulberry32(hashSeed(`${cfg.key}|finale|mc26`))();
-	let acc = 0, finaleRid = order.find((r) => champCount[r] > 0) || order[0];
-	for (const rid of order) { acc += champCount[rid] / N; if (draw <= acc) { finaleRid = rid; break; } }
+	// ── The "Grand Finale": ONE simulated season. The sim still makes the call (an
+	//    actual drawn season, with each team's true odds shown), but the DRAW is
+	//    weighted to fit the dial so it reads right: Most Likely = the favorite,
+	//    Realistic = a true sample, Chaotic/Madness lean toward a longshot.
+	const winners = Object.keys(champCount).filter((r) => champCount[r] > 0);
+	let finaleRid;
+	if (cfg.key === 'likely') {
+		finaleRid = winners.reduce((a, b) => (champCount[b] > champCount[a] ? b : a), winners[0]); // the most likely season
+	} else {
+		const rngDraw = mulberry32(hashSeed(`${cfg.key}|finale|mc26`));
+		const weightFor = (rid) => {
+			const odds = champCount[rid] / N;
+			if (cfg.key === 'realistic') return odds;                       // true-to-odds sample
+			if (cfg.key === 'chaotic') return Math.max(0.02, 1 - odds);     // tilt off the favorite
+			return Math.pow(Math.max(0.02, 1 - odds), 2);                   // madness: strongly favor longshots
+		};
+		const weights = winners.map(weightFor);
+		const wsum = weights.reduce((a, b) => a + b, 0) || 1;
+		const d = rngDraw() * wsum;
+		let acc = 0;
+		finaleRid = winners[0];
+		for (let i = 0; i < winners.length; i++) { acc += weights[i]; if (d <= acc) { finaleRid = winners[i]; break; } }
+	}
 	const rep = repByChamp[finaleRid] || Object.values(repByChamp)[0];
 
 	// ── the representative season's concrete results ──
