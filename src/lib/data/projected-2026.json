@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-06-18T22:51:24.552Z",
+    "generatedAt": "2026-06-18T22:55:11.656Z",
     "season": 2026,
     "rankingSource": "fantasycalc+sleeper+ecr",
     "regularSeasonLength": 14,
@@ -1130,71 +1130,71 @@
         {
           "rank": 1,
           "rosterId": 3,
-          "projectedWins": 12,
-          "projectedLosses": 2,
+          "projectedWins": 14,
+          "projectedLosses": 0,
           "titleOdds": 0.481,
           "playoffOdds": 0.992,
-          "projectedPF": 1763,
+          "projectedPF": 1904,
           "shotgunWeeks": 0
         },
         {
           "rank": 2,
-          "rosterId": 10,
-          "projectedWins": 11,
-          "projectedLosses": 3,
-          "titleOdds": 0.114,
-          "playoffOdds": 0.785,
-          "projectedPF": 1699,
+          "rosterId": 4,
+          "projectedWins": 9,
+          "projectedLosses": 5,
+          "titleOdds": 0.079,
+          "playoffOdds": 0.663,
+          "projectedPF": 1671,
           "shotgunWeeks": 0
         },
         {
           "rank": 3,
-          "rosterId": 2,
-          "projectedWins": 10,
-          "projectedLosses": 4,
-          "titleOdds": 0.038,
-          "playoffOdds": 0.483,
-          "projectedPF": 1619,
+          "rosterId": 1,
+          "projectedWins": 9,
+          "projectedLosses": 5,
+          "titleOdds": 0.008,
+          "playoffOdds": 0.184,
+          "projectedPF": 1635,
           "shotgunWeeks": 0
         },
         {
           "rank": 4,
-          "rosterId": 6,
+          "rosterId": 9,
           "projectedWins": 8,
           "projectedLosses": 6,
-          "titleOdds": 0.137,
-          "playoffOdds": 0.856,
-          "projectedPF": 1608,
+          "titleOdds": 0.142,
+          "playoffOdds": 0.85,
+          "projectedPF": 1644,
           "shotgunWeeks": 1
         },
         {
           "rank": 5,
-          "rosterId": 9,
+          "rosterId": 10,
           "projectedWins": 7,
           "projectedLosses": 7,
-          "titleOdds": 0.142,
-          "playoffOdds": 0.85,
-          "projectedPF": 1629,
+          "titleOdds": 0.114,
+          "playoffOdds": 0.785,
+          "projectedPF": 1723,
           "shotgunWeeks": 0
         },
         {
           "rank": 6,
-          "rosterId": 1,
-          "projectedWins": 7,
-          "projectedLosses": 7,
-          "titleOdds": 0.008,
-          "playoffOdds": 0.184,
-          "projectedPF": 1606,
+          "rosterId": 6,
+          "projectedWins": 6,
+          "projectedLosses": 8,
+          "titleOdds": 0.137,
+          "playoffOdds": 0.856,
+          "projectedPF": 1633,
           "shotgunWeeks": 0
         },
         {
           "rank": 7,
-          "rosterId": 4,
+          "rosterId": 2,
           "projectedWins": 6,
           "projectedLosses": 8,
-          "titleOdds": 0.079,
-          "playoffOdds": 0.663,
-          "projectedPF": 1651,
+          "titleOdds": 0.038,
+          "playoffOdds": 0.483,
+          "projectedPF": 1566,
           "shotgunWeeks": 0
         },
         {
@@ -1204,55 +1204,55 @@
           "projectedLosses": 8,
           "titleOdds": 0.003,
           "playoffOdds": 0.173,
-          "projectedPF": 1579,
+          "projectedPF": 1537,
           "shotgunWeeks": 2
         },
         {
           "rank": 9,
           "rosterId": 5,
-          "projectedWins": 3,
-          "projectedLosses": 11,
+          "projectedWins": 4,
+          "projectedLosses": 10,
           "titleOdds": 0.001,
           "playoffOdds": 0.016,
-          "projectedPF": 1482,
-          "shotgunWeeks": 2
+          "projectedPF": 1450,
+          "shotgunWeeks": 1
         },
         {
           "rank": 10,
           "rosterId": 7,
-          "projectedWins": 0,
-          "projectedLosses": 14,
+          "projectedWins": 1,
+          "projectedLosses": 13,
           "titleOdds": 0,
           "playoffOdds": 0,
-          "projectedPF": 1302,
-          "shotgunWeeks": 9
+          "projectedPF": 1234,
+          "shotgunWeeks": 10
         }
       ],
       "champion": {
-        "rosterId": 9,
-        "odds": 0.142,
-        "seed": 5,
-        "isUpset": true
+        "rosterId": 3,
+        "odds": 0.481,
+        "seed": 1,
+        "isUpset": false
       },
       "bracket": {
         "seeds": [
           3,
-          10,
-          2,
-          6,
-          9
+          4,
+          1,
+          9,
+          10
         ],
         "byes": 3,
         "byeTeams": [
           3,
-          10,
-          2
+          4,
+          1
         ],
         "rounds": [
           [
             {
-              "home": 6,
-              "away": 9,
+              "home": 9,
+              "away": 10,
               "winner": 9
             }
           ],
@@ -1260,37 +1260,37 @@
             {
               "home": 3,
               "away": 9,
-              "winner": 9
+              "winner": 3
             },
             {
-              "home": 10,
-              "away": 2,
-              "winner": 10
+              "home": 4,
+              "away": 1,
+              "winner": 1
             }
           ],
           [
             {
-              "home": 10,
-              "away": 9,
-              "winner": 9
+              "home": 3,
+              "away": 1,
+              "winner": 3
             }
           ]
         ],
-        "champion": 9
+        "champion": 3
       },
       "toiletBowl": {
         "seeds": [
           7,
           5,
           8,
-          4
+          2
         ],
         "byes": 0,
         "rounds": [
           [
             {
               "home": 7,
-              "away": 4,
+              "away": 2,
               "winner": 7
             },
             {
@@ -1303,23 +1303,23 @@
             {
               "home": 7,
               "away": 5,
-              "winner": 5
+              "winner": 7
             }
           ]
         ],
-        "champion": 5
+        "champion": 7
       },
       "injuryReport": [
         {
-          "id": "6904",
-          "name": "Jalen Hurts",
-          "position": "QB",
-          "rosterId": 3,
-          "teamName": "Baby Ballers",
-          "managerName": "mbecks",
-          "weeksOut": 7,
+          "id": "9226",
+          "name": "De'Von Achane",
+          "position": "RB",
+          "rosterId": 9,
+          "teamName": "Hockenson Nightclub",
+          "managerName": "dhmiller0920",
+          "weeksOut": 8,
           "firstWeek": 10,
-          "missRate": 0.039
+          "missRate": 0.065
         },
         {
           "id": "8138",
@@ -1329,72 +1329,72 @@
           "teamName": "Injured Reserve",
           "managerName": "jwang1993",
           "weeksOut": 7,
-          "firstWeek": 17,
+          "firstWeek": 15,
           "missRate": 0.122
         },
         {
-          "id": "5870",
-          "name": "Daniel Jones",
-          "position": "QB",
-          "rosterId": 6,
-          "teamName": "Jkelfer",
-          "managerName": "Jkelfer",
-          "weeksOut": 9,
-          "firstWeek": 1,
-          "missRate": 0.154
+          "id": "7588",
+          "name": "Javonte Williams",
+          "position": "RB",
+          "rosterId": 9,
+          "teamName": "Hockenson Nightclub",
+          "managerName": "dhmiller0920",
+          "weeksOut": 8,
+          "firstWeek": 3,
+          "missRate": 0.13
         },
         {
-          "id": "6770",
-          "name": "Joe Burrow",
-          "position": "QB",
+          "id": "9493",
+          "name": "Puka Nacua",
+          "position": "WR",
           "rosterId": 4,
           "teamName": "Joe Money Joe Problems",
           "managerName": "nkelfer",
           "weeksOut": 4,
-          "firstWeek": 6,
-          "missRate": 0.025
+          "firstWeek": 1,
+          "missRate": 0.147
         }
       ],
       "awards": {
         "mvp": {
           "title": "Timeline MVP",
-          "player": "Bo Nix",
-          "team": "Hockenson Nightclub",
-          "manager": "dhmiller0920",
-          "detail": "Bo Nix drops 270 points to carry Hockenson Nightclub to the title in this run, a 14% long shot that actually broke right here."
+          "player": "Lamar Jackson",
+          "team": "Baby Ballers",
+          "manager": "mbecks",
+          "detail": "Lamar Jackson drops 273.5 points to carry Baby Ballers to the title in this run."
         },
         "breakout": {
           "title": "Breakout",
-          "player": "Garrett Wilson",
-          "team": "Ashton Jackson",
-          "manager": "Chill134",
-          "detail": "Garrett Wilson smashes his projection by about 82 points in this timeline."
+          "player": "Ja'Marr Chase",
+          "team": "Baby Ballers",
+          "manager": "mbecks",
+          "detail": "Ja'Marr Chase smashes his projection by about 70 points in this timeline."
         },
         "bust": {
           "title": "Bust",
-          "player": "Daniel Jones",
+          "player": "Aaron Rodgers",
           "team": "Jkelfer",
           "manager": "Jkelfer",
-          "detail": "Daniel Jones comes in roughly 108 points under projection here, mostly after losing time to injury."
+          "detail": "Aaron Rodgers comes in roughly 56 points under projection here, mostly after losing time to injury."
         },
         "mostShotguns": {
           "title": "Most Shotguns",
           "team": "Moo Deng’s Army",
           "manager": "chulbert",
           "player": null,
-          "detail": "Moo Deng’s Army posts the weekly low 9 times in this run, so chulbert owes that many beers."
+          "detail": "Moo Deng’s Army posts the weekly low 10 times in this run, so chulbert owes that many beers."
         }
       },
       "movers": {
         "risers": [],
         "fallers": []
       },
-      "blurb": "Most Likely: Hockenson Nightclub crashes the party as the 5th seed, a 14% long shot that actually happened in this run, with Baby Ballers the closest thing to a threat and Moo Deng’s Army parked in the basement. this is the chalkiest of chalk, the chalk you draw the hopscotch board with.",
+      "blurb": "Most Likely: Baby Ballers holds serve as the 48% favorite, with Hockenson Nightclub the closest thing to a threat and Moo Deng’s Army parked in the basement. this is the chalkiest of chalk, the chalk you draw the hopscotch board with.",
       "narrative": {
-        "headline": "Hockenson Nightclub crashes the party as the 5th seed (14% long shot) in the Chalk timeline",
-        "standings": "Beer of the week aside, the spreadsheet says: this is the one drawn season where Hockenson Nightclub crashed the party as the 5th seed, a 14% long shot that actually happened in this run. On paper Baby Ballers was the favorite (48% across the sims), but this is the timeline where the math did not hold. With a healthy season and the rankings basically holding, Daniel Jones blew out in Week 1 and missed 9 games, and Jkelfer felt it (the sim loses him for chunks of seasons in about 15% of runs, so this one was always lurking). Baby Ballers (12-2, 48% to win it across the sims) was the only one within shouting distance, and behind them Josh Allen’s OnlyFannins finishes 7-7 and is the team that barely misses the bracket (only a 18% playoff team across the sims, so it stings). Nothing exotic, just the season the sim drew.",
-        "playoffs": "Projected bracket: a single-elimination coin flip, and in this drawn season Hockenson Nightclub won it all, riding their #4 backfield (De'Von Achane) to the trophy past Jkelfer, Baby Ballers and Injured Reserve. In a single-elim bracket the 5th seed only has to get hot once, and this run is the one where they did, with the top-seeded Baby Ballers left holding the bag. dhmiller0920 gets to act like they planned it all along, and honestly this is the plucky road team nobody circled and everybody fears by March. It is one draw from a title distribution where that result hits about 14% of the time, so pencil it in the way you'd pencil in a sequel that has not been filmed yet.",
-        "toilet": "And down in the sewer, The Kelfer Killers \"wins\" the Toilet Bowl and the No. 1 pick in this run, dead last at 3-11 and posting the weekly low 2 times, pure tank-commander behavior. It starts up front at wide receiver, where DeVonta Smith is asked to carry a #8 room. bsugarman radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger."
+        "headline": "Baby Ballers holds serve as the 48% favorite in the Chalk timeline (low variance, a healthy season)",
+        "standings": "Beer of the week aside, the spreadsheet says: in this drawn season Baby Ballers held serve as the 48% favorite, exactly the chalk the sim expected, built on the league's #1 receiver corps behind Ja'Marr Chase. With a healthy season and the rankings basically holding, De'Von Achane blew out in Week 10 and missed 8 games, and Hockenson Nightclub felt it (the sim loses him for chunks of seasons in about 7% of runs, so this one was always lurking). Hockenson Nightclub (8-6, 14% to win it across the sims) was the only one within shouting distance, and behind them Jkelfer finishes 6-8 and is the team that barely misses the bracket (only a 86% playoff team across the sims, so it stings). Nothing exotic, just the season the sim drew.",
+        "playoffs": "Projected bracket: a single-elimination coin flip, and in this drawn season Baby Ballers won it all, riding their #1 receiver corps (Ja'Marr Chase) to the trophy past Hockenson Nightclub and Josh Allen’s OnlyFannins. As the 1st seed they were supposed to be here, and a single-elim bracket let them finish the job. mbecks earns bragging rights they will never shut up about, and honestly this is the loaded-roster, championship-or-bust setup everybody else is chasing. It is one draw from a title distribution where that result hits about 48% of the time, so pencil it in the way you'd pencil in a sequel that has not been filmed yet.",
+        "toilet": "And down in the sewer, Moo Deng’s Army \"wins\" the Toilet Bowl and the No. 1 pick in this run, dead last at 1-13 and posting the weekly low 10 times, pure tank-commander behavior. It starts up front at wide receiver, where Rashee Rice is asked to carry a #10 room. chulbert radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger."
       }
     },
     {
@@ -1669,25 +1669,25 @@
       "movers": {
         "risers": [
           {
-            "rosterId": 9,
+            "rosterId": 6,
             "delta": 3,
             "reason": "depth carried them while others got unlucky"
           },
           {
-            "rosterId": 4,
-            "delta": 3,
+            "rosterId": 9,
+            "delta": 2,
             "reason": "depth carried them while others got unlucky"
           }
         ],
         "fallers": [
           {
-            "rosterId": 10,
-            "delta": -3,
-            "reason": "a key player kept getting hurt across the sims"
+            "rosterId": 1,
+            "delta": -5,
+            "reason": "a run of cold weeks in the sims"
           },
           {
-            "rosterId": 2,
-            "delta": -3,
+            "rosterId": 4,
+            "delta": -2,
             "reason": "a run of cold weeks in the sims"
           }
         ]
@@ -1972,26 +1972,26 @@
       "movers": {
         "risers": [
           {
-            "rosterId": 1,
-            "delta": 4,
+            "rosterId": 6,
+            "delta": 3,
             "reason": "depth carried them while others got unlucky"
           },
           {
-            "rosterId": 8,
+            "rosterId": 2,
             "delta": 2,
             "reason": "depth carried them while others got unlucky"
           }
         ],
         "fallers": [
           {
-            "rosterId": 9,
-            "delta": -3,
+            "rosterId": 4,
+            "delta": -7,
             "reason": "a key player kept getting hurt across the sims"
           },
           {
-            "rosterId": 10,
-            "delta": -2,
-            "reason": "a run of cold weeks in the sims"
+            "rosterId": 9,
+            "delta": -4,
+            "reason": "a key player kept getting hurt across the sims"
           }
         ]
       },
@@ -2016,43 +2016,43 @@
       "standings": [
         {
           "rank": 1,
-          "rosterId": 6,
-          "projectedWins": 12,
-          "projectedLosses": 2,
-          "titleOdds": 0.138,
-          "playoffOdds": 0.845,
-          "projectedPF": 2023,
+          "rosterId": 3,
+          "projectedWins": 11,
+          "projectedLosses": 3,
+          "titleOdds": 0.444,
+          "playoffOdds": 0.977,
+          "projectedPF": 2216,
           "shotgunWeeks": 0
         },
         {
           "rank": 2,
+          "rosterId": 6,
+          "projectedWins": 11,
+          "projectedLosses": 3,
+          "titleOdds": 0.138,
+          "playoffOdds": 0.845,
+          "projectedPF": 1958,
+          "shotgunWeeks": 0
+        },
+        {
+          "rank": 3,
           "rosterId": 10,
           "projectedWins": 10,
           "projectedLosses": 4,
           "titleOdds": 0.131,
           "playoffOdds": 0.812,
-          "projectedPF": 1844,
-          "shotgunWeeks": 1
-        },
-        {
-          "rank": 3,
-          "rosterId": 3,
-          "projectedWins": 9,
-          "projectedLosses": 5,
-          "titleOdds": 0.444,
-          "playoffOdds": 0.977,
-          "projectedPF": 2077,
+          "projectedPF": 2104,
           "shotgunWeeks": 0
         },
         {
           "rank": 4,
-          "rosterId": 4,
+          "rosterId": 9,
           "projectedWins": 9,
           "projectedLosses": 5,
-          "titleOdds": 0.037,
-          "playoffOdds": 0.367,
-          "projectedPF": 1900,
-          "shotgunWeeks": 2
+          "titleOdds": 0.185,
+          "playoffOdds": 0.871,
+          "projectedPF": 1970,
+          "shotgunWeeks": 1
         },
         {
           "rank": 5,
@@ -2061,48 +2061,48 @@
           "projectedLosses": 6,
           "titleOdds": 0.044,
           "playoffOdds": 0.523,
-          "projectedPF": 1901,
+          "projectedPF": 1815,
           "shotgunWeeks": 1
         },
         {
           "rank": 6,
-          "rosterId": 9,
-          "projectedWins": 8,
-          "projectedLosses": 6,
-          "titleOdds": 0.185,
-          "playoffOdds": 0.871,
-          "projectedPF": 1895,
-          "shotgunWeeks": 0
+          "rosterId": 4,
+          "projectedWins": 7,
+          "projectedLosses": 7,
+          "titleOdds": 0.037,
+          "playoffOdds": 0.367,
+          "projectedPF": 1900,
+          "shotgunWeeks": 1
         },
         {
           "rank": 7,
           "rosterId": 1,
-          "projectedWins": 6,
-          "projectedLosses": 8,
+          "projectedWins": 5,
+          "projectedLosses": 9,
           "titleOdds": 0.012,
           "playoffOdds": 0.292,
-          "projectedPF": 1832,
+          "projectedPF": 1731,
           "shotgunWeeks": 0
         },
         {
           "rank": 8,
-          "rosterId": 5,
-          "projectedWins": 4,
-          "projectedLosses": 10,
-          "titleOdds": 0.002,
-          "playoffOdds": 0.067,
-          "projectedPF": 1619,
-          "shotgunWeeks": 1
+          "rosterId": 8,
+          "projectedWins": 5,
+          "projectedLosses": 9,
+          "titleOdds": 0.01,
+          "playoffOdds": 0.243,
+          "projectedPF": 1680,
+          "shotgunWeeks": 2
         },
         {
           "rank": 9,
-          "rosterId": 8,
+          "rosterId": 5,
           "projectedWins": 3,
           "projectedLosses": 11,
-          "titleOdds": 0.01,
-          "playoffOdds": 0.243,
-          "projectedPF": 1667,
-          "shotgunWeeks": 1
+          "titleOdds": 0.002,
+          "playoffOdds": 0.067,
+          "projectedPF": 1650,
+          "shotgunWeeks": 0
         },
         {
           "rank": 10,
@@ -2111,36 +2111,48 @@
           "projectedLosses": 13,
           "titleOdds": 0,
           "playoffOdds": 0.006,
-          "projectedPF": 1336,
-          "shotgunWeeks": 8
+          "projectedPF": 1322,
+          "shotgunWeeks": 9
         }
       ],
       "champion": {
-        "rosterId": 3,
-        "odds": 0.444,
-        "seed": 3,
+        "rosterId": 2,
+        "odds": 0.044,
+        "seed": 5,
         "isUpset": true
       },
       "bracket": {
         "seeds": [
+          3,
           6,
           10,
-          3,
-          4,
+          9,
           2
         ],
         "byes": 3,
         "byeTeams": [
+          3,
           6,
-          10,
-          3
+          10
         ],
         "rounds": [
           [
             {
-              "home": 4,
+              "home": 9,
               "away": 2,
               "winner": 2
+            }
+          ],
+          [
+            {
+              "home": 3,
+              "away": 2,
+              "winner": 2
+            },
+            {
+              "home": 6,
+              "away": 10,
+              "winner": 6
             }
           ],
           [
@@ -2148,28 +2160,16 @@
               "home": 6,
               "away": 2,
               "winner": 2
-            },
-            {
-              "home": 10,
-              "away": 3,
-              "winner": 3
-            }
-          ],
-          [
-            {
-              "home": 3,
-              "away": 2,
-              "winner": 3
             }
           ]
         ],
-        "champion": 3
+        "champion": 2
       },
       "toiletBowl": {
         "seeds": [
           7,
-          8,
           5,
+          8,
           1
         ],
         "byes": 0,
@@ -2181,15 +2181,15 @@
               "winner": 7
             },
             {
-              "home": 8,
-              "away": 5,
-              "winner": 5
+              "home": 5,
+              "away": 8,
+              "winner": 8
             }
           ],
           [
             {
               "home": 7,
-              "away": 5,
+              "away": 8,
               "winner": 7
             }
           ]
@@ -2198,112 +2198,112 @@
       },
       "injuryReport": [
         {
-          "id": "7021",
-          "name": "Rico Dowdle",
+          "id": "9509",
+          "name": "Bijan Robinson",
           "position": "RB",
-          "rosterId": 2,
-          "teamName": "Jameis Winston Experience",
-          "managerName": "ajaykanuri1",
+          "rosterId": 10,
+          "teamName": "Injured Reserve",
+          "managerName": "jwang1993",
           "weeksOut": 16,
-          "firstWeek": 10,
-          "missRate": 0.499
+          "firstWeek": 17,
+          "missRate": 0.044
         },
         {
-          "id": "4034",
-          "name": "Christian McCaffrey",
-          "position": "RB",
-          "rosterId": 4,
-          "teamName": "Joe Money Joe Problems",
-          "managerName": "nkelfer",
-          "weeksOut": 8,
-          "firstWeek": 8,
-          "missRate": 0.52
-        },
-        {
-          "id": "13287",
-          "name": "Jeremiyah Love",
-          "position": "RB",
-          "rosterId": 1,
-          "teamName": "Josh Allen’s OnlyFannins",
-          "managerName": "zaddy28",
-          "weeksOut": 5,
-          "firstWeek": 2,
-          "missRate": 0.303
-        },
-        {
-          "id": "9754",
-          "name": "Quentin Johnston",
+          "id": "9488",
+          "name": "Jaxon Smith-Njigba",
           "position": "WR",
-          "rosterId": 5,
-          "teamName": "The Kelfer Killers",
-          "managerName": "bsugarman",
-          "weeksOut": 11,
-          "firstWeek": 8,
-          "missRate": 0.167
+          "rosterId": 6,
+          "teamName": "Jkelfer",
+          "managerName": "Jkelfer",
+          "weeksOut": 8,
+          "firstWeek": 2,
+          "missRate": 0.24
+        },
+        {
+          "id": "11632",
+          "name": "Malik Nabers",
+          "position": "WR",
+          "rosterId": 10,
+          "teamName": "Injured Reserve",
+          "managerName": "jwang1993",
+          "weeksOut": 8,
+          "firstWeek": 11,
+          "missRate": 0.142
+        },
+        {
+          "id": "6797",
+          "name": "Justin Herbert",
+          "position": "QB",
+          "rosterId": 10,
+          "teamName": "Injured Reserve",
+          "managerName": "jwang1993",
+          "weeksOut": 7,
+          "firstWeek": 3,
+          "missRate": 0.07
         }
       ],
       "awards": {
         "mvp": {
           "title": "Timeline MVP",
-          "player": "Ja'Marr Chase",
-          "team": "Baby Ballers",
-          "manager": "mbecks",
-          "detail": "Ja'Marr Chase drops 309.9 points to carry Baby Ballers to the title in this run, a 44% long shot that actually broke right here."
+          "player": "Dak Prescott",
+          "team": "Jameis Winston Experience",
+          "manager": "ajaykanuri1",
+          "detail": "Dak Prescott drops 286.5 points to carry Jameis Winston Experience to the title in this run, a 4% long shot that actually broke right here."
         },
         "breakout": {
           "title": "Breakout",
-          "player": "Ja'Marr Chase",
-          "team": "Baby Ballers",
-          "manager": "mbecks",
-          "detail": "Ja'Marr Chase smashes his projection by about 135 points in this timeline."
+          "player": "Trey McBride",
+          "team": "Joe Money Joe Problems",
+          "manager": "nkelfer",
+          "detail": "Trey McBride smashes his projection by about 122 points in this timeline."
         },
         "bust": {
           "title": "Bust",
-          "player": "Jaxson Dart",
-          "team": "Hockenson Nightclub",
-          "manager": "dhmiller0920",
-          "detail": "Jaxson Dart comes in roughly 86 points under projection here."
+          "player": "Tyler Shough",
+          "team": "Baby Ballers",
+          "manager": "mbecks",
+          "detail": "Tyler Shough comes in roughly 130 points under projection here, mostly after losing time to injury."
         },
         "mostShotguns": {
           "title": "Most Shotguns",
           "team": "Moo Deng’s Army",
           "manager": "chulbert",
           "player": null,
-          "detail": "Moo Deng’s Army posts the weekly low 8 times in this run, so chulbert owes that many beers."
+          "detail": "Moo Deng’s Army posts the weekly low 9 times in this run, so chulbert owes that many beers."
         }
       },
       "movers": {
         "risers": [
           {
             "rosterId": 6,
-            "delta": 3,
+            "delta": 4,
             "reason": "depth carried them while others got unlucky"
           },
           {
-            "rosterId": 4,
-            "delta": 3,
+            "rosterId": 10,
+            "delta": 2,
             "reason": "depth carried them while others got unlucky"
           }
         ],
         "fallers": [
           {
-            "rosterId": 3,
-            "delta": -2,
+            "rosterId": 4,
+            "delta": -4,
             "reason": "a run of cold weeks in the sims"
           },
           {
-            "rosterId": 2,
-            "delta": -2,
-            "reason": "a key player kept getting hurt across the sims"
+            "rosterId": 1,
+            "delta": -4,
+            "reason": "a run of cold weeks in the sims"
           }
         ]
       },
-      "blurb": "Madness: Baby Ballers crashes the party as the 3rd seed, a 44% long shot that actually happened in this run, with Hockenson Nightclub the closest thing to a threat and Moo Deng’s Army parked in the basement. pure Powerball energy, squint and anybody is holding the trophy.",
+      "blurb": "Madness: Jameis Winston Experience crashes the party as the 5th seed, a 4% long shot that actually happened in this run, with Baby Ballers the closest thing to a threat and Moo Deng’s Army parked in the basement. pure Powerball energy, squint and anybody is holding the trophy.",
       "narrative": {
-        "headline": "Baby Ballers crashes the party as the 3rd seed (44% long shot) in the Lottery timeline",
-        "standings": "If you only read one line of the sim, make it this one: this is the one drawn season where Baby Ballers crashed the party as the 3rd seed, a 44% long shot that actually happened in this run. With the volume knob snapped clean off and the whole field bunched up, seeding was basically a coin tournament. Rico Dowdle blew out in Week 10 and missed basically the whole season, and Jameis Winston Experience felt it (the sim loses him for chunks of seasons in about 50% of runs, so this one was always lurking), Hockenson Nightclub (8-6, 19% to win it across the sims) stayed in earshot, and Josh Allen’s OnlyFannins finishes 6-8 and is the team that barely misses the bracket (only a 29% playoff team across the sims, so it stings). Squint and any of these names is holding the trophy; that is the whole point of this one.",
-        "playoffs": "Projected bracket: a single-elimination coin flip, and in this drawn season Baby Ballers won it all, riding their #1 receiver corps (Ja'Marr Chase) to the trophy past Injured Reserve and Jameis Winston Experience. In a single-elim bracket the 3rd seed only has to get hot once, and this run is the one where they did, with the top-seeded Jkelfer left holding the bag. mbecks will absolutely take a victory lap, and honestly this is a cult-classic squad the algorithm keeps recommending for a reason. It is one draw from a title distribution where that result hits about 44% of the time, so pencil it in the way you'd pencil in a sequel that has not been filmed yet.",
-        "toilet": "And down in the sewer, Moo Deng’s Army \"wins\" the Toilet Bowl and the No. 1 pick in this run, dead last at 1-13 and posting the weekly low 8 times, pure tank-commander behavior. It starts up front at wide receiver, where Rashee Rice is asked to carry a #10 room. chulbert radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger."
+        "headline": "Jameis Winston Experience crashes the party as the 5th seed (4% long shot) in the Lottery timeline",
+        "standings": "If you only read one line of the sim, make it this one: this is the one drawn season where Jameis Winston Experience crashed the party as the 5th seed, a 4% long shot that actually happened in this run. On paper Baby Ballers was the favorite (44% across the sims), but this is the timeline where the math did not hold. With the volume knob snapped clean off and the whole field bunched up, seeding was basically a coin tournament. Bijan Robinson blew out in Week 17 and missed basically the whole season, and Injured Reserve felt it (the sim loses him for chunks of seasons in about 4% of runs, so this one was always lurking), Baby Ballers (11-3, 44% to win it across the sims) stayed in earshot, and Joe Money Joe Problems finishes 7-7 and is the team that barely misses the bracket (only a 37% playoff team across the sims, so it stings). Squint and any of these names is holding the trophy; that is the whole point of this one.",
+        "playoffs": "Projected bracket: a single-elimination coin flip, and in this drawn season Jameis Winston Experience won it all, riding their #3 backfield (Jahmyr Gibbs) to the trophy past Hockenson Nightclub, Baby Ballers and Jkelfer. In a single-elim bracket the 5th seed only has to get hot once, and this run is the one where they did, with the top-seeded Baby Ballers left holding the bag. ajaykanuri1 earns bragging rights they will never shut up about, and honestly pencil them in like a beloved trilogy sweeping awards season. It is one draw from a title distribution where that result hits about 4% of the time, so pencil it in the way you'd pencil in a sequel that has not been filmed yet.",
+        "toilet": "And down in the sewer, Moo Deng’s Army \"wins\" the Toilet Bowl and the No. 1 pick in this run, dead last at 1-13 and posting the weekly low 9 times, pure tank-commander behavior. It starts up front at wide receiver, where Rashee Rice is asked to carry a #10 room. chulbert radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger."
       }
     }
   ],
