@@ -49,16 +49,17 @@
 
 <style>
 	footer {
-		background-color: var(--f8f8f8);
+		background-color: var(--blitz-sky-bot);
 		width: 100%;
         display: block;
         position: absolute;
         bottom: 0;
 		z-index: 1;
-		border-top: 1px solid #920505;
+		border-top: 2px solid var(--border-hot);
+		box-shadow: 0 -2px 16px rgba(106, 47, 155, 0.4);
 		padding: 30px 0 60px;
 		text-align: center;
-		color: #777;
+		color: var(--text-muted);
 	}
 
 	#navigation {
@@ -86,7 +87,8 @@
 	}
 
 	.navLink:hover {
-		color: #920505;
+		color: var(--cyan);
+		text-shadow: var(--glow-cyan);
 	}
 
 	.updateNotice {

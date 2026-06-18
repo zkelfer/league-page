@@ -13,9 +13,9 @@
 		<link rel="shortcut icon" href="/favicons/favicon.ico">
 		<meta name="apple-mobile-web-app-title" content="League Page">
 		<meta name="application-name" content="League Page">
-		<meta name="msapplication-TileColor" content="#505051">
+		<meta name="msapplication-TileColor" content="#14041f">
 		<meta name="msapplication-config" content="/favicons/browserconfig.xml">
-		<meta name="theme-color" content="#ffffff">
+		<meta name="theme-color" content="#14041f">
 
 		<!-- PWA -->
 		<link rel="manifest" href="/manifest.json">
@@ -47,13 +47,29 @@
 		<link rel="apple-touch-startup-image" href="pwa/apple-splash-1136-640.jpg" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
 
 		<!-- Fonts and CSS -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons&display=swap" />
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,600,700&display=swap" />
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Mono&display=swap" />
 
-		<!-- SMUI Styles -->
-		<link rel="stylesheet" href="/smui.css" media="(prefers-color-scheme: light)" />
-		<link rel="stylesheet" href="/smui-dark.css" media="(prefers-color-scheme: dark)" />
+		<!-- SMUI Styles — Blitz (storm/dark) is the DEFAULT theme -->
+		<link rel="stylesheet" href="/smui-dark.css" />
+		<link rel="stylesheet" href="/blitz.css" />
+		<script>
+			// Apply a persisted LIGHT preference before paint (default = Blitz dark).
+			(function () {
+				try {
+					if (localStorage.getItem('leaguePageTheme') === 'light') {
+						var l = document.createElement('link');
+						l.rel = 'stylesheet';
+						l.id = 'theme';
+						l.href = '/smui.css';
+						document.head.appendChild(l);
+					}
+				} catch (e) {}
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body>

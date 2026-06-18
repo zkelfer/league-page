@@ -1,0 +1,238 @@
+/* ============================================================
+   NFL BLITZ design system — global helpers + animation layer
+   Tokens (colors) live in the swapped SMUI theme :root blocks.
+   This file is theme-independent structure that consumes them.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&display=swap');
+
+/* ---------- Fonts ---------- */
+.blitz-display { font-family: 'Anton', 'Oswald', sans-serif; }
+.blitz-head { font-family: 'Oswald', sans-serif; }
+.blitz-mono {
+  font-family: 'Roboto Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- Chrome-gold bevel wordmark (no image assets) ---------- */
+.blitz-wordmark {
+  font-family: 'Anton', 'Oswald', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+  color: var(--gold-bright);
+  -webkit-text-stroke: 1.5px var(--gold-stroke);
+  text-shadow:
+    0 1px 0 var(--gold),
+    0 2px 0 #c79a1e,
+    0 3px 0 #9c7714,
+    0 4px 0 var(--gold-stroke),
+    0 5px 8px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(255, 210, 74, 0.35);
+  background: linear-gradient(#fff6cf 8%, var(--gold) 38%, #b8860b 62%, var(--gold-bright) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.06em;
+}
+/* fallback when background-clip text unsupported */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .blitz-wordmark { color: var(--gold-bright); -webkit-text-fill-color: var(--gold-bright); }
+}
+
+/* ---------- Section titles (Oswald, calmer than the wordmark) ---------- */
+.blitz-title {
+  font-family: 'Oswald', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--gold);
+  text-shadow: 0 1px 0 var(--gold-stroke), 0 0 14px rgba(255, 210, 74, 0.28);
+}
+
+/* ---------- Skew helper ---------- */
+.blitz-skew { transform: skewX(var(--skew)); }
+.blitz-skew > * { transform: skewX(calc(-1 * var(--skew))); } /* un-skew children */
+
+/* ---------- Neon glow text ---------- */
+.neon-cyan { color: var(--cyan); text-shadow: var(--glow-cyan); }
+.neon-gold { color: var(--gold); text-shadow: var(--glow-gold); }
+.neon-pink { color: var(--pink); text-shadow: var(--glow-pink); }
+.neon-lime { color: var(--lime); text-shadow: 0 0 10px rgba(93, 255, 159, 0.5); }
+
+/* ---------- Cards & accent bars ---------- */
+.blitz-card {
+  background: var(--surface-glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(2px);
+}
+.blitz-card:hover { border-color: var(--border-hot); }
+.accent-bar { border-left: 4px solid var(--orange); padding-left: 0.7em; }
+.accent-bar.cyan { border-left-color: var(--cyan); }
+.accent-bar.pink { border-left-color: var(--pink); }
+.accent-bar.gold { border-left-color: var(--gold); }
+
+/* ---------- Mono chip label ---------- */
+.blitz-chip {
+  font-family: 'Roboto Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  color: var(--purple-light);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2em 0.7em;
+  display: inline-block;
+}
+
+/* ---------- Arcade button ---------- */
+.blitz-btn {
+  font-family: 'Oswald', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: #1a0526;
+  background: linear-gradient(180deg, #ffb04a, var(--orange));
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.55em 1.2em;
+  transform: skewX(var(--skew));
+  cursor: pointer;
+  box-shadow: 0 3px 0 #a85800, 0 6px 14px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.blitz-btn > * { display: inline-block; transform: skewX(calc(-1 * var(--skew))); }
+.blitz-btn:hover { filter: brightness(1.08); box-shadow: 0 3px 0 #a85800, 0 8px 20px rgba(255, 138, 0, 0.45); }
+.blitz-btn:active { transform: skewX(var(--skew)) translateY(2px); box-shadow: 0 1px 0 #a85800; }
+
+/* ---------- Sticker accent ---------- */
+.blitz-sticker { display: inline-block; transform: rotate(-8deg); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
+.blitz-sticker.r { transform: rotate(7deg); }
+
+/* ---------- Marquee ---------- */
+.blitz-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  background: linear-gradient(90deg, var(--orange), #ff5fa2 50%, var(--orange));
+  color: #1a0526;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+.blitz-marquee__track {
+  display: inline-block;
+  padding: 0.5em 0;
+  animation: blitz-marquee-scroll 30s linear infinite;
+}
+.blitz-marquee__track span { padding: 0 1.4em; }
+@keyframes blitz-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- Tier-1 animations ---------- */
+@keyframes blitz-punch {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.blitz-punch { animation: blitz-punch 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+
+@keyframes blitz-glow-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.25); }
+}
+.blitz-pulse { animation: blitz-glow-pulse 2.2s ease-in-out infinite; }
+
+@keyframes blitz-flash-green {
+  0% { background-color: rgba(93, 255, 159, 0); }
+  30% { background-color: rgba(93, 255, 159, 0.45); }
+  100% { background-color: rgba(93, 255, 159, 0); }
+}
+.blitz-flash { animation: blitz-flash-green 1.1s ease-out 1; }
+
+/* ---------- Hero lightning (hero header only) ---------- */
+.blitz-hero { position: relative; overflow: hidden; }
+.blitz-hero::before,
+.blitz-hero::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  width: 2px;
+  height: 70%;
+  background: linear-gradient(180deg, rgba(214, 139, 255, 0) 0%, var(--purple-light) 45%, #fff 70%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0;
+  filter: blur(0.4px) drop-shadow(0 0 8px var(--purple-light));
+  pointer-events: none;
+}
+.blitz-hero::before { left: 18%; transform: rotate(8deg); animation: blitz-bolt 7s ease-in-out infinite; }
+.blitz-hero::after { right: 22%; transform: rotate(-11deg); animation: blitz-bolt 9s ease-in-out 3s infinite; }
+@keyframes blitz-bolt {
+  0%, 92%, 100% { opacity: 0; }
+  93%, 95% { opacity: 0.8; }
+  94% { opacity: 0.2; }
+}
+
+/* ---------- Screen shake (Tier-2, event-only) ---------- */
+@keyframes blitz-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3px, 2px); }
+  40% { transform: translate(3px, -2px); }
+  60% { transform: translate(-2px, -2px); }
+  80% { transform: translate(2px, 2px); }
+}
+body.blitz-shake { animation: blitz-shake 0.42s ease-in-out 1; }
+
+/* ---------- Skeleton / shimmer ---------- */
+.blitz-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.blitz-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(214, 139, 255, 0.18), transparent);
+  animation: blitz-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes blitz-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* ---------- Focus visibility (a11y) ---------- */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* ---------- Themed scrollbar ---------- */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--blitz-sky-bot); }
+::-webkit-scrollbar-thumb { background: var(--border-hot); border-radius: 6px; border: 2px solid var(--blitz-sky-bot); }
+
+/* ============================================================
+   Reduced motion: render the calm, static version.
+   No looping, no bursts, no marquee scroll, no lightning.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .blitz-marquee__track,
+  .blitz-pulse,
+  .blitz-skeleton::after,
+  .blitz-hero::before,
+  .blitz-hero::after { animation: none !important; }
+  .blitz-punch { animation: none !important; opacity: 1; transform: none; }
+  .blitz-flash { animation: none !important; }
+  .blitz-hero::before, .blitz-hero::after { display: none; }
+  body.blitz-shake { animation: none !important; }
+  /* keep marquee readable but static */
+  .blitz-marquee__track { transform: none; }
+  * { scroll-behavior: auto !important; }
+}

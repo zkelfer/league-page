@@ -5,20 +5,34 @@
 	import IconButton from '@smui/icon-button';
 	import { Icon } from '@smui/common';
 
-	// toggle dark mode
-	let darkTheme = $state(typeof window === "undefined" || window.matchMedia("(prefers-color-scheme: dark)").matches);
-	function switchTheme(currentTheme) {
-		currentTheme = !currentTheme;
+	// Theme toggle — Blitz (storm/dark) is the default; choice persists.
+	let darkTheme = $state(
+		typeof window === "undefined" ||
+		(localStorage.getItem("leaguePageTheme") || "dark") !== "light"
+	);
+	// `isDark` is the NEW desired state — bind:pressed has already flipped
+	// darkTheme by the time this fires.
+	function switchTheme(isDark) {
+		try {
+			localStorage.setItem("leaguePageTheme", isDark ? "dark" : "light");
+		} catch (e) { /* ignore */ }
+
 		let themeLink = document.head.querySelector("#theme");
+		if (isDark) {
+			// Back to Blitz dark — drop the light override entirely.
+			if (themeLink) themeLink.remove();
+			return;
+		}
+		// Switch to light — insert/point the override at the light stylesheet.
 		if (!themeLink) {
 			themeLink = document.createElement("link");
 			themeLink.rel = "stylesheet";
 			themeLink.id = "theme";
 		}
-		themeLink.href = `/smui${currentTheme ? "" : "-dark"}.css`;
+		themeLink.href = "/smui.css";
 		document.head
-		.querySelector('link[href="/smui-dark.css"]')
-		.insertAdjacentElement("afterend", themeLink);
+			.querySelector('link[href="/smui-dark.css"]')
+			.insertAdjacentElement("afterend", themeLink);
 	}
 </script>
 
@@ -32,11 +46,11 @@
     	margin: 0 auto;
 	}
 	nav {
-		background-color: var(--fff);
+		background-color: var(--blitz-sky-bot);
 		position: relative;
 		z-index: 2;
-		border-bottom: 1px solid #00316b;
-		box-shadow: 0 0 8px 0 #00316b;
+		border-bottom: 2px solid var(--border-hot);
+		box-shadow: 0 2px 16px 0 rgba(106, 47, 155, 0.55);
 	}
 
 	#logo {
@@ -44,6 +58,7 @@
 		display: block;
 		margin: 0 auto;
 		padding: 10px;
+		filter: drop-shadow(0 0 6px rgba(214, 139, 255, 0.5));
 	}
 
     .large {

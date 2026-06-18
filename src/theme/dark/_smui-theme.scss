@@ -2,93 +2,112 @@
 
 @use '@material/theme/color-palette';
 
-// Svelte Colors!
+// NFL Blitz — storm-sky arcade theme (DEFAULT)
 @use '@material/theme/index' as theme with (
-  $primary: #0082c3,
-  $secondary: #00316b,
-  $surface: #000000,
-  $background: #000000,
+  $primary: #FF8A00,
+  $secondary: #3CE0FF,
+  $surface: #1d0b33,
+  $background: #14041f,
   $error: color-palette.$red-900,
 );
 
 // Import all the styles for the classes.
 @use '@material/typography/mdc-typography';
-// The following classes become available:
-//   mdc-typography--headline1
-//   mdc-typography--headline2
-//   mdc-typography--headline3
-//   mdc-typography--headline4
-//   mdc-typography--headline5
-//   mdc-typography--headline6
-//   mdc-typography--subtitle1
-//   mdc-typography--subtitle2
-//   mdc-typography--body1
-//   mdc-typography--body2
-//   mdc-typography--caption
-//   mdc-typography--button
-//   mdc-typography--overline
-//   mdc-typography--body1
- 
+
 // Import the mixins.
 @use '@material/typography/index' as typography;
 
 :root {
-  --fff: #000000;
-  --fffTransparent: rgba(0,0,0,0);
-  --f8f8f8: #070707;
-  --f3f3f3: #0d0d0d;
-  --eee: #1b1b1b;
-  --ebebeb: #333;
-  --ddd: #282828;
-  --d7d7d7: #171717;
-  --ccc: #444;
-  --bbb: #444;
-  --aaa: #555;
-  --g999: #666;
-  --g444: #bbb;
-  --g555: #aaa;
-  --g333: #ccc;
-  --g111: #eee;
-  --g000: #fff;
-  --boxShadowOne: #070707;
-  --boxShadowTwo: #272727;
-  --boxShadowThree: #0d0d0d;
-  --ir: #222;
-  --champShadow: #111;
-  --transactHeader: #202424;
-  --draftSwapped: #202025;
-  --waiverAdd: #3e4741;
-  --waiverDrop: #423a3a;
-  --bracketMatch: #010102;
-  --matchupSelected: #2f2f35;
-  --fadeOne: rgba(0, 0, 0, 0) 0%;
-  --fadeTwo: rgba(0, 0, 0, 0.7) 50%;
-  --fadeThree: rgba(0, 0, 0, 0.9) 90%;
-  --fadeFour: rgba(0, 0, 0, 1) 100%;
-  --blueOne: #0082c3;
-  --blueTwo: #003c86;
-  --r1: #1c1c1d;
-  --r2: #1f1d1d;
-  --r3: #181a18;
-  --headerPrimary: #2a2e31;
-  --borderOverride: rgba(255,255,255,.3);
-  --rivalryBack: #333;
+  /* ===== Blitz design tokens (dark / default) ===== */
+  --blitz-sky-top: #5a1a8f;
+  --blitz-sky-mid: #2d0a4e;
+  --blitz-sky-bot: #14041f;
+  --surface: #1d0b33;
+  --surface-2: #2a1448;
+  --surface-glass: rgba(20, 8, 40, 0.6);
+  --border: #4a1f6b;
+  --border-hot: #6a2f9b;
+  --gold: #ffd24a;
+  --gold-bright: #ffe79a;
+  --gold-stroke: #5e4506;
+  --orange: #ff8a00;
+  --cyan: #3ce0ff;
+  --pink: #ff3cac;
+  --purple-light: #d68bff;
+  --lime: #5dff9f;
+  --text: #ffffff;
+  --text-muted: #b69ad4;
+  --radius: 13px;
+  --radius-sm: 9px;
+  --skew: -6deg;
+  --glow-cyan: 0 0 10px rgba(60, 224, 255, 0.55);
+  --glow-gold: 0 0 12px rgba(255, 210, 74, 0.5);
+  --glow-pink: 0 0 10px rgba(255, 60, 172, 0.55);
 
-  // Chart bar colors
-  --barChartOne: #446a88;
-  --barChartTwo: #32788f;
-  --barChartThree: #1d808d;
-  --barChartFour: #198886;
-  --barChartFive: #2b8673;
-  --barChartSix: #448864;
+  /* ===== Existing token names remapped to Blitz (re-skins all components) ===== */
+  --fff: #1d0b33;
+  --fffTransparent: rgba(29, 11, 51, 0);
+  --f8f8f8: #170826;
+  --f3f3f3: #1a0a2e;
+  --eee: #2a1448;
+  --ebebeb: #3a1d5e;
+  --ddd: #4a1f6b;
+  --d7d7d7: #240f3d;
+  --ccc: #4a1f6b;
+  --bbb: #5a2a7e;
+  --aaa: #7a4fa0;
+  --g999: #9b7bc4;
+  --g444: #d8c4f0;
+  --g555: #c9b3e8;
+  --g333: #e8dcff;
+  --g111: #f3ecff;
+  --g000: #ffffff;
+  /* undefined-but-referenced grays (had inline fallbacks) */
+  --g50: #170826;
+  --g100: #2a1448;
+  --g200: #4a1f6b;
+  --g300: #7a4fa0;
+  --g400: #9b7bc4;
+  --g666: #b69ad4;
+  --boxShadowOne: #0a0416;
+  --boxShadowTwo: #34155a;
+  --boxShadowThree: #0d0520;
+  --ir: #3a1d5e;
+  --champShadow: #14041f;
+  --transactHeader: #241141;
+  --draftSwapped: #241141;
+  --waiverAdd: #16402b;
+  --waiverDrop: #44132e;
+  --bracketMatch: #1a0a2e;
+  --matchupSelected: #341a57;
+  --fadeOne: rgba(20, 4, 31, 0) 0%;
+  --fadeTwo: rgba(20, 4, 31, 0.7) 50%;
+  --fadeThree: rgba(20, 4, 31, 0.9) 90%;
+  --fadeFour: rgba(20, 4, 31, 1) 100%;
+  --blueOne: #3ce0ff;
+  --blueTwo: #d68bff;
+  --r1: #1f0d36;
+  --r2: #221030;
+  --r3: #1c0e30;
+  --headerPrimary: #2a1448;
+  --borderOverride: rgba(214, 139, 255, 0.3);
+  --rivalryBack: #1a0a2e;
+
+  // Chart bar colors — neon ramp
+  --barChartOne: #3ce0ff;
+  --barChartTwo: #5db8ff;
+  --barChartThree: #8a8bff;
+  --barChartFour: #b76bff;
+  --barChartFive: #ff6bd6;
+  --barChartSix: #ff8a00;
 
   // Comparisson bar colors
-  --compBarOne: #446a88;
-  --compBarTwo: #448864;
-  --compBarOneText: #7fc4f5;
-  --compBarTwoText: #79edad;
-  
-  // Positions
+  --compBarOne: #3ce0ff;
+  --compBarTwo: #5dff9f;
+  --compBarOneText: #3ce0ff;
+  --compBarTwoText: #5dff9f;
+
+  // Positions (kept vivid — read well on storm purple)
   --QBfade: #ff8fb2;
   --WRfade: #afd4ff;
   --RBfade: #6ccac1;
@@ -103,17 +122,17 @@
   --DLfade: #c392d3;
   --LBfade: #98c097;
 
-	--QB: #ff2a6d;
-	--WR: #58a7ff;
-	--RB: #00ceb8;
-	--TE: #ffae58;
-	--K: #bd66ff;
-	--Budget: #7947d4;
-	--DEF: #fff67a;
-	--DL: #ff795a;
-	--LB: #6d7df5;
-	--DB: #ff7cb6;
-	--BN: #b6d0eb;
+  --QB: #ff2a6d;
+  --WR: #58a7ff;
+  --RB: #00ceb8;
+  --TE: #ffae58;
+  --K: #bd66ff;
+  --Budget: #7947d4;
+  --DEF: #fff67a;
+  --DL: #ff795a;
+  --LB: #6d7df5;
+  --DB: #ff7cb6;
+  --BN: #b6d0eb;
 }
 
 html,
@@ -123,73 +142,41 @@ body {
   background-color: theme.$surface;
   color: theme.$on-surface;
   min-height: 100vh;
-  background: #222;
-  background: linear-gradient(to bottom right, #111,#222 );
-  background: -webkit-linear-gradient(to bottom right, #111,#222 );
+  background: #14041f;
+  background: radial-gradient(ellipse 120% 80% at 50% -10%, #5a1a8f 0%, #2d0a4e 42%, #14041f 100%) fixed;
 }
- 
-//
-// Some defaults that may be helpful to you.
-// If you just want to use these, and not the classes, you can instead just
-// @use '@material/typography/index' as typography, and your CSS file will be smaller.
-//
+
 html {
   @include typography.typography('body1');
 }
- 
-h1 {
-  @include typography.typography('headline1');
-}
- 
-h2 {
-  @include typography.typography('headline2');
-}
- 
-h3 {
-  @include typography.typography('headline3');
-}
- 
-h4 {
-  @include typography.typography('headline4');
-}
- 
-h5 {
-  @include typography.typography('headline5');
-}
- 
-h6 {
-  @include typography.typography('headline6');
-}
- 
-caption {
-  @include typography.typography('caption');
-}
- 
+
+h1 { @include typography.typography('headline1'); }
+h2 { @include typography.typography('headline2'); }
+h3 { @include typography.typography('headline3'); }
+h4 { @include typography.typography('headline4'); }
+h5 { @include typography.typography('headline5'); }
+h6 { @include typography.typography('headline6'); }
+
+caption { @include typography.typography('caption'); }
+
 code,
 pre {
   font-family: 'Roboto Mono', monospace;
 }
- 
-small {
-  font-size: 0.9em;
-}
- 
-big {
-  font-size: 1.1em;
-}
- 
+
+small { font-size: 0.9em; }
+big { font-size: 1.1em; }
+
 b,
-strong {
-  font-weight: bold;
-}
+strong { font-weight: bold; }
 
 a {
-  color: #40b3ff;
+  color: #3ce0ff;
 }
 a:visited {
-  color: color.scale(#40b3ff, $lightness: -35%);
+  color: color.scale(#3ce0ff, $lightness: -25%);
 }
 
 .mdc-button--outlined:not(:disabled) {
-  background-color: #070707 !important;
+  background-color: rgba(20, 8, 40, 0.6) !important;
 }

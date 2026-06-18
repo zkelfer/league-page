@@ -3,6 +3,7 @@
 	import { getNflState, leagueName, getAwards, getLeagueTeamManagers, managers, gotoManager, enableBlog, waitForAll } from '$lib/utils/helper';
 	import { Transactions, PowerRankings, HomePost, LeagueHistorySummary } from '$lib/components';
 	import { getAvatarFromTeamManagers, getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+	import BlitzHero from '$lib/Blitz/BlitzHero.svelte';
 
     const nflState = getNflState();
     const podiumsData = getAwards();
@@ -70,11 +71,16 @@
     }
 
     .homeBanner {
-        background-color: var(--blueOne);
-        color: #fff;
-        padding: 0.5em 0;
-        font-weight: 500;
-        font-size: 1.5em;
+        background: linear-gradient(180deg, var(--surface-2), var(--blitz-sky-bot));
+        color: var(--cyan);
+        padding: 0.55em 0;
+        font-family: 'Oswald', sans-serif;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 1.3em;
+        text-shadow: var(--glow-cyan);
+        border-bottom: 1px solid var(--border);
     }
 
     /* champ styling */
@@ -115,9 +121,13 @@
 
     h4 {
         text-align: center;
-        font-size: 1.8em;
+        font-size: 1.7em;
         margin: 10px;
-        font-style: italic;
+        font-family: 'Oswald', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--gold);
+        text-shadow: 0 1px 0 var(--gold-stroke), 0 0 14px rgba(255, 210, 74, 0.28);
     }
 
     .label {
@@ -136,10 +146,11 @@
 	}
 </style>
 
+<BlitzHero {leagueName} />
+
 <div id="home">
     <div id="main">
         <div class="text">
-            <h6>{leagueName}</h6>
             <!-- League History Summary with dynamic content -->
             <LeagueHistorySummary />
             <!-- Most recent Blog Post (if enabled) -->
