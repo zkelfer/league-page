@@ -1,5 +1,5 @@
 /*   STEP 1   */
-export const leagueID = "1195133447722930176"; // your league ID
+export const leagueID = "1326680829799186432"; // your league ID (2026 season; previous 2025 league was 1195133447722930176)
 export const leagueName = "East vs. West Coast Dynasty Time"; // your league name
 export const dues = 150; // (optional) used in template constitution page
 export const dynasty = true; // true for dynasty leagues, false for redraft and keeper

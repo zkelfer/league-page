@@ -24,9 +24,16 @@ export const getPlayerValues = async (fetchFn = fetch) => {
 		const expiry = localStorage.getItem(CACHE_EXPIRY_KEY);
 
 		if (cached && expiry && Date.now() < parseInt(expiry)) {
-			const values = JSON.parse(cached);
-			playerValuesStore.set(values);
-			return { values, stale: true };
+			try {
+				const values = JSON.parse(cached);
+				if (values && Object.keys(values).length > 0) {
+					playerValuesStore.set(values);
+					return { values, stale: true };
+				}
+			} catch (err) {
+				// corrupted cache — treat as a miss and re-fetch below
+				console.error('Corrupted playerValues cache, refetching:', err);
+			}
 		}
 	}
 

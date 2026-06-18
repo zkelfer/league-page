@@ -21,6 +21,8 @@ import Standings from './Standings/index.svelte';
 import LeagueHistorySummary from './LeagueHistorySummary/index.svelte';
 import TradeReview from './TradeReview/index.svelte';
 import DraftAnalytics from './DraftAnalytics/index.svelte';
+import DynastyRankings from './DynastyRankings/index.svelte';
+import HeadToHead from './HeadToHead/index.svelte';
 
 export {
     Nav,
@@ -46,4 +48,6 @@ export {
     LeagueHistorySummary,
     TradeReview,
     DraftAnalytics,
+    DynastyRankings,
+    HeadToHead,
 };

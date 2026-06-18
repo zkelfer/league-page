@@ -20,6 +20,8 @@ import { getLeagueStandings } from './helperFunctions/leagueStandings';
 import { getPlayerValues, mapSleeperToFantasyCalc, getPickValue } from './helperFunctions/playerValues';
 import { analyzeTrade, analyzeAllTrades, getManagerStats, resolvePickToPlayer, getPickPosition, analyzeTradeWithHindsight } from './helperFunctions/tradeAnalysis';
 import { analyzeDraft, analyzeAllDrafts, getManagerDraftStats, calculatePickGrade, getGradeColor, formatValue } from './helperFunctions/draftAnalysis';
+import { getDynastyRankings } from './helperFunctions/leaguePowerRankings';
+import { getHeadToHead } from './helperFunctions/headToHead';
 
 export {
     enableBlog,
@@ -72,4 +74,6 @@ export {
     calculatePickGrade,
     getGradeColor,
     formatValue,
+    getDynastyRankings,
+    getHeadToHead,
 }
