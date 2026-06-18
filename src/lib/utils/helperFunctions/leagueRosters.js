@@ -13,8 +13,11 @@ export const getLeagueRosters = async (queryLeagueID = leagueID) => {
 		return storedRoster;
 	}
     const res = await fetch(`https://api.sleeper.app/v1/league/${queryLeagueID}/rosters`, {compress: true}).catch((err) => { console.error(err); });
+	if (!res) {
+		return { rosters: {}, startersAndReserve: [] };
+	}
 	const data = await res.json().catch((err) => { console.error(err); });
-	
+
 	if (res.ok) {
 		const processedRosters = processRosters(data);
 		rostersStore.update(r => {r[queryLeagueID] = processedRosters; return r});
