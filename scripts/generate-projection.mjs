@@ -24,12 +24,14 @@ const read = (rel) =>
     : "";
 
 const ecrCsv = read("src/lib/data/sources/draft-rankings-2026.csv");
+const maddenCsv = read("src/lib/data/sources/madden-26-ratings.csv");
 const overrideCsv = read("static/projections-2026.csv"); // optional manual override
 
 const proj = await buildProjectionJSON({
   leagueId: leagueID,
   apiKey: process.env.ANTHROPIC_API_KEY,
   ecrCsv,
+  maddenCsv,
   overrideCsv,
   log: (m) => console.log("  " + m),
 });

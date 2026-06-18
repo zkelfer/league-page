@@ -23,9 +23,10 @@
 
 {#if awardList.length}
   <section class="block">
-    <h2 class="section-title blitz-title">Projected Awards</h2>
+    <h2 class="section-title blitz-title">Season Superlatives</h2>
     <p class="sub">
-      Hardware we're <em>projecting</em> — nobody has won anything yet.
+      Roster-build superlatives — independent of the timeline. These read how
+      each roster is <em>constructed</em> and don't change with the variance dial.
     </p>
     <div class="grid">
       {#each awardList as a (a.key)}

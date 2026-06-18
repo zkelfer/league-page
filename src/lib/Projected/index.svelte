@@ -10,6 +10,8 @@
   import PlayoffBracket from "./PlayoffBracket.svelte";
   import ToiletBowl from "./ToiletBowl.svelte";
   import ScenarioNarrative from "./ScenarioNarrative.svelte";
+  import TimelineAwards from "./TimelineAwards.svelte";
+  import InjuryReport from "./InjuryReport.svelte";
   import StorylineCards from "./StorylineCards.svelte";
   import ProjectedAwards from "./ProjectedAwards.svelte";
   import RegenerateButton from "./RegenerateButton.svelte";
@@ -52,12 +54,18 @@
           variance={activeScenario.variance}
           {teamFor}
         />
+        <TimelineAwards awards={activeScenario.awards} />
         <ProjectedStandings
           standings={activeScenario.standings ?? []}
           {teamFor}
           playoffTeams={meta.playoffTeams ?? 4}
         />
-        <PlayoffBracket bracket={activeScenario.bracket} {teamFor} />
+        <InjuryReport report={activeScenario.injuryReport ?? []} {teamFor} />
+        <PlayoffBracket
+          bracket={activeScenario.bracket}
+          champion={activeScenario.champion}
+          {teamFor}
+        />
         <ToiletBowl bracket={activeScenario.toiletBowl} {teamFor} />
       {/key}
     {/if}

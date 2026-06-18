@@ -22,6 +22,7 @@ export async function POST() {
       leagueId: leagueID,
       apiKey: env.ANTHROPIC_API_KEY,
       ecrCsv: read("src/lib/data/sources/draft-rankings-2026.csv"),
+      maddenCsv: read("src/lib/data/sources/madden-26-ratings.csv"),
       overrideCsv: read("static/projections-2026.csv"),
     });
     writeFileSync(

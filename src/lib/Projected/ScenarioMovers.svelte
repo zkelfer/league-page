@@ -1,6 +1,6 @@
 <script>
   export let movers; // { risers:[{rosterId,delta,reason}], fallers:[...] }
-  export let variance; // { noise, injuryLuck, parity }
+  export let variance; // { weeklyVariance (~1.0–1.7), injuryLuck (~0.55–1.7) }
   export let teamFor; // (rosterId) => roster object
 
   const nameFor = (rid) => {
@@ -8,26 +8,31 @@
     return t?.teamName ?? `Roster ${rid}`;
   };
 
-  // 0-1 → coarse High / Medium / Low label for the variance read-out.
+  // Multiplier (≈1.0 baseline) → coarse High / Moderate / Low label.
+  // The sim cranks weeklyVariance and injuryLuck above 1.0 as chaos rises.
   const tier = (v) => {
     const n = Number(v) || 0;
-    if (n >= 0.25) return "high";
-    if (n >= 0.08) return "med";
+    if (n >= 1.4) return "high";
+    if (n >= 1.15) return "med";
     if (n > 0) return "low";
     return "none";
   };
-  const tierWord = { high: "high", med: "moderate", low: "low", none: "none" };
+  const tierWord = { high: "high", med: "moderate", low: "low", none: "—" };
 
   $: risers = movers?.risers ?? [];
   $: fallers = movers?.fallers ?? [];
   $: hasMovers = risers.length || fallers.length;
 
-  // Variance read-out items (only render the ones present).
+  // Variance read-out items (only render the ones present). No raw multipliers —
+  // just a High/Moderate/Low tier so the dial feels like a vibe, not a stat.
   $: dials = variance
     ? [
-        { key: "injuryLuck", label: "injury luck", v: variance.injuryLuck },
-        { key: "parity", label: "parity", v: variance.parity },
-        { key: "noise", label: "weekly noise", v: variance.noise },
+        {
+          key: "weeklyVariance",
+          label: "week-to-week swing",
+          v: variance.weeklyVariance,
+        },
+        { key: "injuryLuck", label: "injury rate", v: variance.injuryLuck },
       ]
     : [];
 
