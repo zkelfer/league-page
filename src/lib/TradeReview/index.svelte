@@ -207,17 +207,15 @@
     .hindsightToggle {
         display: flex;
         align-items: center;
+        gap: 0.4em;
         background-color: var(--surface-2);
-        padding: 0.75em 1.25em;
+        padding: 0.7em 1.25em;
         border-radius: var(--radius-sm);
         border: 1px solid var(--border);
         color: var(--text);
-        font-family: 'Oswald', sans-serif;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
         cursor: pointer;
-        font-size: 0.85em;
-        font-weight: 600;
+        font-size: 0.9em;
+        font-weight: 500;
         transition: all 0.2s ease;
     }
 
