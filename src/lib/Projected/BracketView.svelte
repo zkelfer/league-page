@@ -3,6 +3,7 @@
   export let bracket; // { seeds:[rosterId], rounds:[[{home,away,winner}]], champion }
   export let teamFor; // (rosterId) => roster
   export let variant = "playoff"; // 'playoff' | 'toilet'
+  export let championOdds = null; // formatted "49%" win probability (playoff only)
 
   const defaultAvatar =
     "https://sleepercdn.com/images/v2/icons/player_default.webp";
@@ -87,6 +88,9 @@
         {#if variant === "toilet"}
           <div class="champ-tag blitz-mono">"wins" the No. 1 pick</div>
         {:else}
+          {#if championOdds}
+            <div class="champ-odds blitz-mono">{championOdds} title odds</div>
+          {/if}
           <div class="champ-tag blitz-mono">projected to cut down the nets</div>
         {/if}
       </div>
@@ -228,8 +232,15 @@
     font-size: 0.74rem;
     color: var(--g999);
   }
-  .champ-tag {
+  .champ-odds {
     margin-top: 0.4em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  .champ-tag {
+    margin-top: 0.3em;
     font-size: 0.58rem;
     color: var(--text-muted);
   }

@@ -23,11 +23,19 @@
  * Every claim is anchored in the enriched engine fields:
  *   - roster.drivers: { overallRank, bestRooms[], worstRooms[], injuries[],
  *       byeRisk|null, fragility{score,driver} } with named anchors on each room.
- *   - scenario.variance { noise, injuryLuck, parity } and scenario.movers
- *       { risers[], fallers[] } each carrying a pre-written `reason`.
+ *   - scenario.standings[] now carries the Monte-Carlo sim output per team:
+ *       { rank, rosterId, projectedWins, projectedLosses, titleOdds (0-1),
+ *         projectedPF, shotgunWeeks }. titleOdds is THE headline number.
+ *   - scenario.champion { rosterId, odds (0-1) }: the most-likely champ + its
+ *       win probability across the sims.
+ *   - scenario.injuryReport[]: the stars the sim hurts, each with a missRate
+ *       (prob of missing 3+ games) that RAMPS as the scenario gets chaotic, plus
+ *       teamName / managerName. This is what makes Chaotic/Madness bite.
+ *   - scenario.movers { risers[], fallers[] } each carrying a pre-written
+ *       `reason` (often empty in the calm timelines, populated in the wild ones).
  *   - signals.topByPosition { QB,RB,WR,TE: top-3 league-wide with the owner }.
- * We cite named players, named rooms with their league rank, and the specific
- * mover/reason per scenario so no two scenarios read alike.
+ * We cite named players, named rooms with their league rank, the real titleOdds,
+ * and the named injury the sim inflicts so no two scenarios read alike.
  *
  * ── Determinism ─────────────────────────────────────────────────────────────
  * No Math.random / Date.now / new Date(). Any per-team/per-scenario variety is
@@ -127,6 +135,35 @@ function record(scn, rosterId) {
 }
 function standRow(scn, rosterId) {
 	return (scn.standings || []).find((s) => s.rosterId === rosterId) || null;
+}
+
+// 0-1 probability → whole-percent string ("48%"). Clamps and rounds.
+function pct01(p) {
+	const n = Number(p) || 0;
+	return `${Math.round(Math.max(0, Math.min(1, n)) * 100)}%`;
+}
+
+// The team the sim projects DEAD LAST (highest rank number in standings).
+function lastPlaceRow(scn) {
+	const rows = scn.standings || [];
+	if (!rows.length) return null;
+	return rows.reduce((worst, r) => (!worst || r.rank > worst.rank ? r : worst), null);
+}
+
+// The closest title-odds challenger to the champ (next-best titleOdds that is
+// not the champ). Used so each timeline names its own runner-up threat.
+function topChallenger(scn, champRosterId) {
+	const rows = (scn.standings || [])
+		.filter((s) => s.rosterId !== champRosterId)
+		.slice()
+		.sort((a, b) => (b.titleOdds || 0) - (a.titleOdds || 0));
+	return rows[0] || null;
+}
+
+// Round a shotgun-weeks count to one decimal for friendly copy.
+function shotguns(n) {
+	const v = Number(n) || 0;
+	return Math.round(v * 10) / 10;
 }
 
 // Format a dynasty value as a friendly "~7.4k" string.
@@ -523,45 +560,68 @@ export function buildStorylines(proj) {
 		if (roomCard) cards.push(roomCard);
 	}
 
-	/* ── NEW: injury risk / highest floor risk — most fragile roster. Cite real
-	 *    injuries if any; otherwise frame as injury RISK via fragility.driver. ── */
+	/* ── NEW: injury risk / highest floor risk. Now grounded in the SIM's own
+	 *    injuryReport: find the star the simulation hurts most often (highest
+	 *    missRate across all scenarios) and build the card around that team. Fall
+	 *    back to the fragility read only if no injuryReport exists. ── */
 	{
-		let frag = null;
-		for (const r of rosters) {
-			const score = (drivers(r).fragility && drivers(r).fragility.score) || r.fragility || 0;
-			if (!frag || score > frag._score) frag = { r, _score: score };
-		}
-		if (frag) {
-			const r = frag.r;
-			const d = drivers(r);
-			const fragDriver = (d.fragility && d.fragility.driver) || 'star-concentration';
-			const injuries = d.injuries || [];
-			const pct = Math.round((frag._score || 0) * 100);
-			let riskBody;
-			if (injuries.length) {
-				const names = injuries
-					.map((p) => `${p.name} (${p.position}, ${p.status || 'banged up'})`)
-					.join(', ');
-				riskBody = `The report already names names: ${names}. That is ${FRAGILITY_LABEL[fragDriver] || 'a fragile build'}, and the sim flags it at a ${pct}% fragility read.`;
-			} else {
-				// Offseason: no current injuries. Frame as RISK off the driver + the
-				// star anchoring the room that would crater.
-				const topRoom = bestRoom(r, 0);
-				const anchor = anchorName(topRoom);
-				riskBody = `No one is hurt today, this is offseason risk, not an injury report. But it is ${FRAGILITY_LABEL[fragDriver] || 'a top-heavy build'}: ${FRAGILITY_RISK[fragDriver] || 'one wrong tweak and it wobbles'}${
-					anchor ? `, and so much rides on ${anchor}` : ''
-				}. The sim pegs the fragility at ${pct}%.`;
+		// Scan every scenario's injuryReport for the single hardest-bitten star.
+		let worstInj = null;
+		for (const scn of proj.scenarios || []) {
+			for (const inj of scn.injuryReport || []) {
+				const rate = Number(inj.missRate) || 0;
+				if (!worstInj || rate > worstInj.missRate) {
+					worstInj = { ...inj, missRate: rate };
+				}
 			}
+		}
+
+		if (worstInj) {
+			const r = rosterById(proj, worstInj.rosterId) || {
+				teamName: worstInj.teamName,
+				managerName: worstInj.managerName,
+				rosterId: worstInj.rosterId
+			};
+			const games = Math.round(Number(worstInj.meanGamesMissed) || 0);
 			cards.push({
 				key: 'injuryRisk',
 				type: 'Highest Floor Risk',
 				title: `${teamName(r)} is the injury bug's first RSVP`,
-				body: `${pick(KING_OPENERS, 'inj' + r.rosterId)}: of everyone in the field, ${teamName(
+				body: `${pick(KING_OPENERS, 'inj' + worstInj.rosterId)}: across the simulations, the name the injury bug keeps circling is ${worstInj.name} (${worstInj.position}, ${teamName(
 					r
-				)} projects as the shakiest if luck turns. ${riskBody} ${manager(
+				)}). In the rough timelines the sim has him missing 3-plus games about ${pct01(
+					worstInj.missRate
+				)} of the time${games ? `, roughly ${games} games on the shelf when it goes sideways` : ''}, and a build that leans on him feels every snap of it. ${manager(
 					r
-				)} ${pick(PFT_TAKES, 'injpft' + r.rosterId)}, which is great until availability becomes the best ability. It is only a projection, but on paper this is the roster holding its breath.`
+				)} ${pick(PFT_TAKES, 'injpft' + worstInj.rosterId)}, which is great right up until availability becomes the best ability. It is only a projection, but on paper this is the roster holding its breath.`
 			});
+		} else {
+			// No sim injury data: fall back to the fragility-driver framing.
+			let frag = null;
+			for (const r of rosters) {
+				const score = (drivers(r).fragility && drivers(r).fragility.score) || r.fragility || 0;
+				if (!frag || score > frag._score) frag = { r, _score: score };
+			}
+			if (frag) {
+				const r = frag.r;
+				const d = drivers(r);
+				const fragDriver = (d.fragility && d.fragility.driver) || 'star-concentration';
+				const topRoom = bestRoom(r, 0);
+				const anchor = anchorName(topRoom);
+				const pctVal = Math.round((frag._score || 0) * 100);
+				cards.push({
+					key: 'injuryRisk',
+					type: 'Highest Floor Risk',
+					title: `${teamName(r)} is the injury bug's first RSVP`,
+					body: `${pick(KING_OPENERS, 'inj' + r.rosterId)}: of everyone in the field, ${teamName(
+						r
+					)} projects as the shakiest if luck turns. It is ${FRAGILITY_LABEL[fragDriver] || 'a top-heavy build'}: ${FRAGILITY_RISK[fragDriver] || 'one wrong tweak and it wobbles'}${
+						anchor ? `, and so much rides on ${anchor}` : ''
+					}. The sim pegs the fragility at ${pctVal}%. ${manager(
+						r
+					)} ${pick(PFT_TAKES, 'injpft' + r.rosterId)}, which is great until availability becomes the best ability. It is only a projection, but on paper this is the roster holding its breath.`
+				});
+			}
 		}
 	}
 
@@ -611,153 +671,185 @@ export function buildStorylines(proj) {
 
 /* ──────────────────── per-scenario narratives ────────────────────── */
 
-// Per-scenario flavor of "why this timeline looks the way it does," keyed off
-// variance so each scenario reads differently.
-// Phrased as "with ___" noun/gerund clauses so the standings line reads cleanly.
-const VARIANCE_FRAME = {
-	likely: 'the rankings holding and almost nothing going sideways',
-	realistic: 'normal bounces and a sprinkle of injury luck, nothing cosmic',
-	chaotic: 'the injury bug biting the fragile and depth getting rewarded',
-	madness: 'parity cranked to the rafters and the whole field bunched up'
+// Per-scenario flavor of "what this timeline assumes," keyed off the archetype
+// (scn.key) so each reads differently. No raw multipliers, just the vibe.
+// Phrased as "with ___" clauses so the standings line reads cleanly.
+const TIMELINE_FRAME = {
+	likely: 'a healthy season and the rankings basically holding',
+	realistic: 'normal week-to-week swings and the usual run of injury luck',
+	chaotic: 'the injury bug sinking its teeth into the stars',
+	madness: 'the volume knob snapped clean off and the whole field bunched up'
 };
 
 export function buildScenarioNarratives(proj) {
 	const scenarios = proj.scenarios || [];
 
 	for (const scn of scenarios) {
-		const champ = rosterById(proj, scn.bracket && scn.bracket.champion);
+		const seed = scn.key || 'scn';
+		const champObj = scn.champion || {};
+		// champion.rosterId carries the odds; bracket.champion is the bare bracket
+		// winner. They normally agree, but trust champion.rosterId for the odds.
+		const champ = rosterById(proj, champObj.rosterId);
+		const bracketChamp = rosterById(proj, scn.bracket && scn.bracket.champion) || champ;
+		const champOdds = pct01(champObj.odds);
+
 		const toiletChamp = rosterById(proj, scn.toiletBowl && scn.toiletBowl.champion);
 		const seeds = (scn.bracket && scn.bracket.seeds) || [];
 		const topSeed = rosterById(proj, seeds[0]);
-		const seedNum = champ ? seeds.indexOf(champ.rosterId) + 1 : 0;
+		const champForSeed = bracketChamp || champ;
+		const seedNum = champForSeed ? seeds.indexOf(champForSeed.rosterId) + 1 : 0;
 
-		const seed = scn.key || 'scn';
-		const variance = scn.variance || {};
 		const movers = scn.movers || {};
 		const risers = movers.risers || [];
 		const fallers = movers.fallers || [];
 		const topRiser = risers[0] ? { ...risers[0], r: rosterById(proj, risers[0].rosterId) } : null;
 		const topFaller = fallers[0] ? { ...fallers[0], r: rosterById(proj, fallers[0].rosterId) } : null;
 
+		// The closest title-odds threat, and the dead-last team + its misery count.
+		const challenger = champ ? topChallenger(scn, champ.rosterId) : null;
+		const challengerR = challenger ? rosterById(proj, challenger.rosterId) : null;
+		const lastRow = lastPlaceRow(scn);
+		const lastR = lastRow ? rosterById(proj, lastRow.rosterId) : null;
+
+		// The hardest-bitten star in THIS timeline's injuryReport (highest missRate).
+		const report = (scn.injuryReport || []).slice().sort((a, b) => (b.missRate || 0) - (a.missRate || 0));
+		const topInj = report[0]
+			? { ...report[0], r: rosterById(proj, report[0].rosterId) }
+			: null;
+
 		// ── blurb (one snappy line) ──
-		scn.blurb = `${scn.label}: ${teamName(topSeed)} projects to the 1-seed, ${teamName(
+		scn.blurb = `${scn.label}: the sim makes ${teamName(
 			champ
-		)} cuts down the nets, and ${teamName(toiletChamp)} cuts down… nothing. ${
-			LIKELIHOOD_ASIDE[scn.likelihood] || 'built on nothing but rankings and chaos'
-		}.`;
+		)} a ${champOdds} title favorite, with ${teamName(
+			challengerR
+		)} the closest thing to a threat and ${teamName(
+			lastR || toiletChamp
+		)} parked in the basement. ${LIKELIHOOD_ASIDE[scn.likelihood] || 'built on nothing but rankings and chaos'}.`;
 
 		// ── headline ──
-		const headline = `${teamName(champ)} wins the ${scn.likelihood} timeline (${scn.tag})`;
+		const headline = `${teamName(champ)} is a ${champOdds} title favorite in the ${scn.likelihood} timeline (${scn.tag})`;
 
-		// ── standings narrative: explain the seeding off drivers + the scenario's
-		//    own variance/movers so no two read alike. ──
-		const second = standRow(scn, (scn.standings && scn.standings[1] && scn.standings[1].rosterId) || 0);
-		const secondR = second ? rosterById(proj, second.rosterId) : null;
+		// ── standings narrative: lead with the champ's title odds, cite the
+		//    closest contender, note the basement team's shotgun count. Each
+		//    archetype tells its own story. ──
 		const topRoom = topSeed ? bestRoom(topSeed, 0) : null;
-		const secondRoom = secondR ? bestRoom(secondR, 0) : null;
-		const topWhy =
-			topRoom && anchorName(topRoom)
-				? `on the strength of the league's #${topRoom.rank} ${POS_ROOM[topRoom.pos] || 'room'} behind ${anchorName(topRoom)}`
-				: 'on raw top-end value';
-		const secondWhy =
-			secondRoom && anchorName(secondRoom)
-				? `a notch back, leaning on a #${secondRoom.rank} ${POS_ROOM[secondRoom.pos] || 'room'} (${anchorName(secondRoom)})`
-				: 'a notch back';
+		const champRoom = champ ? bestRoom(champ, 0) : null;
+		const champWhyRoom =
+			champRoom && anchorName(champRoom)
+				? `the league's #${champRoom.rank} ${POS_ROOM[champRoom.pos] || 'room'} behind ${anchorName(champRoom)}`
+				: 'raw top-end value';
+		const challengerOdds = challenger ? pct01(challenger.titleOdds) : null;
+		const challengerWho =
+			challengerR && challengerOdds
+				? `${teamName(challengerR)} (${record(scn, challengerR.rosterId)}, ${challengerOdds} to win it)`
+				: 'nobody close';
+		const basementShots = lastRow ? shotguns(lastRow.shotgunWeeks) : 0;
+		const basement = lastR
+			? `${teamName(lastR)} brings up the rear at ${record(scn, lastR.rosterId)} and is on the hook for the weekly low about ${basementShots} times`
+			: 'somebody bottoms out';
 
 		let standings;
 		if (seed === 'likely') {
-			// Chalk: explain WHY the favorite is the favorite.
-			standings = `${pick(KING_OPENERS, 'st' + seed)}: with ${VARIANCE_FRAME[seed]}, ${teamName(
-				topSeed
-			)} is your projected 1-seed at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'} ${topWhy}, while ${teamName(
-				secondR
-			)} (${secondR ? record(scn, secondR.rosterId) : '?-?'}) sits ${secondWhy}. Nothing exotic happens here; the better rooms simply win more weeks. On paper it is tidy, and in pencil it is the safest bet on the board.`;
+			standings = `${pick(KING_OPENERS, 'st' + seed)}: with ${TIMELINE_FRAME[seed]}, the sim makes ${teamName(
+				champ
+			)} a ${champOdds} favorite to cut down the nets, the chalkiest read of the bunch, built on ${champWhyRoom}. ${challengerWho} is the only one within shouting distance, and behind them ${basement}. Nothing exotic happens here; the better rooms simply win more weeks.`;
 		} else if (seed === 'realistic') {
-			// Realistic: cite ONE real riser/faller with its reason.
-			const mv =
-				topRiser && topRiser.r
-					? `${teamName(topRiser.r)} climbs ${Math.abs(topRiser.delta)} because ${topRiser.reason}`
-					: topFaller && topFaller.r
-						? `${teamName(topFaller.r)} slides ${Math.abs(topFaller.delta)} because ${topFaller.reason}`
-						: 'the order barely budges';
-			standings = `${pick(KING_OPENERS, 'st' + seed)}: with ${VARIANCE_FRAME[seed]}, ${teamName(
-				topSeed
-			)} grabs the 1-seed at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'} ${topWhy}, with ${teamName(
-				secondR
-			)} (${secondR ? record(scn, secondR.rosterId) : '?-?'}) right there. The one wrinkle worth flagging: ${mv}. Small bounces, big seeding swings, that is plausible-timeline football.`;
+			standings = `${pick(KING_OPENERS, 'st' + seed)}: with ${TIMELINE_FRAME[seed]}, ${teamName(
+				champ
+			)} still grades out as the ${champOdds} title favorite on the back of ${champWhyRoom}, but the gap tightens: ${challengerWho} is right there if a couple of bounces flip. ${basement.charAt(0).toUpperCase() + basement.slice(1)}. Small swings, big seeding consequences, that is plausible-timeline football.`;
 		} else if (seed === 'chaotic') {
-			// Chaotic: lean into injuryLuck — name the faller + WHY, name the climber.
 			const fall =
 				topFaller && topFaller.r
-					? `${teamName(topFaller.r)} craters ${Math.abs(topFaller.delta)} spots (${topFaller.reason})`
-					: 'a contender craters out of nowhere';
+					? `${teamName(topFaller.r)} slides ${Math.abs(topFaller.delta)} (${topFaller.reason})`
+					: 'a contender slips';
 			const rise =
 				topRiser && topRiser.r
-					? `${teamName(topRiser.r)} surges ${Math.abs(topRiser.delta)} on the back of ${topRiser.reason}`
-					: 'a sleeper surges on depth';
-			const luckPct = Math.round((variance.injuryLuck || 0) * 100);
-			standings = `${pick(KING_OPENERS, 'st' + seed)}: crank the injury dial to ${luckPct}% and the board buckles. ${fall.charAt(0).toUpperCase() + fall.slice(1)}, while ${rise}. ${teamName(
-				topSeed
-			)} still tops it at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'} ${topWhy}, but the middle of the standings looks nothing like the chalk. Depth survives; fragile stars do not.`;
+					? `${teamName(topRiser.r)} climbs ${Math.abs(topRiser.delta)} (${topRiser.reason})`
+					: 'a depth team climbs';
+			const injBite =
+				topInj && topInj.r
+					? `${topInj.name} misses 3-plus games in about ${pct01(topInj.missRate)} of these sims, and ${teamName(
+							topInj.r
+					  )} feels every absence`
+					: 'the fragile stars start dropping';
+			standings = `${pick(KING_OPENERS, 'st' + seed)}: this is the timeline with ${TIMELINE_FRAME[seed]}. ${injBite.charAt(0).toUpperCase() + injBite.slice(1)}. ${fall.charAt(0).toUpperCase() + fall.slice(1)}, while ${rise}. ${teamName(
+				champ
+			)} still survives as a ${champOdds} favorite on ${champWhyRoom}, but ${challengerWho} closes the gap as the depth teams get rewarded. Healthy rooms survive; the banged-up ones do not.`;
 		} else {
-			// Madness: parity — note the surprise champ/riser from movers.
 			const surprise =
 				topRiser && topRiser.r
 					? `${teamName(topRiser.r)} rockets up ${Math.abs(topRiser.delta)} (${topRiser.reason})`
 					: 'a longshot rockets up the board';
-			const parityPct = Math.round((variance.parity || 0) * 100);
-			standings = `${pick(KING_OPENERS, 'st' + seed)}: with parity at ${parityPct}%, seeding is basically a coin tournament. ${surprise}, ${teamName(
-				topSeed
-			)} backs into the 1-seed at ${topSeed ? record(scn, topSeed.rosterId) : '?-?'}, and ${teamName(
+			const injBite =
+				topInj && topInj.r
+					? `${topInj.name} is missing chunks of seasons in roughly ${pct01(topInj.missRate)} of runs`
+					: 'stars miss time all over the board';
+			standings = `${pick(KING_OPENERS, 'st' + seed)}: with ${TIMELINE_FRAME[seed]}, seeding is basically a coin tournament. The sim still tips ${teamName(
 				champ
-			)} ends up cutting down the nets from the ${seedNum > 0 ? ordinal(seedNum) : 'a low'} seed. Squint and any of these names is the champ; that is the whole point of this timeline.`;
+			)} as the nominal ${champOdds} favorite, but that is the softest read of any timeline, ${challengerWho} is breathing down their neck, ${injBite}, and ${surprise}. Squint and any of these names is holding the trophy; that is the whole point of this one.`;
 		}
 
-		// ── playoffs narrative: ground the champ in WHY, vary off scenario. ──
-		const champRoom = champ ? bestRoom(champ, 0) : null;
-		const champWhy =
-			champRoom && anchorName(champRoom)
-				? `their #${champRoom.rank} ${POS_ROOM[champRoom.pos] || 'room'} (${anchorName(champRoom)}) carries the run`
-				: 'top-end talent carries the run';
-		// Only invoke a bye if THIS champ actually has byeRisk data; else stay quiet.
-		const champBye = champ ? drivers(champ).byeRisk : null;
-		const byeNote =
-			champBye && (champBye.lostValue || 0) > 0
-				? ` They even survive a Week ${champBye.week} bye that benches ${(champBye.players || [])
-						.slice(0, 2)
-						.map((p) => p.name)
-						.filter(Boolean)
-						.join(' and ') || 'key starters'} (${kval(champBye.lostValue)} gone for a week).`
-				: '';
+		// ── playoffs narrative: single-elim coin flip, frame the odds, name the
+		//    bracket path. ──
+		const bcRoom = bracketChamp ? bestRoom(bracketChamp, 0) : null;
+		const bcWhy =
+			bcRoom && anchorName(bcRoom)
+				? `their #${bcRoom.rank} ${POS_ROOM[bcRoom.pos] || 'room'} (${anchorName(bcRoom)})`
+				: 'top-end talent';
+		// Bracket path: list the opponents the champ beat, from the rounds.
+		const rounds = (scn.bracket && scn.bracket.rounds) || [];
+		const champId = bracketChamp ? bracketChamp.rosterId : null;
+		const beaten = [];
+		for (const rnd of rounds) {
+			for (const g of rnd || []) {
+				if (g.winner === champId) {
+					const oppId = g.home === champId ? g.away : g.home;
+					const opp = rosterById(proj, oppId);
+					if (opp) beaten.push(teamName(opp));
+				}
+			}
+		}
+		const pathNote =
+			beaten.length >= 2
+				? ` past ${beaten.slice(0, -1).join(', ')} and ${beaten[beaten.length - 1]}`
+				: beaten.length === 1
+					? ` past ${beaten[0]}`
+					: '';
 		const reaction = pick(
 			[
 				'gets to act like they planned it all along',
 				'will absolutely take a victory lap',
-				"earns bragging rights they will never shut up about",
+				'earns bragging rights they will never shut up about',
 				'deserves the parade, pencil or not'
 			],
 			'po' + seed
 		);
-		const champComp = champ
-			? (champRoom && (drivers(champ).fragility || {}).driver === 'rb-reliance'
+		const champComp = bracketChamp
+			? ((drivers(bracketChamp).fragility || {}).driver === 'rb-reliance'
 					? pick(SIMMONS_COMPS, 'posim' + seed)
 					: pick(STAR_COMPS, 'pocomp' + seed))
 			: '';
-		const playoffs = `Projected bracket: ${teamName(champ)}${
-			seedNum > 0 ? ` rolls in as the ${ordinal(seedNum)} seed and` : ''
-		} is hoisting the trophy, ${champWhy}.${byeNote} ${manager(
-			champ
+		const playoffs = `Projected bracket: it is a single-elimination coin flip, and the sim has ${teamName(
+			bracketChamp
+		)} winning it in ${champOdds} of runs${
+			seedNum > 0 ? ` as the ${ordinal(seedNum)} seed` : ''
+		}, riding ${bcWhy} to the trophy${pathNote}. ${manager(
+			bracketChamp
 		)} ${reaction}, and honestly ${champComp}. Pencil it in the way you'd pencil in a sequel that hasn't been filmed yet; the simulation says champion, but the simulation has never actually watched a snap.`;
 
-		// ── toilet narrative: name the soft spot that sank them. ──
+		// ── toilet narrative: the projected dead-last team + their shotgun count. ──
 		const toiletWorst = toiletChamp ? worstRoom(toiletChamp, 0) : null;
 		const toiletWhy =
 			toiletWorst && anchorName(toiletWorst)
 				? ` It starts up front at ${POS_NAME[toiletWorst.pos] || 'a thin spot'}, where ${anchorName(toiletWorst)} is asked to carry a #${toiletWorst.rank} room.`
 				: '';
+		const toiletRow = toiletChamp ? standRow(scn, toiletChamp.rosterId) : null;
+		const toiletShots = toiletRow ? shotguns(toiletRow.shotgunWeeks) : 0;
 		const toilet = `And down in the sewer, ${teamName(
 			toiletChamp
-		)} is projected to "win" the Toilet Bowl and the No. 1 pick, projected dead last, pure tank-commander behavior.${toiletWhy} ${manager(
+		)} is projected to "win" the Toilet Bowl and the No. 1 pick, dead last at ${
+			toiletChamp ? record(scn, toiletChamp.rosterId) : '?-?'
+		} and posting the weekly low about ${toiletShots} times, pure tank-commander behavior.${toiletWhy} ${manager(
 			toiletChamp
 		)} radiates the kind of compete level you cannot measure, just pointed entirely in the wrong direction. The sim believes in you the way I believe in a gas-station breakfast burrito: it is going to happen, and we are all a little nervous. It is only a projection, but somebody's gotta hold the plunger.`;
 

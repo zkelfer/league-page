@@ -23,6 +23,9 @@
   const fmtVal = (v) =>
     (v ?? 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
+  // titleOdds is 0–1 → "49%".
+  const fmtPct = (v) => `${Math.round((Number(v) || 0) * 100)}%`;
+
   // Human label + accent for the fragility driver.
   const fragilityLabel = (driver = "") => {
     if (driver === "rb-reliance") return "RB-reliant";
@@ -52,6 +55,7 @@
           <th class="c-rank">#</th>
           <th class="c-team">Team</th>
           <th class="c-rec">Proj. W-L</th>
+          <th class="c-title">Title %</th>
           <th class="c-pf">Proj. PF</th>
           <th class="c-bar">Projected Strength</th>
           <th class="c-why" aria-label="Why it ranks here"></th>
@@ -90,6 +94,20 @@
               <b>{s.projectedWins}</b><span class="dash">-</span
               >{s.projectedLosses}
             </td>
+            <td class="c-title">
+              <div class="title-cell">
+                <span
+                  class="title-odds"
+                  class:hot={(s.titleOdds ?? 0) >= 0.25}
+                  >{fmtPct(s.titleOdds)}</span
+                >
+                {#if s.shotgunWeeks != null}
+                  <span class="shotgun blitz-mono"
+                    >~{(s.shotgunWeeks ?? 0).toFixed(1)} low wks</span
+                  >
+                {/if}
+              </div>
+            </td>
             <td class="c-pf"
               >{(s.projectedPF ?? 0).toLocaleString("en-US", {
                 minimumFractionDigits: 1,
@@ -121,7 +139,7 @@
           {#if open && (t?.why || d)}
             {@const f = d?.fragility}
             <tr class="why-row">
-              <td colspan="6">
+              <td colspan="7">
                 <div class="why-panel">
                   {#if t?.why}
                     <p class="why-head">{t.why}</p>
@@ -309,6 +327,30 @@
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
     white-space: nowrap;
+  }
+  .c-title {
+    white-space: nowrap;
+  }
+  .title-cell {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .title-odds {
+    font-family: "Roboto Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--text);
+  }
+  .title-odds.hot {
+    color: var(--gold);
+    text-shadow: var(--glow-gold);
+  }
+  .shotgun {
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+    color: var(--g999);
   }
   .c-bar {
     min-width: 130px;
