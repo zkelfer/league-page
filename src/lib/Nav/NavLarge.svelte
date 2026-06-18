@@ -9,59 +9,66 @@
 
 	let active = $state(tabs.find(tab => tab.dest == page.url.pathname || (tab.nest && tab.children.find(subTab => subTab.dest == page.url.pathname))));
 
-	let display = $state(false);
-	let el = $state();
+	// Which dropdown (by key) is currently open — supports multiple nested tabs.
+	let openKey = $state(null);
+	let nestRefs = {};
+
 	let width = $state();
-	let height= $state();
+	let height = $state();
 	let left = $state();
-	let top = $state();
 
 	$effect(() => {
-		top = el?.getBoundingClientRect() ? el?.getBoundingClientRect().top  : 0;
-		const bottom = el?.getBoundingClientRect() ? el?.getBoundingClientRect().bottom  : 0;
-
-		height = bottom - top + 1;
-
-		left = el?.getBoundingClientRect() ? el?.getBoundingClientRect().left  : 0;
-		const right = el?.getBoundingClientRect() ? el?.getBoundingClientRect().right  : 0;
-
-		width = right - left;
+		const el = openKey ? nestRefs[openKey] : null;
+		if (!el || !el.getBoundingClientRect) return;
+		const r = el.getBoundingClientRect();
+		height = r.bottom - r.top + 1;
+		left = r.left;
+		width = r.right - r.left;
 	});
 
-	let innerWidth = $state();
-
-	const open = () => {
-		display = !display;
-	}
+	const toggleNest = (key) => {
+		openKey = openKey === key ? null : key;
+	};
+	const closeAll = () => { openKey = null; };
 
 	const subGoto = (dest) => {
-		open(false);
-		goto(dest);
-	}
-
-	let tabChildren = $state([]);
-
-	for(const tab of tabs) {
-		if(tab.nest) {
-			tabChildren = tab.children;
+		closeAll();
+		if (dest.startsWith('http')) {
+			window.location = dest;
+		} else {
+			goto(dest);
 		}
-	}
+	};
 
+	const openTab = $derived(openKey ? tabs.find(t => t.key === openKey) : null);
+	const openChildren = $derived(openTab?.children ?? []);
+	const visibleChildCount = $derived(
+		openChildren.filter(c => c.label !== 'Managers' || managers.length).length
+	);
 </script>
-
-<svelte:window bind:innerWidth={innerWidth} />
 
 <style>
     :global(.navBar) {
 		display: inline-flex;
 		position: relative;
     	justify-content: center;
+		z-index: 6; /* keep tabs clickable above the close-overlay so dropdowns can switch directly */
     }
 
 	:global(.navBar .material-icons) {
-		font-size: 1.8em;
-		height: 25px;
-		width: 22px;
+		font-size: 1.4em;
+		height: 22px;
+		width: 20px;
+	}
+
+	/* tighter tabs so the expanded top-level menu fits without overflow */
+	:global(.navBar .mdc-tab) {
+		padding-left: 14px;
+		padding-right: 14px;
+	}
+	:global(.navBar .mdc-tab__text-label) {
+		font-size: 0.82em;
+		letter-spacing: 0.01em;
 	}
 
 	.parent {
@@ -101,17 +108,17 @@
 	}
 </style>
 
-<div tabindex="0" role="button" class="overlay" style="display: {display ? "block" : "none"};" onclick={() => open(true)}></div>
+<div tabindex="0" role="button" class="overlay" style="display: {openKey ? "block" : "none"};" onclick={closeAll}></div>
 
 <div class="parent">
 	<TabBar class="navBar" {tabs} key={(tab) => tab.key} bind:active>
 		{#snippet tab(tab)}
 			{#if tab.nest}
-				<div bind:this={el}>
+				<div bind:this={nestRefs[tab.key]}>
 					<Tab
 						{tab}
 						minWidth
-						onclick={() => open()}
+						onclick={() => toggleNest(tab.key)}
 					>
 						<Icon class="material-icons">{tab.icon}</Icon>
 						<Label>{tab.label}</Label>
@@ -132,15 +139,15 @@
 			{/if}
 		{/snippet}
 	</TabBar>
-	<div class="subMenu" style="max-height: {display ? 49 * tabChildren.length - 1 - (managers.length ? 0 : 48) : 0}px; width: {width}px; top: {height}px; left: {left}px; box-shadow: 0 0 {display ? "3px" : "0"} 0 var(--border-hot); border: {display ? "1px" : "0"} solid var(--border-hot); border-top: none;">
+	<div class="subMenu" style="max-height: {openKey ? 49 * visibleChildCount - 1 : 0}px; width: {width}px; top: {height}px; left: {left}px; box-shadow: 0 0 {openKey ? "3px" : "0"} 0 var(--border-hot); border: {openKey ? "1px" : "0"} solid var(--border-hot); border-top: none;">
 		<List>
-			{#each tabChildren as subTab, ix}
+			{#each openChildren as subTab, ix}
 				{#if subTab.label == 'Managers'}
 					<Item class="{managers.length ? '' : 'dontDisplay'}" onSMUIAction={() => subGoto(subTab.dest)} ontouchstart={() => preloadData(subTab.dest)} onmouseover={() => preloadData(subTab.dest)}>
 						<Graphic class="material-icons">{subTab.icon}</Graphic>
 						<Text class="subText">{subTab.label}</Text>
 					</Item>
-					{#if ix != tabChildren.length - 1}
+					{#if ix != openChildren.length - 1}
 						<Separator />
 					{/if}
 				{:else}
@@ -148,7 +155,7 @@
 						<Graphic class="material-icons">{subTab.icon}</Graphic>
 						<Text class="subText">{subTab.label}</Text>
 					</Item>
-					{#if ix != tabChildren.length - 1}
+					{#if ix != openChildren.length - 1}
 						<Separator />
 					{/if}
 				{/if}
