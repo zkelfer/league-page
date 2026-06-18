@@ -14,6 +14,36 @@ export const tabs = [
         key: 'matchups',
     },
     {
+        icon: 'leaderboard',
+        label: 'Standings',
+        dest: '/standings',
+        key: 'standings',
+    },
+    {
+        icon: 'groups',
+        label: 'Teams',
+        nest: true,
+        key: 'teams',
+        children: [
+            {
+                icon: 'storage',
+                label: 'Rosters',
+                dest: '/rosters',
+            },
+            {
+                icon: 'stacked_bar_chart',
+                label: 'Power Rankings',
+                dest: '/power-rankings',
+            },
+        ],
+    },
+    {
+        icon: 'view_comfy',
+        label: 'Drafts',
+        dest: '/drafts',
+        key: 'drafts',
+    },
+    {
         icon: 'swap_horiz',
         label: 'Trades & Waivers',
         dest: '/transactions',
@@ -32,11 +62,6 @@ export const tabs = [
         key: 'league_info',
         children: [
             {
-                icon: 'storage',
-                label: 'Rosters',
-                dest: '/rosters',
-            },
-            {
                 icon: 'groups',
                 label: 'Managers',
                 dest: '/managers',
@@ -47,24 +72,9 @@ export const tabs = [
                 dest: '/rivalry',
             },
             {
-                icon: 'leaderboard',
-                label: 'Standings',
-                dest: '/standings',
-            },
-            {
-                icon: 'view_comfy',
-                label: 'Drafts',
-                dest: '/drafts',
-            },
-            {
                 icon: 'insights',
                 label: 'Draft Analytics',
                 dest: '/draft-analytics',
-            },
-            {
-                icon: 'stacked_bar_chart',
-                label: 'Power Rankings (Dynasty)',
-                dest: '/power-rankings',
             },
             {
                 icon: 'grid_on',
