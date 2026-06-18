@@ -11,6 +11,31 @@
     1,
     ...standings.map((s) => s.scenarioStrength ?? 0),
   );
+
+  // Which "Why it ranks here" panels are expanded (rosterId set).
+  let openRows = new Set();
+  function toggle(rid) {
+    if (openRows.has(rid)) openRows.delete(rid);
+    else openRows.add(rid);
+    openRows = openRows; // reassign so Svelte reacts
+  }
+
+  const fmtVal = (v) =>
+    (v ?? 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+
+  // Human label + accent for the fragility driver.
+  const fragilityLabel = (driver = "") => {
+    if (driver === "rb-reliance") return "RB-reliant";
+    if (driver === "star-concentration") return "star-concentrated";
+    if (driver === "injuries") return "injury-exposed";
+    return driver || "balanced";
+  };
+  // Fragility 0-1 → "rock-solid / steady / boom-bust" headline phrasing.
+  const fragilityTier = (score = 0) => {
+    if (score >= 0.5) return "boom/bust";
+    if (score >= 0.2) return "some risk";
+    return "rock-solid";
+  };
 </script>
 
 <section class="standings">
@@ -29,15 +54,18 @@
           <th class="c-rec">Proj. W-L</th>
           <th class="c-pf">Proj. PF</th>
           <th class="c-bar">Projected Strength</th>
+          <th class="c-why" aria-label="Why it ranks here"></th>
         </tr>
       </thead>
       <tbody>
         {#each standings as s (s.rosterId)}
           {@const t = teamFor(s.rosterId)}
+          {@const d = t?.drivers}
           {@const pct = Math.round(
             ((s.scenarioStrength ?? 0) / maxStrength) * 100,
           )}
-          <tr class:in-playoffs={s.rank <= playoffTeams}>
+          {@const open = openRows.has(s.rosterId)}
+          <tr class:in-playoffs={s.rank <= playoffTeams} class:open>
             <td class="c-rank">
               <span class="rank-badge" class:playoff={s.rank <= playoffTeams}
                 >{s.rank}</span
@@ -73,7 +101,99 @@
                 <div class="bar-fill" style="width:{pct}%"></div>
               </div>
             </td>
+            <td class="c-why">
+              {#if t?.why || d}
+                <button
+                  class="why-toggle"
+                  class:open
+                  on:click={() => toggle(s.rosterId)}
+                  aria-expanded={open}
+                  aria-label="Why {t?.teamName ??
+                    `Roster ${s.rosterId}`} ranks here"
+                >
+                  <span class="why-text">Why</span>
+                  <span class="caret" aria-hidden="true">▾</span>
+                </button>
+              {/if}
+            </td>
           </tr>
+
+          {#if open && (t?.why || d)}
+            {@const f = d?.fragility}
+            <tr class="why-row">
+              <td colspan="6">
+                <div class="why-panel">
+                  {#if t?.why}
+                    <p class="why-head">{t.why}</p>
+                  {/if}
+
+                  <div class="chips">
+                    {#each d?.bestRooms ?? [] as room}
+                      <span class="chip good" style="--c:var(--{room.pos})">
+                        <span class="chip-k">Best</span>
+                        <b>{room.pos} #{room.rank}</b>
+                        {#if room.anchor?.name}<span class="chip-anchor"
+                            >{room.anchor.name}</span
+                          >{/if}
+                      </span>
+                    {/each}
+                    {#each d?.worstRooms ?? [] as room}
+                      <span class="chip bad" style="--c:var(--{room.pos})">
+                        <span class="chip-k">Thin</span>
+                        <b>{room.pos} #{room.rank}</b>
+                        {#if room.anchor?.name}<span class="chip-anchor"
+                            >{room.anchor.name}</span
+                          >{/if}
+                      </span>
+                    {/each}
+
+                    {#if f}
+                      <span
+                        class="chip frag"
+                        title="Fragility score (0–1)"
+                        style="--meter:{Math.round((f.score ?? 0) * 100)}%"
+                      >
+                        <span class="chip-k">{fragilityTier(f.score)}</span>
+                        <b>{fragilityLabel(f.driver)}</b>
+                        <span class="meter" aria-hidden="true"
+                          ><span class="meter-fill"></span></span
+                        >
+                        <span class="meter-num"
+                          >{(f.score ?? 0).toFixed(2)}</span
+                        >
+                      </span>
+                    {/if}
+                  </div>
+
+                  {#if d?.byeRisk}
+                    <p class="landmine">
+                      <span class="warn" aria-hidden="true">⚠</span>
+                      <b>Week {d.byeRisk.week} bye</b> sits
+                      {(d.byeRisk.players ?? []).map((p) => p.name).join(", ")} —
+                      ~{fmtVal(d.byeRisk.lostValue)} value off the field.
+                    </p>
+                  {/if}
+
+                  {#if d?.injuries?.length}
+                    <div class="injuries">
+                      <span class="inj-k blitz-mono">Injuries</span>
+                      {#each d.injuries as inj (inj.name)}
+                        <span class="inj">
+                          <b>{inj.name}</b>
+                          {#if inj.position}<span class="inj-pos"
+                              >{inj.position}</span
+                            >{/if}
+                          {#if inj.status}<span class="inj-status"
+                              >{inj.status}</span
+                            >{/if}
+                        </span>
+                      {/each}
+                    </div>
+                  {/if}
+                </div>
+              </td>
+            </tr>
+          {/if}
         {/each}
       </tbody>
     </table>
@@ -103,7 +223,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 540px;
+    min-width: 600px;
   }
   thead th {
     text-align: left;
@@ -211,5 +331,183 @@
     font-size: 0.6rem;
     color: var(--g999);
     text-align: right;
+  }
+
+  /* --- "Why it ranks here" --- */
+  .c-why {
+    width: 4.5em;
+    text-align: right;
+  }
+  .why-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.25em 0.55em;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: "Roboto Mono", monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      border-color 0.14s ease,
+      color 0.14s ease;
+  }
+  .why-toggle:hover {
+    border-color: var(--border-hot);
+    color: var(--text);
+  }
+  .why-toggle .caret {
+    transition: transform 0.18s ease;
+    font-size: 0.7rem;
+  }
+  .why-toggle.open {
+    border-color: var(--gold);
+    color: var(--text);
+  }
+  .why-toggle.open .caret {
+    transform: rotate(180deg);
+  }
+  tr.open td {
+    border-bottom-color: transparent;
+  }
+  .why-row td {
+    padding: 0;
+    background: var(--surface-2);
+  }
+  .why-panel {
+    padding: 0.9em 1em 1em;
+    border-left: 4px solid var(--gold);
+  }
+  .why-head {
+    margin: 0 0 0.7em;
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.28em 0.6em;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.74rem;
+    color: var(--text);
+  }
+  .chip b {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .chip-k {
+    font-family: "Roboto Mono", monospace;
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .chip-anchor {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.7rem;
+  }
+  .chip.good {
+    box-shadow: inset 3px 0 0 0 var(--c, var(--lime));
+  }
+  .chip.good .chip-k {
+    color: var(--lime);
+  }
+  .chip.bad {
+    box-shadow: inset 3px 0 0 0 var(--c, var(--pink));
+  }
+  .chip.bad .chip-k {
+    color: var(--pink);
+  }
+  .chip.frag {
+    box-shadow: inset 3px 0 0 0 var(--orange);
+  }
+  .chip.frag .chip-k {
+    color: var(--orange);
+  }
+  .meter {
+    display: inline-block;
+    width: 36px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .meter-fill {
+    display: block;
+    height: 100%;
+    width: var(--meter, 0%);
+    background: linear-gradient(90deg, var(--gold), var(--orange));
+  }
+  .meter-num {
+    font-family: "Roboto Mono", monospace;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .landmine {
+    margin: 0.8em 0 0;
+    padding: 0.55em 0.7em;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--orange) 12%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--orange) 40%, var(--border));
+    color: var(--text);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .landmine .warn {
+    color: var(--orange);
+    margin-right: 0.25em;
+  }
+  .injuries {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+    margin-top: 0.8em;
+  }
+  .inj-k {
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pink);
+  }
+  .inj {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.22em 0.55em;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pink) 10%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--pink) 35%, var(--border));
+    font-size: 0.74rem;
+    color: var(--text);
+  }
+  .inj-pos {
+    font-family: "Roboto Mono", monospace;
+    font-size: 0.58rem;
+    color: var(--text-muted);
+  }
+  .inj-status {
+    font-family: "Roboto Mono", monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pink);
   }
 </style>

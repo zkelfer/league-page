@@ -24,7 +24,7 @@ const SCENARIOS = [
 	{ key: 'chaotic', label: 'Chaotic', likelihood: 'Spicy', noiseAmp: 0.17, fragAmp: 0.30, parity: 0.30,
 	  tag: 'the injury bug bites the fragile, depth wins' },
 	{ key: 'madness', label: 'Madness', likelihood: 'Lottery', noiseAmp: 0.16, fragAmp: 0.15, parity: 0.55,
-	  tag: 'parity maxed — anybody can win this thing' }
+	  tag: 'parity maxed, anybody can win this thing' }
 ];
 
 const round = (n, d = 0) => { const f = 10 ** d; return Math.round((n || 0) * f) / f; };
@@ -75,6 +75,7 @@ const playerMeta = (playerId, players, playerValues) => {
 		team: p.t || fc.team || '',
 		injury: p.is || '',
 		trend: typeof fc.trend30Day === 'number' ? fc.trend30Day : 0,
+		ecrRank: typeof fc.ecrRank === 'number' ? fc.ecrRank : null,
 	};
 };
 
@@ -121,18 +122,67 @@ const fillLineup = (pool, slots) => {
 const fragilityScore = (lineup, rosterPlayerIds, valueFn, players, playerValues) => {
 	const total = lineup.starterStrength || 1;
 	let injuredVal = 0;
+	const injuredPlayers = [];
 	for (const id of rosterPlayerIds || []) {
 		const m = playerMeta(id, players, playerValues);
-		if (INJURED.has(m.injury)) injuredVal += valueFn(id);
+		if (INJURED.has(m.injury)) {
+			const v = valueFn(id);
+			injuredVal += v;
+			if (POSITIONS.includes(m.position)) {
+				injuredPlayers.push({ id, name: m.name, position: m.position, team: m.team, status: m.injury, value: round(v) });
+			}
+		}
 	}
 	const injuryFactor = clamp(injuredVal / total, 0, 1);
 	const rbReliance = clamp((lineup.positionStrength.RB || 0) / total, 0, 1);
 	const top2 = lineup.starters.slice(0, 2).reduce((t, s) => t + s.value, 0);
 	const concentration = clamp(top2 / total, 0, 1);
-	return clamp(0.45 * injuryFactor + 0.30 * rbReliance + 0.35 * concentration - 0.18, 0, 1);
+	const score = clamp(0.45 * injuryFactor + 0.3 * rbReliance + 0.35 * concentration - 0.18, 0, 1);
+	injuredPlayers.sort((a, b) => b.value - a.value);
+	// which component dominates — drives the "why is this team fragile" explanation
+	const comps = [
+		{ key: 'injuries', v: 0.45 * injuryFactor },
+		{ key: 'rb-reliance', v: 0.3 * rbReliance },
+		{ key: 'star-concentration', v: 0.35 * concentration }
+	].sort((a, b) => b.v - a.v);
+	return { score, injuryFactor, rbReliance, concentration, injuredPlayers, driver: comps[0].key };
 };
 
 const winProb = (a, b, scale) => 1 / (1 + Math.exp(-(a - b) / scale));
+
+// Seeded single-elim bracket with byes for non-power-of-2 fields, reseeding each
+// round (the top remaining seed always draws the lowest remaining seed). For a
+// 5-team field this is the standard format: seeds 1-3 bye round 1, 4 v 5 play in,
+// the winner joins the top 3 in the semis. `advance(home, away)` returns the winner.
+const seededBracket = (seeds, advance) => {
+	const seedIdx = {};
+	seeds.forEach((rid, i) => { seedIdx[rid] = i; });
+	const N = seeds.length;
+	const byes = N <= 1 ? 0 : 2 ** Math.ceil(Math.log2(N)) - N; // top `byes` seeds rest round 1
+	const rounds = [];
+
+	// round 1: only the seeds below the byes actually play, paired highest-vs-lowest
+	const r1Players = seeds.slice(byes);
+	const r1 = [];
+	for (let i = 0; i < Math.floor(r1Players.length / 2); i++) {
+		const home = r1Players[i], away = r1Players[r1Players.length - 1 - i];
+		r1.push({ home, away, winner: advance(home, away) });
+	}
+	if (r1.length) rounds.push(r1);
+
+	// survivors = byed seeds + round-1 winners, reseeded by original seed
+	let alive = [...seeds.slice(0, byes), ...r1.map((g) => g.winner)].sort((a, b) => seedIdx[a] - seedIdx[b]);
+	while (alive.length > 1) {
+		const games = [];
+		for (let i = 0; i < alive.length / 2; i++) {
+			const home = alive[i], away = alive[alive.length - 1 - i];
+			games.push({ home, away, winner: advance(home, away) });
+		}
+		rounds.push(games);
+		alive = games.map((g) => g.winner).sort((a, b) => seedIdx[a] - seedIdx[b]);
+	}
+	return { rounds, champion: alive[0] ?? seeds[0], byes };
+};
 
 // One scenario: perturb each roster's per-week (bye-aware) strength, walk the schedule.
 const buildScenario = (cfg, base, weeklyStrength, scheduleByWeek, regularSeasonLength, playoffTeams, baseScale, meanStrength) => {
@@ -174,43 +224,23 @@ const buildScenario = (cfg, base, weeklyStrength, scheduleByWeek, regularSeasonL
 
 	const strengthOf = (rid) => (base[rid]?.strength || 0) * (mult[rid] || 1);
 
-	// playoff bracket — top seeds, single elim, higher (perturbed) strength advances
-	const seeds = standings.slice(0, playoffTeams).map((s) => s.rosterId);
-	const rounds = [];
-	let alive = seeds.slice();
-	while (alive.length > 1) {
-		const games = [], next = [];
-		for (let i = 0; i < alive.length / 2; i++) {
-			const home = alive[i], away = alive[alive.length - 1 - i];
-			const winner = strengthOf(home) >= strengthOf(away) ? home : away;
-			games.push({ home, away, winner }); next.push(winner);
-		}
-		rounds.push(games);
-		alive = next.sort((a, b) => strengthOf(b) - strengthOf(a));
-	}
-	const champion = alive[0] ?? seeds[0];
+	// playoff bracket — real seed count with byes for top seeds when the field
+		// isn't a power of two (5 teams → seeds 1-3 bye, 4 v 5 play in), reseeded each round
+		const seeds = standings.slice(0, playoffTeams).map((s) => s.rosterId);
+		const playoff = seededBracket(seeds, (h, a) => (strengthOf(h) >= strengthOf(a) ? h : a));
 
-	// toilet bowl — bottom seeds, single elim where the WORSE team advances; champion = projected dead last
-	const toiletOrder = standings.slice(-playoffTeams).map((s) => s.rosterId).sort((a, b) => strengthOf(a) - strengthOf(b));
-	const toiletRounds = [];
-	let aliveT = toiletOrder.slice();
-	while (aliveT.length > 1) {
-		const games = [], next = [];
-		for (let i = 0; i < aliveT.length / 2; i++) {
-			const home = aliveT[i], away = aliveT[aliveT.length - 1 - i];
-			const winner = strengthOf(home) <= strengthOf(away) ? home : away;
-			games.push({ home, away, winner }); next.push(winner);
-		}
-		toiletRounds.push(games);
-		aliveT = next.sort((a, b) => strengthOf(a) - strengthOf(b));
-	}
-	const toiletChampion = aliveT[0] ?? toiletOrder[0];
+		// toilet bowl — bottom 4, single elim where the WORSE team advances; champion = projected dead last
+		const toiletCount = Math.min(4, standings.length);
+		const toiletSeeds = standings.slice(-toiletCount).map((s) => s.rosterId).sort((a, b) => strengthOf(a) - strengthOf(b));
+		const toilet = seededBracket(toiletSeeds, (h, a) => (strengthOf(h) <= strengthOf(a) ? h : a));
 
 	return {
 		key: cfg.key, label: cfg.label, likelihood: cfg.likelihood, tag: cfg.tag,
+		variance: { noise: cfg.noiseAmp, injuryLuck: cfg.fragAmp, parity: cfg.parity },
 		standings,
-		bracket: { seeds, rounds, champion },
-		toiletBowl: { seeds: toiletOrder, rounds: toiletRounds, champion: toiletChampion },
+		bracket: { seeds, byes: playoff.byes, byeTeams: seeds.slice(0, playoff.byes), rounds: playoff.rounds, champion: playoff.champion },
+		toiletBowl: { seeds: toiletSeeds, byes: toilet.byes, rounds: toilet.rounds, champion: toilet.champion },
+		movers: { risers: [], fallers: [] },
 		blurb: '',
 		narrative: { headline: '', standings: '', playoffs: '', toilet: '' },
 	};
@@ -221,10 +251,11 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 	const slots = getStarterSlots(leagueData);
 	const regularSeasonLength = (leagueData?.settings?.playoff_week_start || 15) - 1;
 	const playoffTeamsRaw = leagueData?.settings?.playoff_teams || 6;
-	const playoffTeams = Math.max(2, 2 ** Math.floor(Math.log2(playoffTeamsRaw)));
+	const totalTeams = Object.keys(rosters).length;
+	const playoffTeams = clamp(playoffTeamsRaw, 2, totalTeams || playoffTeamsRaw);
 
 	const tm = (rid) => teamManagers?.teamManagersMap?.[teamManagers.currentSeason]?.[rid];
-	const teamName = (rid) => tm(rid)?.team?.name || `Team ${rid}`;
+	const teamName = (rid) => (tm(rid)?.team?.name || `Team ${rid}`).trim();
 	const teamAvatar = (rid) => tm(rid)?.team?.avatar || null;
 	const managerName = (rid) => {
 		const mgrs = tm(rid)?.managers;
@@ -236,12 +267,13 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 	const base = {};
 	const weeklyStrength = {};
 	const rosterCards = [];
+	const detail = {}; // per-roster intermediates needed for the drivers pass below
 	for (const rid in rosters) {
 		const ids = rosters[rid]?.players || [];
 		const pool = buildPool(ids, valueFn, players, playerValues);
 		const lineup = fillLineup(pool, slots); // full-season optimal (no byes) for ranking/display
-		const fragility = fragilityScore(lineup, ids, valueFn, players, playerValues);
-		base[rid] = { strength: lineup.strength, fragility };
+		const fr = fragilityScore(lineup, ids, valueFn, players, playerValues);
+		base[rid] = { strength: lineup.strength, fragility: fr.score };
 
 		// per-week strength: drop players whose NFL team is on bye that week (bench fills)
 		weeklyStrength[rid] = {};
@@ -256,10 +288,16 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 			const loss = lineup.strength - weeklyStrength[rid][w];
 			if (loss > worstByeLoss) { worstByeLoss = loss; worstByeWeek = w; }
 		}
+		// which starters actually sit that week (their NFL team is on bye)
+		const byeStarters = worstByeWeek == null ? [] : lineup.starters
+			.filter((s) => byeWeeks[s.team] === worstByeWeek)
+			.map((s) => ({ name: s.name, position: s.position, team: s.team, value: round(s.value) }))
+			.sort((a, b) => b.value - a.value);
 
+		detail[rid] = { lineup, ids, fr, byeStarters };
 		rosterCards.push({
 			rosterId: Number(rid), managerName: managerName(rid), teamName: teamName(rid), avatar: teamAvatar(rid),
-			strength: round(lineup.strength), fragility: round(fragility, 2),
+			strength: round(lineup.strength), fragility: round(fr.score, 2),
 			worstByeWeek, worstByeLoss: round(worstByeLoss),
 			positionStrength: { QB: round(lineup.positionStrength.QB), RB: round(lineup.positionStrength.RB), WR: round(lineup.positionStrength.WR), TE: round(lineup.positionStrength.TE) },
 			topPlayers: lineup.starters.slice(0, 4).map((s) => ({ id: s.id, name: s.name, position: s.position, team: s.team, value: round(s.value), trend: s.trend })),
@@ -273,12 +311,40 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 		posRanks[pos] = {}; sorted.forEach((c, i) => { posRanks[pos][c.rosterId] = i + 1; });
 	}
 	const N = rosterCards.length;
+	// overall (base-strength) rank, so drivers can explain "why #1 vs #2"
+	const overallOrder = rosterCards.slice().sort((a, b) => b.strength - a.strength);
+	const overallRank = {};
+	overallOrder.forEach((c, i) => { overallRank[c.rosterId] = i + 1; });
+
 	for (const c of rosterCards) {
 		c.positionRanks = { QB: posRanks.QB[c.rosterId], RB: posRanks.RB[c.rosterId], WR: posRanks.WR[c.rosterId], TE: posRanks.TE[c.rosterId] };
 		const best = POSITIONS.reduce((a, b) => (c.positionRanks[b] < c.positionRanks[a] ? b : a));
 		const worst = POSITIONS.reduce((a, b) => (c.positionRanks[b] > c.positionRanks[a] ? b : a));
-		c.why = `Best at ${best} (#${c.positionRanks[best]} of ${N}), thinnest at ${worst} (#${c.positionRanks[worst]})`;
 		c.bestPosition = best; c.worstPosition = worst;
+		c.overallRank = overallRank[c.rosterId];
+
+		const d = detail[c.rosterId];
+		const anchorAt = (pos) => {
+			const s = (d.lineup.starters || []).filter((x) => x.position === pos).sort((a, b) => b.value - a.value)[0];
+			return s ? { name: s.name, value: round(s.value) } : null;
+		};
+		const room = (pos) => ({ pos, rank: c.positionRanks[pos], value: c.positionStrength[pos], anchor: anchorAt(pos) });
+		const byRank = POSITIONS.slice().sort((a, b) => c.positionRanks[a] - c.positionRanks[b]);
+		c.drivers = {
+			overallRank: c.overallRank,
+			bestRooms: byRank.slice(0, 2).map(room),
+			worstRooms: byRank.slice(-2).reverse().map(room),
+			injuries: d.fr.injuredPlayers.slice(0, 4),
+			byeRisk: c.worstByeWeek ? { week: c.worstByeWeek, lostValue: c.worstByeLoss, players: d.byeStarters } : null,
+			fragility: { score: round(d.fr.score, 2), driver: d.fr.driver }
+		};
+
+		// human "why" — names the anchor and, if volatile, the actual drag
+		const topAnchor = c.drivers.bestRooms[0] && c.drivers.bestRooms[0].anchor;
+		const dragNote = d.fr.score >= 0.4
+			? `, though ${d.fr.driver === 'injuries' ? 'live injury risk' : d.fr.driver === 'star-concentration' ? 'heavy top-end concentration' : 'an RB-reliant build'} makes the floor wobbly`
+			: '';
+		c.why = `#${c.overallRank} overall on strength: best at ${best} (#${c.positionRanks[best]} of ${N}${topAnchor ? `, behind ${topAnchor.name}` : ''}), thinnest at ${worst} (#${c.positionRanks[worst]})${dragNote}.`;
 	}
 
 	const strengths = rosterCards.map((c) => c.strength);
@@ -288,6 +354,32 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 	const scenarios = SCENARIOS.map((cfg) =>
 		buildScenario(cfg, base, weeklyStrength, scheduleByWeek, regularSeasonLength, playoffTeams, baseScale, meanStrength));
 
+	// per-scenario movers vs the chalk ('likely') baseline — what makes each
+	// timeline read differently: who climbed, who slid, and the actual reason.
+	const likely = scenarios.find((s) => s.key === 'likely') || scenarios[0];
+	const likelyRank = {};
+	(likely.standings || []).forEach((row) => { likelyRank[row.rosterId] = row.rank; });
+	const fragOf = (rid) => (base[rid] ? base[rid].fragility : 0);
+	for (const scn of scenarios) {
+		const moves = (scn.standings || []).map((row) => ({
+			rosterId: row.rosterId,
+			delta: (likelyRank[row.rosterId] || row.rank) - row.rank // +delta = climbed
+		}));
+		const reasonFor = (rid, dir) => {
+			if (scn.key === 'madness') return 'parity dialed to max, the field bunched up and anyone can run';
+			if (scn.key === 'likely') return 'chalk, the rankings held';
+			const frag = fragOf(rid);
+			if (dir === 'down') return frag >= 0.4 ? 'injury luck turned on a fragile roster' : 'a few coin-flip weeks broke the wrong way';
+			return frag < 0.25 ? 'depth and durability held while others wobbled' : 'normal bounces went their way';
+		};
+		scn.movers = {
+			risers: moves.filter((m) => m.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 2)
+				.map((m) => ({ rosterId: m.rosterId, delta: m.delta, reason: reasonFor(m.rosterId, 'up') })),
+			fallers: moves.filter((m) => m.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 2)
+				.map((m) => ({ rosterId: m.rosterId, delta: m.delta, reason: reasonFor(m.rosterId, 'down') }))
+		};
+	}
+
 	// signals for storyline/award layers
 	const allRostered = [];
 	for (const rid in rosters) for (const id of rosters[rid]?.players || []) {
@@ -296,12 +388,36 @@ export const generateProjection = ({ rosters, players, playerValues, leagueData,
 	}
 	const byTrend = allRostered.slice().filter((p) => p.value > 0).sort((a, b) => b.trend - a.trend);
 	const byValue = allRostered.slice().sort((a, b) => b.value - a.value);
+	// top 3 players at each position, league-wide — the "projected positional rankings"
+	const topByPosition = {};
+	for (const pos of POSITIONS) {
+		topByPosition[pos] = byValue.filter((p) => p.position === pos).slice(0, 3).map((p, i) => ({
+			rank: i + 1, id: p.id, name: p.name, team: p.team, value: round(p.value), trend: round(p.trend),
+			rosterId: p.rosterId, managerName: p.managerName, teamName: teamName(p.rosterId)
+		}));
+	}
+	// "Most Shotguns" — the weekly punishment: the lowest projected lineup each week
+	// shotguns a beer. Tally the bye-aware weekly low across the season.
+	const shotgunCount = {};
+	for (const rid in weeklyStrength) shotgunCount[rid] = 0;
+	for (let w = 1; w <= regularSeasonLength; w++) {
+		let lowRid = null, lowVal = Infinity;
+		for (const rid in weeklyStrength) { const v = weeklyStrength[rid][w]; if (v != null && v < lowVal) { lowVal = v; lowRid = rid; } }
+		if (lowRid != null) shotgunCount[lowRid]++;
+	}
+	const shotguns = Object.keys(shotgunCount)
+		.map((rid) => ({ rosterId: Number(rid), weeks: shotgunCount[rid], teamName: teamName(rid), managerName: managerName(rid) }))
+		.filter((x) => x.weeks > 0).sort((a, b) => b.weeks - a.weeks);
+
+
 	const signals = {
 		trendLeaders: byTrend.slice(0, 5).map((p) => ({ id: p.id, name: p.name, position: p.position, trend: round(p.trend), rosterId: p.rosterId, managerName: p.managerName, value: round(p.value) })),
 		trendLaggards: byTrend.slice(-5).reverse().map((p) => ({ id: p.id, name: p.name, position: p.position, trend: round(p.trend), rosterId: p.rosterId, managerName: p.managerName, value: round(p.value) })),
 		topPlayers: byValue.slice(0, 10).map((p) => ({ id: p.id, name: p.name, position: p.position, value: round(p.value), rosterId: p.rosterId, managerName: p.managerName })),
+		topByPosition,
 		positionRanks: posRanks,
 		byeWeeks,
+		shotguns,
 	};
 
 	return {

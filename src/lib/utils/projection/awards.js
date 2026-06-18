@@ -82,7 +82,7 @@ const buildMvp = (proj) => {
 			player: top.name || 'Unknown',
 			manager: r.managerName || 'Unknown',
 			team: r.teamName || null,
-			detail: `Ten Things I Think: I think the sim has ${top.name} dragging ${r.teamName} up the rankings like prime Vince Carter in a contract year — on paper, no single asset is carrying a contender harder.`
+			detail: `The sim's MVP is ${top.name}, dragging ${r.teamName} up the rankings like prime Vince Carter in a contract year. On paper, no single asset is carrying a contender harder.`
 		};
 	}
 	return null;
@@ -102,7 +102,7 @@ const buildBreakout = (proj) => {
 		player: pick.name || 'Unknown',
 		manager: pick.managerName || 'Unknown',
 		team: teamFor(proj, pick.rosterId),
-		detail: `I think ${pick.name} has the kind of ${signed(pick.trend)} 30-day arrow that makes you whisper "culture guy" — the sim projects him to pop the way Bradley Cooper popped after Wedding Crashers, and ${pick.managerName} gets the upside on paper.`
+		detail: `Breakout watch: ${pick.name} carries a ${signed(pick.trend)} 30-day arrow, the kind that makes a draft room lean in. The sim projects him to pop the way Bradley Cooper did after Wedding Crashers, and ${pick.managerName} owns the upside on paper.`
 	};
 };
 
@@ -120,26 +120,22 @@ const buildBust = (proj) => {
 		player: pick.name || 'Unknown',
 		manager: pick.managerName || 'Unknown',
 		team: teamFor(proj, pick.rosterId),
-		detail: `I think that ${signed(pick.trend)} trend on ${pick.name} is the projection equivalent of a straight-to-DVD sequel — the sim says ${pick.managerName} is buying high and could be cooking a Battlefield Earth, but hey, intangibles.`
+		detail: `Buyer beware on ${pick.name}: that ${signed(pick.trend)} trend is the projection equivalent of a straight-to-DVD sequel. The sim says ${pick.managerName} is buying high and might be cooking a Battlefield Earth, but hey, intangibles.`
 	};
 };
 
-// Best value: best value asset (highest raw value among the league's top players).
-// signals.topPlayers is the cross-roster value leaderboard.
-const buildBestValue = (proj) => {
-	const pool = isArr(proj?.signals?.topPlayers) ? proj.signals.topPlayers : [];
-	const pick = pickBest(
-		pool,
-		(p) => num(p?.value),
-		(p) => tieKey(p?.id, p?.name)
-	);
-	if (!pick) return null;
+// Most Shotguns: the league's weekly punishment. Lowest projected lineup each week
+// shotguns a beer; signals.shotguns counts how often each team posts the weekly low.
+const buildMostShotguns = (proj) => {
+	const sg = isArr(proj?.signals?.shotguns) ? proj.signals.shotguns : [];
+	const pick = sg[0];
+	if (!pick || !(num(pick.weeks) > 0)) return null;
 	return {
-		title: 'Best Draft Value',
-		player: pick.name || 'Unknown',
+		title: 'Most Shotguns (Weekly Low)',
+		team: pick.teamName || 'Unknown',
 		manager: pick.managerName || 'Unknown',
-		team: teamFor(proj, pick.rosterId),
-		detail: `I think ${pick.name} is the best chip on the board at a projected ${num(pick.value)?.toLocaleString?.() ?? pick.value} — on paper that's first-round-pick-for-a-veteran value, and ${pick.managerName} is sitting on it like it's blue-chip stock.`
+		player: null,
+		detail: `House rule: low score each week shotguns a beer. The sim projects ${pick.teamName} to post the weekly low ${pick.weeks} time${pick.weeks === 1 ? '' : 's'}, so ${pick.managerName} is staring down roughly ${pick.weeks} beer${pick.weeks === 1 ? '' : 's'}. Hydrate accordingly.`
 	};
 };
 
@@ -159,7 +155,7 @@ const buildMostFragile = (proj) => {
 		team: pick.teamName || 'Unknown',
 		manager: pick.managerName || 'Unknown',
 		player: null,
-		detail: `I think ${pick.teamName} is the team the sim's injury bug RSVPs to first at a ${pct}% fragility read — grit and toughness are great, but on paper ${pick.managerName} is one hamstring away from a Grey's Anatomy bottle episode.`
+		detail: `The team the sim's injury bug RSVPs to first is ${pick.teamName}, a ${pct}% fragility read. Grit and toughness are great, but on paper ${pick.managerName} is one hamstring away from a Grey's Anatomy bottle episode.`
 	};
 };
 
@@ -179,7 +175,7 @@ const buildByeWeekVictim = (proj) => {
 		team: pick.teamName || 'Unknown',
 		manager: pick.managerName || 'Unknown',
 		player: null,
-		detail: `I think ${pick.teamName} circling ${wkTxt} on the calendar is pure horror-movie foreshadowing — the sim projects roughly ${num(pick.worstByeLoss)?.toLocaleString?.() ?? pick.worstByeLoss} in value benched at once, and ${pick.managerName} will be coaching that week like Keanu in Speed.`
+		detail: `${pick.teamName} should circle ${wkTxt} now, because it reads like pure horror-movie foreshadowing. The sim projects roughly ${num(pick.worstByeLoss)?.toLocaleString?.() ?? pick.worstByeLoss} in value benched at once, and ${pick.managerName} will be coaching that week like Keanu in Speed.`
 	};
 };
 
@@ -209,7 +205,7 @@ const buildDeepestRoster = (proj) => {
 		team: pick.teamName || 'Unknown',
 		manager: pick.managerName || 'Unknown',
 		player: null,
-		detail: `I think ${pick.teamName} is the deepest room on paper — the sim says ${pick.managerName} goes nine-deep like the 2004 Pistons, no superstar required, just chemistry, depth, and the kind of grit that wins ugly.`
+		detail: `Deepest room on paper belongs to ${pick.teamName}. The sim says ${pick.managerName} goes nine-deep like the 2004 Pistons, no superstar required, just chemistry, depth, and the kind of grit that wins ugly.`
 	};
 };
 
@@ -236,7 +232,7 @@ const buildOnePositionPony = (proj) => {
 		team: pick.teamName || 'Unknown',
 		manager: pick.managerName || 'Unknown',
 		player: null,
-		detail: `I think ${pick.teamName} is the most one-note act in the sim — elite ${best}, ghost-town ${worst} — and on paper ${pick.managerName} is running a Highlander offense: there can be only one (good position group).`
+		detail: `Most one-note act in the sim is ${pick.teamName}: elite ${best}, ghost-town ${worst}. On paper ${pick.managerName} is running a Highlander offense, there can be only one (good position group).`
 	};
 };
 
@@ -260,11 +256,11 @@ export function buildAwards(proj) {
 		mvp: buildMvp(safe),
 		breakout: buildBreakout(safe),
 		bust: buildBust(safe),
-		bestValue: buildBestValue(safe),
 		mostFragile: buildMostFragile(safe),
 		byeWeekVictim: buildByeWeekVictim(safe),
 		deepestRoster: buildDeepestRoster(safe),
-		onePositionPony: buildOnePositionPony(safe)
+		onePositionPony: buildOnePositionPony(safe),
+		mostShotguns: buildMostShotguns(safe)
 	};
 
 	// Normalize: ensure every emitted award has all five fields present

@@ -4,7 +4,9 @@
   import ProjectionBanner from "./ProjectionBanner.svelte";
   import ProjectedHero from "./ProjectedHero.svelte";
   import ScenarioSlider from "./ScenarioSlider.svelte";
+  import ScenarioMovers from "./ScenarioMovers.svelte";
   import ProjectedStandings from "./ProjectedStandings.svelte";
+  import PositionalTop3 from "./PositionalTop3.svelte";
   import PlayoffBracket from "./PlayoffBracket.svelte";
   import ToiletBowl from "./ToiletBowl.svelte";
   import ScenarioNarrative from "./ScenarioNarrative.svelte";
@@ -19,6 +21,7 @@
   $: scenarios = projection?.scenarios ?? [];
   $: storylines = projection?.storylines ?? [];
   $: awards = projection?.awards ?? {};
+  $: signals = projection?.signals ?? {};
 
   // rosterId -> roster lookup for brackets/standings.
   $: rosterById = new Map(rosters.map((r) => [r.rosterId, r]));
@@ -44,6 +47,11 @@
     {#if activeScenario}
       {#key activeIndex}
         <ScenarioNarrative narrative={activeScenario.narrative} />
+        <ScenarioMovers
+          movers={activeScenario.movers}
+          variance={activeScenario.variance}
+          {teamFor}
+        />
         <ProjectedStandings
           standings={activeScenario.standings ?? []}
           {teamFor}
@@ -53,6 +61,9 @@
         <ToiletBowl bracket={activeScenario.toiletBowl} {teamFor} />
       {/key}
     {/if}
+
+    <!-- Scenario-independent: league-wide positional top 3 -->
+    <PositionalTop3 topByPosition={signals.topByPosition ?? {}} />
   {:else}
     <p class="empty">No projected scenarios available.</p>
   {/if}
