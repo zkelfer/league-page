@@ -213,6 +213,7 @@
         border-radius: var(--radius-sm);
         border: 1px solid var(--border);
         color: var(--text);
+        font-family: inherit;
         cursor: pointer;
         font-size: 0.9em;
         font-weight: 500;
