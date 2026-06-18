@@ -86,7 +86,7 @@
 	}
 
 	:global(.gradedDraftBoard td) {
-		border-right: 1px solid #ddd;
+		border-right: 1px solid var(--border);
 		height: 10em;
 		font-size: 0.7em;
 	}
@@ -100,7 +100,7 @@
 		height: 30px;
 		width: 30px;
 		margin: 0.3em 0;
-		border: 0.25px solid #777;
+		border: 0.25px solid var(--border);
 	}
 
 	.clickable {

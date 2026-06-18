@@ -16,15 +16,15 @@
         switch (grade) {
             case 'A+':
             case 'A':
-                return '#00ceb8';
+                return 'var(--lime)';
             case 'B':
                 return 'var(--blueOne)';
             case 'C':
                 return 'var(--g666)';
             case 'D':
-                return '#f5a623';
+                return 'var(--orange)';
             case 'F':
-                return '#c00';
+                return 'var(--pink)';
             default:
                 return 'var(--g666)';
         }
@@ -131,12 +131,12 @@
     }
 
     .winner {
-        border-left: 3px solid #00ceb8;
+        border-left: 3px solid var(--lime);
         background-color: rgba(0, 200, 100, 0.05);
     }
 
     .loser {
-        border-left: 3px solid #c00;
+        border-left: 3px solid var(--pink);
     }
 
     .draw {
@@ -212,8 +212,8 @@
     }
 
     .pickAsset.early {
-        border-color: #00ceb8;
-        color: #00ceb8;
+        border-color: var(--cyan);
+        color: var(--cyan);
     }
 
     .pickAsset.mid {
@@ -222,8 +222,8 @@
     }
 
     .pickAsset.late {
-        border-color: #f5a623;
-        color: #f5a623;
+        border-color: var(--orange);
+        color: var(--orange);
     }
 
     .pickNum {
@@ -256,7 +256,7 @@
     }
 
     .resolvedName {
-        color: #00ceb8;
+        color: var(--lime);
     }
 
     .pendingIcon {
@@ -279,7 +279,7 @@
     }
 
     .hindsightBadge {
-        background-color: #9c27b0;
+        background-color: var(--purple-light);
         color: white;
         padding: 0.15em 0.5em;
         border-radius: 3px;
@@ -304,12 +304,12 @@
     }
 
     .valueDiff.positive {
-        color: #00ceb8;
+        color: var(--lime);
         background-color: rgba(0, 206, 184, 0.1);
     }
 
     .valueDiff.negative {
-        color: #c00;
+        color: var(--pink);
         background-color: rgba(204, 0, 0, 0.1);
     }
 
@@ -357,9 +357,9 @@
                         <div class="sideValue">
                             {formatValue(displayValue)} value
                             {#if isWinner}
-                                <span style="color: #00ceb8">+{formatValue(activeDifferential)}</span>
+                                <span style="color: var(--lime)">+{formatValue(activeDifferential)}</span>
                             {:else if isLoser}
-                                <span style="color: #c00">-{formatValue(activeDifferential)}</span>
+                                <span style="color: var(--pink)">-{formatValue(activeDifferential)}</span>
                             {/if}
                         </div>
                     </div>

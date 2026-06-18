@@ -113,7 +113,7 @@
             <GradedDraft {analyzedDraft} {leagueTeamManagers} />
           {/each}
         {:else}
-          <p style="text-align: center; color: #888;">
+          <p style="text-align: center; color: var(--text-muted);">
             Unable to load player values for grading.
           </p>
           {#each previousDrafts as previousDraft}
@@ -128,7 +128,7 @@
           {/each}
         {/if}
       {:catch}
-        <p style="text-align: center; color: #888;">
+        <p style="text-align: center; color: var(--text-muted);">
           Unable to load player values for grading.
         </p>
         {#each previousDrafts as previousDraft}

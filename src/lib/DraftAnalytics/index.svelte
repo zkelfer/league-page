@@ -57,7 +57,7 @@
 
 	.error-message {
 		text-align: center;
-		color: #888;
+		color: var(--text-muted);
 		padding: 2em;
 	}
 </style>

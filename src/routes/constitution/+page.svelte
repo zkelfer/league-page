@@ -123,15 +123,15 @@
     }
 
     .clickable:hover {
-        color: #00316b;
+        color: var(--cyan);
     }
 
     p {
-        color: #777;
+        color: var(--text-muted);
     }
 
     ul, ol {
-        color: #777;
+        color: var(--text-muted);
     }
 
     li {
@@ -140,7 +140,7 @@
 
     .highlight {
         font-weight: bold;
-        color: #555;
+        color: var(--g555);
     }
 
     .payout-table {
@@ -156,7 +156,7 @@
     }
 
     .roster-info {
-        background: #f5f5f5;
+        background: var(--surface-2);
         padding: 1em;
         border-radius: 8px;
         margin: 1em 0;

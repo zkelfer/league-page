@@ -122,7 +122,7 @@
         display: flex;
         justify-content: space-between;
         position: relative;
-        border: 1px solid #bbb;
+        border: 1px solid var(--border);
         border-radius: 10px;
         opacity: 0.8;
         cursor: pointer;
@@ -157,24 +157,24 @@
         justify-content: flex-start;
         left: 0;
         text-align: left;
-        background-color: #485566;
+        background-color: #14323f;
     }
 
     :global(.homeGlow) {
-        box-shadow: 0 0 6px 4px #3279cf;
-        background-color: #00316b !important;
+        box-shadow: var(--glow-cyan);
+        background-color: var(--cyan) !important;
     }
 
     .away {
         justify-content: flex-end;
         right: 0;
         text-align: right;
-        background-color: #8b6969;
+        background-color: #3a1630;
     }
 
     :global(.awayGlow) {
-        box-shadow: 0 0 6px 4px #d15454;
-        background-color: #920505 !important;
+        box-shadow: var(--glow-pink);
+        background-color: var(--pink) !important;
     }
 
     .name {
@@ -193,8 +193,8 @@
 		height: 35px;
 		width: 35px;
 		margin: 0;
-		border: 0.25px solid #777;
-        background-color: #eee;
+		border: 0.25px solid var(--border);
+        background-color: var(--eee);
 	}
 
 	.playerAvatar {
@@ -269,9 +269,9 @@
         background-color: var(--fff);
         border-radius: 8px;
         overflow: hidden;
-        border-left: 1px solid #bbb;
-        border-right: 1px solid #bbb;
-        border-bottom: 1px solid #bbb;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
 		transition: max-height 0.4s;
     }
 
@@ -279,7 +279,7 @@
         position: relative;
         display: flex;
         justify-content: space-between;
-        border-top: 1px solid #bbb;
+        border-top: 1px solid var(--border);
     }
 
     .player {
@@ -317,7 +317,7 @@
 
     .playerTeam {
         display: inline-block;
-        color: #888;
+        color: var(--text-muted);
         font-style: italic;
         text-align: center;
         font-size: 0.5em;
@@ -430,7 +430,7 @@
     }
 
     .totalProjection {
-        color: #ccc;
+        color: var(--ccc);
         font-size: 0.7em;
         font-style: italic;
     }
@@ -451,7 +451,7 @@
 
     .playerEmpty {
         height: 100%;
-        color: #555;
+        color: var(--g555);
         font-style: italic;
         display: flex;
         align-items: center;

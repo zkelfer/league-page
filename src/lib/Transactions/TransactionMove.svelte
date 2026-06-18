@@ -73,7 +73,7 @@
 	}
 
 	.originalOwner {
-		color: #aaa;
+		color: var(--text-muted);
 		font-style: italic;
 	}
 
@@ -149,8 +149,8 @@
         position: absolute;
         bottom: -8px;
         right: -8px;
-        color: #00ceb8;
-        background-color: white;
+        color: var(--lime);
+        background-color: var(--fff);
         border-radius: 50%;
     }
 

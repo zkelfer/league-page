@@ -127,7 +127,7 @@
   .stale {
     text-align: center;
     font-size: 0.75em;
-    color: #b8860b;
+    color: var(--gold);
     margin-bottom: 1.5em;
   }
 
@@ -209,12 +209,12 @@
   }
 
   .trend-up {
-    color: #2e7d32;
+    color: var(--lime);
     font-size: 0.78em;
   }
 
   .trend-down {
-    color: #c62828;
+    color: var(--pink);
     font-size: 0.78em;
   }
 
@@ -243,7 +243,7 @@
 
   .error-message {
     text-align: center;
-    color: #888;
+    color: var(--text-muted);
     padding: 2em;
   }
 

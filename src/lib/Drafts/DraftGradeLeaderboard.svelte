@@ -53,7 +53,7 @@
 		border-radius: 50%;
 		height: 30px;
 		width: 30px;
-		border: 0.25px solid #777;
+		border: 0.25px solid var(--border);
 	}
 
 	.manager-name {
@@ -101,15 +101,15 @@
 	}
 
 	:global(.leaderboardTable .mdc-data-table__row:nth-child(1) .mdc-data-table__cell) {
-		background-color: rgba(0, 206, 184, 0.08);
+		background-color: rgba(60, 224, 255, 0.08);
 	}
 
 	:global(.leaderboardTable .mdc-data-table__row:nth-child(2) .mdc-data-table__cell) {
-		background-color: rgba(0, 206, 184, 0.04);
+		background-color: rgba(60, 224, 255, 0.04);
 	}
 
 	:global(.leaderboardTable .mdc-data-table__row:nth-child(3) .mdc-data-table__cell) {
-		background-color: rgba(0, 206, 184, 0.02);
+		background-color: rgba(60, 224, 255, 0.02);
 	}
 </style>
 

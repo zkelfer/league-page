@@ -193,11 +193,11 @@
     }
 
     .positive {
-        color: #00ceb8;
+        color: var(--lime);
     }
 
     .negative {
-        color: #c00;
+        color: var(--pink);
     }
 
     .record {
@@ -222,19 +222,19 @@
     }
 
     .hindsightToggle.active {
-        background-color: #9c27b0;
-        border-color: #9c27b0;
+        background-color: var(--purple-light);
+        border-color: var(--purple-light);
         color: white;
     }
 
     .hindsightInfo {
         background-color: rgba(156, 39, 176, 0.1);
-        border: 1px solid #9c27b0;
+        border: 1px solid var(--purple-light);
         border-radius: 8px;
         padding: 0.75em 1em;
         margin-bottom: 1.5em;
         font-size: 0.9em;
-        color: #7b1fa2;
+        color: var(--purple-light);
     }
 
     @media (max-width: 600px) {

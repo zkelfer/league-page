@@ -27,7 +27,7 @@
     }
 
     .error {
-        color: #c00;
+        color: var(--pink);
         text-align: center;
         padding: 1em;
     }
