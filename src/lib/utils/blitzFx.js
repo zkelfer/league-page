@@ -42,9 +42,22 @@ export const TIMING = {
 
 // ── particles (canvas-confetti — single global canvas/loop, capped) ──────────
 
+// Global confetti cooldown: never fire more than once per this window, so
+// scrolling/navigating between pages doesn't spam confetti. Explicit user
+// actions (a click, the Konami code) can bypass with { force: true }.
+const CONFETTI_COOLDOWN_MS = 15000;
+let _lastConfetti = -Infinity;
+const confettiAllowed = (force = false) => {
+	if (!browser || reducedMotion()) return false;
+	const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+	if (!force && now - _lastConfetti < CONFETTI_COOLDOWN_MS) return false;
+	_lastConfetti = now;
+	return true;
+};
+
 /** Tier-2 one-shot burst. Real events only (win, champion reveal, #1). */
-export const burst = async ({ x = 0.5, y = 0.35, colors = BLITZ_COLORS, count = 90 } = {}) => {
-	if (!browser || reducedMotion()) return;
+export const burst = async ({ x = 0.5, y = 0.35, colors = BLITZ_COLORS, count = 90, force = false } = {}) => {
+	if (!confettiAllowed(force)) return;
 	try {
 		const confetti = (await import('canvas-confetti')).default;
 		confetti({
@@ -63,8 +76,8 @@ export const burst = async ({ x = 0.5, y = 0.35, colors = BLITZ_COLORS, count = 
 };
 
 /** Tier-2 confetti rain from the top. Bounded duration → self-stopping. */
-export const confettiRain = async ({ colors = BLITZ_COLORS, count = 160, duration = 1800 } = {}) => {
-	if (!browser || reducedMotion()) return;
+export const confettiRain = async ({ colors = BLITZ_COLORS, count = 160, duration = 1800, force = false } = {}) => {
+	if (!confettiAllowed(force)) return;
 	try {
 		const confetti = (await import('canvas-confetti')).default;
 		const perFrame = Math.max(2, Math.min(6, Math.round(count / 30)));
@@ -203,8 +216,8 @@ export const tilt = (node, params = {}) => {
 export const arcadeOverdrive = () => {
 	if (!browser || reducedMotion()) return;
 	document.body.classList.add('blitz-overdrive');
-	burst({ y: 0.5, count: 120 });
-	confettiRain({ count: 140, duration: 1400 });
+	burst({ y: 0.5, count: 120, force: true });
+	confettiRain({ count: 140, duration: 1400, force: true });
 	screenShake('heavy');
 	setTimeout(() => document.body.classList.remove('blitz-overdrive'), 900);
 };

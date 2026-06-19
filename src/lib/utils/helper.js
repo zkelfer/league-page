@@ -64,6 +64,7 @@ import {
 import { getDynastyRankings } from "./helperFunctions/leaguePowerRankings";
 import { getHeadToHead } from "./helperFunctions/headToHead";
 import { getProjectedStandings } from "./helperFunctions/draftProjection";
+import { getWaiverGems } from "./helperFunctions/waiverGems";
 
 export {
   enableBlog,
@@ -119,4 +120,5 @@ export {
   getDynastyRankings,
   getHeadToHead,
   getProjectedStandings,
+  getWaiverGems,
 };
