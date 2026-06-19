@@ -5,7 +5,7 @@
     import { waitForAll } from '$lib/utils/helper';
 
     export let data;
-    const {show, query, page, playersData, transactionsData, leagueTeamManagersData} = data;
+    const {show, query, page, playersData, transactionsData, leagueTeamManagersData, playerValuesData, rostersData} = data;
 
 	const perPage = 10;
 </script>
@@ -32,10 +32,10 @@
 </style>
 
 <div id="main">
-    {#await waitForAll(transactionsData, playersData, leagueTeamManagersData)}
+    {#await waitForAll(transactionsData, playersData, leagueTeamManagersData, playerValuesData, rostersData)}
         <BlitzLoading label="Loading league transactions..." />
-    {:then [{transactions, currentTeams, stale}, playersInfo, leagueTeamManagers]}
-        <TransactionsPage {playersInfo} {stale} {transactions} {currentTeams} {show} {query} queryPage={page} {perPage} postUpdate={true} {leagueTeamManagers} />
+    {:then [{transactions, currentTeams, stale}, playersInfo, leagueTeamManagers, playerValuesResult, rosters]}
+        <TransactionsPage {playersInfo} {stale} {transactions} {currentTeams} {show} {query} queryPage={page} {perPage} postUpdate={true} {leagueTeamManagers} playerValues={playerValuesResult?.values} {rosters} />
     {:catch error}
         <p class="center">Something went wrong: {error.message}</p>
     {/await}

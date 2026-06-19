@@ -235,16 +235,11 @@
     };
 
     // One-shot Tier-2 particle pop fired from the reveal `effect` callback,
-    // positioned near the revealed row. Tiny count — this is a data-dense page.
-    // `accent` null => muted gray pop (hall-of-shame). burst() no-ops under
-    // prefers-reduced-motion.
-    const rowPop = (accent) => (node) => {
-        const r = node.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        const x = Math.min(0.98, Math.max(0.02, (r.left + r.width * 0.5) / window.innerWidth));
-        const y = Math.min(0.98, Math.max(0.02, (r.top + r.height * 0.5) / window.innerHeight));
-        burst({ x, y, colors: accent ? [accent] : ['#9aa0a6'], count: 14 });
-    };
+    // Records is a data-dense page — no confetti over the tables (removed the
+    // per-row pop). The reveal stagger, count-ups, neon underline, and the #1
+    // gold shimmer remain. Kept as a no-op so the reveal `effect` calls are safe.
+    // eslint-disable-next-line no-unused-vars
+    const rowPop = (accent) => null;
 
     let innerWidth;
 
