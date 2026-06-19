@@ -9,8 +9,38 @@
 	import { goto } from '$app/navigation';
 	import { getLeagueTransactions, loadPlayers } from '$lib/utils/helper';
 	import WaiverTransaction from './WaiverTransaction.svelte';
+	import { reveal, TIMING } from '$lib/utils/blitzFx';
 
 	export let show, playersInfo, query, queryPage, transactions, stale, perPage, postUpdate=false, leagueTeamManagers;
+
+	// ── BLOCKBUSTER threshold (REAL DATA) ─────────────────────────────────────
+	// Each entry in a trade's `moves` array is one asset that changed hands
+	// (a player, a draft pick, or a FAAB transfer). So `moves.length` is the
+	// real number of assets moved in that trade — no fake/hardcoded signal.
+	// We grade a trade a BLOCKBUSTER when its asset count lands in the top ~15%
+	// of all REAL trades in this league. The cutoff is derived from the actual
+	// distribution of trades, recomputed whenever the trade set changes.
+	const computeBlockbusterCutoff = (allTransactions) => {
+		const sizes = (allTransactions || [])
+			.filter((t) => t.type === 'trade' && Array.isArray(t.moves))
+			.map((t) => t.moves.length)
+			.filter((n) => n > 0)
+			.sort((a, b) => a - b);
+		// Need a real population to derive a percentile from.
+		if (sizes.length < 3) return Infinity;
+		// 85th percentile (top ~15%) of real trade sizes.
+		const idx = Math.ceil(sizes.length * 0.85) - 1;
+		const cutoff = sizes[Math.min(idx, sizes.length - 1)];
+		// Require the cutoff to actually separate "big" from typical: a
+		// blockbuster must move more than the smallest trade, otherwise every
+		// trade would qualify and the stamp would be meaningless.
+		return cutoff > sizes[0] ? cutoff : Infinity;
+	};
+	$: blockbusterCutoff = computeBlockbusterCutoff(transactions);
+	const isBlockbuster = (transaction, cutoff) =>
+		transaction?.type === 'trade' &&
+		Array.isArray(transaction.moves) &&
+		transaction.moves.length >= cutoff;
 	const oldQuery = query;
 	let page = queryPage || 0;
 
@@ -266,15 +296,19 @@
 		{/if}
 
 		<Pagination {perPage} total={totalTransactions} bind:page={page} target={top} scroll={false} />
+		{#key page + '|' + show + '|' + query}
 		<div class="transactions-child">
-			{#each displayTransactions as transaction (transaction.id)}
+			{#each displayTransactions as transaction, i (transaction.id)}
                 {#if transaction.type == "waiver"}
-				    <WaiverTransaction {players} {transaction} {leagueTeamManagers} />
+				    <div use:reveal={{ delay: i * TIMING.stagger, threshold: 0.15 }}>
+				        <WaiverTransaction {players} {transaction} {leagueTeamManagers} />
+				    </div>
                 {:else}
-				    <TradeTransaction {players} {transaction} {leagueTeamManagers} />
+				    <TradeTransaction {players} {transaction} {leagueTeamManagers} blockbuster={isBlockbuster(transaction, blockbusterCutoff)} revealDelay={i * TIMING.stagger} />
                 {/if}
 			{/each}
 		</div>
+		{/key}
 		<Pagination {perPage} total={totalTransactions} bind:page={page} target={top} scroll={true} />
 
 	</div>

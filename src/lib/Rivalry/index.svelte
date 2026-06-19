@@ -9,6 +9,7 @@
 	import ComparissonBar from "./ComparissonBar.svelte";
 	import ManagerSelectors from "./ManagerSelectors.svelte";
 	import RivalryControls from "./RivalryControls.svelte";
+	import { reveal } from "$lib/utils/blitzFx";
 
 	export let leagueTeamManagers, playersInfo, transactionsInfo, recordsInfo, playerOne, playerTwo;
 
@@ -174,9 +175,9 @@
 {:else}
     {#if rivalry?.matchups.length > 0 }
         <div class="scoreBoard">
-            <h3>Head to Head</h3>
-            <!-- wins -->
-            <ComparissonBar sideOne={rivalry.wins.one} sideTwo={rivalry.wins.two} label="Wins" unit="wins" />
+            <h3 class="blitz-glint" use:reveal>Head to Head</h3>
+            <!-- wins — loud count-up of the real H2H win records -->
+            <ComparissonBar sideOne={rivalry.wins.one} sideTwo={rivalry.wins.two} label="Wins" unit="wins" animate={true} />
             <!-- points -->
             <ComparissonBar sideOne={parseFloat(round(rivalry.points.one))} sideTwo={parseFloat(round(rivalry.points.two))} label="Points" unit="pts" />
             <h3>Matchups</h3>

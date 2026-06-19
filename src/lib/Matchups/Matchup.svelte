@@ -1,8 +1,33 @@
 <script>
     import {round} from '$lib/utils/helper'
 	import { getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+	import { reveal, countUp, TIMING } from '$lib/utils/blitzFx';
 
-    export let matchup, players, active, ix, displayWeek, expandOverride=false, matchupWeek, leagueTeamManagers, year;
+    export let matchup, players, active, ix, displayWeek, expandOverride=false, matchupWeek, leagueTeamManagers, year, week=null;
+
+    // A week's results are final only once the NFL has moved past it. The current
+    // `week` may still be in progress, so we only treat strictly-past weeks as
+    // finished. Without a known current week (e.g. brackets), stay calm-only.
+    $: finished = week != null && displayWeek != null && Number(displayWeek) < Number(week);
+
+    // Winner durations: the winner "wins the race" to its final number by
+    // counting up faster. Loser settles a touch later. Derived from real totals.
+    const WINNER_MS = 800;
+    const LOSER_MS = 1300;
+    $: homeDuration = winning == "home" ? WINNER_MS : winning == "away" ? LOSER_MS : TIMING.countUp;
+    $: awayDuration = winning == "away" ? WINNER_MS : winning == "home" ? LOSER_MS : TIMING.countUp;
+
+    // After the count-up completes, pulse the winning side in its theme color.
+    // Real-data gated: only fires for a finished week with a non-tied result.
+    const pulseWinner = (node) => {
+        if(!finished || winning == "tied") return;
+        const side = node.querySelector(winning == "home" ? ".opponent.home" : ".opponent.away");
+        if(!side) return;
+        setTimeout(() => {
+            side.classList.add('blitz-flash');
+            setTimeout(() => side.classList.remove('blitz-flash'), 1200);
+        }, WINNER_MS + 120);
+    };
 
     let home = matchup[0];
     let away = matchup[1];
@@ -480,16 +505,16 @@
     }
 </style>
 
-<div class="matchup">
+<div class="matchup" use:reveal={{ effect: pulseWinner }}>
     <div class="header" onclick={() => expandClose()} bind:this={el} >
         <div class="opponent home{winning == "home" ? " homeGlow" : ""}">
             <img class="avatar" src={home.manager.avatar} alt="home team avatar" />
             <div class="name">{home.manager.name}</div>
-            <div class="totalPoints totalPointsR">{round(homePointsTotal)}<div class="totalProjection">{round(homeProjectionTotal)}</div></div>
+            <div class="totalPoints totalPointsR">{#if finished}<span use:countUp={{ value: round(homePointsTotal), decimals: 2, duration: homeDuration }}>{round(homePointsTotal)}</span>{:else}{round(homePointsTotal)}{/if}<div class="totalProjection">{round(homeProjectionTotal)}</div></div>
         </div>
         <img class="divider" src="/{winning}Divider.jpg" alt="divider" />
         <div class="opponent away{winning == "away" ? " awayGlow" : ""}">
-            <div class="totalPoints totalPointsL">{round(awayPointsTotal)}<div class="totalProjection">{round(awayProjectionTotal)}</div></div>
+            <div class="totalPoints totalPointsL">{#if finished}<span use:countUp={{ value: round(awayPointsTotal), decimals: 2, duration: awayDuration }}>{round(awayPointsTotal)}</span>{:else}{round(awayPointsTotal)}{/if}<div class="totalProjection">{round(awayProjectionTotal)}</div></div>
             <div class="name" >{away.manager.name}</div>
             <img class="avatar" src={away.manager.avatar} alt="away team avatar" />
         </div>

@@ -1,6 +1,7 @@
 <script>
 	import { goto } from "$app/navigation";
 	import { getTeamData } from "$lib/utils/helperFunctions/universalFunctions";
+	import { reveal, burst, screenShake } from "$lib/utils/blitzFx";
 
     export let playerOne, playerTwo, leagueTeamManagers;
 
@@ -17,6 +18,29 @@
     }
 
     $: analyzeRivalry(playerOne, playerTwo)
+
+    let selectorsEl;
+    let clashing = false;
+
+    // One-shot LOUD clash: the two crests slam toward center (CSS transform via
+    // the .clashing class), a spark burst() fires at the center, and a medium
+    // screenShake() lands. burst/screenShake are reduced-motion-gated inside
+    // blitzFx, and the ONLY callers are the reveal effect callback below and the
+    // header click — reveal's effect is itself gated (no-op under reduced motion),
+    // so the clash never fires when motion is reduced.
+    const fireClash = () => {
+        if(!playerOne || !playerTwo || !selectorsEl) return; // real matchup only
+        clashing = false;
+        requestAnimationFrame(() => {            // restart the CSS transition
+            clashing = true;
+            const r = selectorsEl.getBoundingClientRect();
+            const x = (r.left + r.width / 2) / window.innerWidth;
+            const y = (r.top + r.height / 2) / window.innerHeight;
+            burst({ x, y, count: 70 });
+            screenShake('medium');
+            setTimeout(() => { clashing = false; }, 600);
+        });
+    };
 </script>
 
 <style>
@@ -33,6 +57,35 @@
     .vs {
         display: inline-block;
         margin: 1em 0;
+    }
+    .vsButton {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: none;
+        padding: 0.1em 0.4em;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .vsButton:hover {
+        color: var(--orange, #FF8A00);
+        transform: scale(1.15);
+    }
+    /* LOUD clash: crests slam toward center then settle. Disabled under
+       reduced motion (the JS clash never fires, and these are transitions). */
+    .selectors.clashing .avatarLeft {
+        transform: translate(40%, -50%) scale(1.18);
+        filter: drop-shadow(0 0 10px var(--barChartOne));
+    }
+    .selectors.clashing .avatarRight {
+        transform: translate(-40%, -50%) scale(1.18);
+        filter: drop-shadow(0 0 10px var(--barChartSix));
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .avatar { transition: none; }
+        .selectors.clashing .avatarLeft,
+        .selectors.clashing .avatarRight { transform: translate(0%, -50%); filter: none; }
     }
     .container {
         display: inline-block;
@@ -79,6 +132,8 @@
         transform: translate(0%, -50%);
         top: 50%;
         background-color: var(--fff);
+        transition: transform 0.42s cubic-bezier(0.2, 1.4, 0.4, 1),
+                    filter 0.42s ease;
     }
     .avatarLeft {
         border-color: var(--barChartOne);
@@ -123,7 +178,7 @@
     }
 </style>
 
-<div class="selectors">
+<div class="selectors" class:clashing bind:this={selectorsEl} use:reveal={{ effect: fireClash }}>
     <!-- manager 1 -->
     <div class="manager">
         <div class="container">
@@ -138,8 +193,12 @@
             {/if}
         </div>
     </div>
-    <!-- vs -->
-    <span class="vs">vs</span>
+    <!-- vs (click to re-fire the clash) -->
+    {#if playerOne && playerTwo}
+        <button type="button" class="vs vsButton" on:click={fireClash} title="Replay clash" aria-label="Replay rivalry clash">vs</button>
+    {:else}
+        <span class="vs">vs</span>
+    {/if}
     <!-- manager 2 -->
     <div class="manager">
         <div class="container">

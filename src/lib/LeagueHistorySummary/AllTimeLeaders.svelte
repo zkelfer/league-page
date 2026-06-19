@@ -1,6 +1,8 @@
 <script>
     import { gotoManager, round } from '$lib/utils/helper';
     import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+    import { reveal, countUp } from '$lib/utils/blitzFx';
+    import Sticker from '$lib/Blitz/Sticker.svelte';
 
     export let recordsData;
     export let leagueTeamManagers;
@@ -150,7 +152,7 @@
 </style>
 
 <div class="all-time-leaders">
-    <h3 class="section-title">All-Time Leaders</h3>
+    <h3 class="section-title blitz-glint" use:reveal>All-Time Leaders</h3>
 
     <div class="leaders-grid">
         {#if winsLeader}
@@ -158,7 +160,7 @@
                 class="leader-card"
                 onclick={() => gotoManager({leagueTeamManagers, managerID: winsLeader.managerID})}
             >
-                <div class="card-label">Most Wins</div>
+                <div class="card-label">Most Wins <Sticker icon="👑" title="All-time wins leader" /></div>
                 <div class="card-content">
                     <img
                         class="avatar"
@@ -173,7 +175,7 @@
                         </div>
                     </div>
                     <div class="stat">
-                        {winsLeader.wins}
+                        <span use:countUp={{ value: winsLeader.wins }}>{winsLeader.wins}</span>
                         <span class="stat-label">W</span>
                     </div>
                 </div>
@@ -200,7 +202,7 @@
                         </div>
                     </div>
                     <div class="stat">
-                        {round(pointsLeader.fptsFor)}
+                        <span use:countUp={{ value: round(pointsLeader.fptsFor) }}>{round(pointsLeader.fptsFor)}</span>
                         <span class="stat-label">PTS</span>
                     </div>
                 </div>
@@ -225,7 +227,7 @@
                         </div>
                     </div>
                     <div class="stat">
-                        {round(weekHighLeader.fpts)}
+                        <span use:countUp={{ value: round(weekHighLeader.fpts) }}>{round(weekHighLeader.fpts)}</span>
                         <span class="stat-label">PTS</span>
                     </div>
                 </div>
@@ -252,7 +254,7 @@
                         </div>
                     </div>
                     <div class="stat">
-                        {winPctLeader.winPct.toFixed(1)}
+                        <span use:countUp={{ value: winPctLeader.winPct, decimals: 1 }}>{winPctLeader.winPct.toFixed(1)}</span>
                         <span class="stat-label">%</span>
                     </div>
                 </div>

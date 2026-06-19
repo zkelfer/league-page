@@ -2,6 +2,7 @@
   import LinearProgress from "@smui/linear-progress";
   import BlitzLoading from "$lib/Blitz/BlitzLoading.svelte";
   import { goto } from "$app/navigation";
+  import { reveal } from "$lib/utils/blitzFx";
 
   export let headToHeadData;
 
@@ -54,7 +55,8 @@
   };
 </script>
 
-<h4>All-Time Head-to-Head</h4>
+<!-- H2H matrix stays CALM: Tier-1 reveal only — no clash, glint, shake or burst. -->
+<h4 use:reveal>All-Time Head-to-Head</h4>
 <p class="subtitle">
   Every manager's regular-season record against every other manager
 </p>

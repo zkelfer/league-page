@@ -1,6 +1,7 @@
 <script>
     import { gotoManager, round } from '$lib/utils/helper';
     import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+    import { reveal } from '$lib/utils/blitzFx';
 
     export let recordsData;
     export let leagueTeamManagers;
@@ -137,7 +138,7 @@
 </style>
 
 <div class="record-highlights">
-    <h3 class="section-title">League Records</h3>
+    <h3 class="section-title blitz-glint" use:reveal>League Records</h3>
 
     <div class="highlights-grid">
         {#if biggestBlowout}

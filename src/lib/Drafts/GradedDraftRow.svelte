@@ -1,5 +1,6 @@
 <script>
 	import { Row, Cell } from '@smui/data-table';
+	import { reveal, TIMING } from '$lib/utils/blitzFx';
 	import { getGradeColor, formatValue } from '$lib/utils/helperFunctions/draftAnalysis';
 	import { getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
 
@@ -8,6 +9,13 @@
 	export let draftType;
 	export let leagueTeamManagers;
 	export let year;
+
+	// Genuine first-overall pick (1.01): round 1, pick-in-round 1. Auction has no
+	// pick order, so it never gets the spotlight glint.
+	const isFirstOverall = (pick) => draftType !== 'auction' && row === 1 && pick && pick.pickInRound === 1;
+
+	// Lightweight per-row "dealt card" flip-in, triggered once on reveal.
+	const dealIn = (n) => n.querySelectorAll('.gradedDraftCell').forEach((c) => c.classList.add('deal-flip'));
 </script>
 
 <style>
@@ -120,13 +128,33 @@
 	.voe-neutral {
 		color: var(--g999);
 	}
+
+	/* "Dealt card" flip-in for a graded draft row, triggered once via use:reveal.
+	   Transform-only + reserved fixed td height => no layout shift. Reduced-motion
+	   gated below so nothing animates and every pick stays visible. */
+	@keyframes deal-flip {
+		0% { transform: perspective(700px) rotateX(-78deg); opacity: 0; }
+		60% { transform: perspective(700px) rotateX(8deg); opacity: 1; }
+		100% { transform: perspective(700px) rotateX(0); opacity: 1; }
+	}
+	:global(.gradedDraftCell.deal-flip) {
+		animation: deal-flip 0.45s cubic-bezier(0.2, 1, 0.3, 1) both;
+		transform-origin: top center;
+		backface-visibility: hidden;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(.gradedDraftCell.deal-flip) { animation: none !important; transform: none !important; opacity: 1 !important; }
+	}
 </style>
 
-<Row>
+<Row use={[[reveal, { threshold: 0.05, delay: Math.min(row, 12) * (TIMING.stagger / 3), effect: dealIn }]]}>
 	{#each roundPicks as pick}
 		{#if pick}
 			{@const gradeClass = pick.grade === 'A+' ? 'gradeAPlus' : pick.grade === 'A' ? 'gradeA' : pick.grade === 'B' ? 'gradeB' : pick.grade === 'C' ? 'gradeC' : pick.grade === 'D' ? 'gradeD' : pick.grade === 'F' ? 'gradeF' : 'gradeNA'}
-			<Cell class="gradedDraftCell {gradeClass}">
+			<Cell
+				class="gradedDraftCell {gradeClass}{isFirstOverall(pick) ? ' blitz-glint' : ''}"
+				use={isFirstOverall(pick) ? [[reveal, { threshold: 0.05 }]] : []}
+			>
 				<span class="pick-info">
 					{#if draftType === 'auction' && pick.auctionAmount}
 						${pick.auctionAmount}

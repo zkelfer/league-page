@@ -5,6 +5,17 @@
     let {leagueTeamManagers, stat, label, xMin, xMax, secondStat, managerID, rosterID, color, year} = $props();
 
     let user = $derived(managerID ? leagueTeamManagers.users[managerID] : null);
+
+    // Resolve the avatar the same way the records table (RecordTeam) does:
+    // by managerID when present, otherwise by rosterID. Guard against a user
+    // whose Sleeper `avatar` is null/undefined (e.g. accounts with no avatar set),
+    // which would otherwise render a broken ".../thumbs/null" image. Fall back to
+    // the team-managers avatar (which itself returns a question-mark default).
+    let avatar = $derived(
+        user?.avatar
+            ? `https://sleepercdn.com/avatars/thumbs/${user.avatar}`
+            : getAvatarFromTeamManagers(leagueTeamManagers, rosterID, year)
+    );
 </script>
 
 <style>
@@ -127,7 +138,7 @@
 </style>
 
 <div class="barParent">
-    <img alt="team avatar" onclick={() => gotoManager({year, leagueTeamManagers, managerID, rosterID})} style="border-color: var({color});" class="teamAvatar clickable" src="{user ? `https://sleepercdn.com/avatars/thumbs/${user.avatar}` : getAvatarFromTeamManagers(leagueTeamManagers, rosterID, year)}" />
+    <img alt="team avatar" onclick={() => gotoManager({year, leagueTeamManagers, managerID, rosterID})} style="border-color: var({color});" class="teamAvatar clickable" src="{avatar}" />
     <span class="managerName clickable" onclick={() => gotoManager({year, leagueTeamManagers, managerID, rosterID})}>
         {#if user}
             {user.display_name}
