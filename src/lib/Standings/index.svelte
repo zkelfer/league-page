@@ -1,6 +1,7 @@
 <script>
     import { leagueName, round } from '$lib/utils/helper';
 	import { getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+	import { reveal, BLITZ_COLORS, TIMING } from '$lib/utils/blitzFx';
   	import DataTable, { Head, Body, Row, Cell } from '@smui/data-table';
 	import LinearProgress from '@smui/linear-progress';
 	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
@@ -15,6 +16,16 @@
 
     // Column order from left to right
     const columnOrder = [{name: "W", field: "wins"}, {name: "T", field: "ties"}, {name: "L", field: "losses"}, {name: "Div W", field: "divisionWins"}, {name: "Div T", field: "divisionTies"}, {name: "Div L", field: "divisionLosses"}, {name: "FPTS", field: "fpts"}, {name: "FPTS Against", field: "fptsAgainst"}, {name: "Streak", field: "streak"}]
+
+    // The app has no per-manager color map, so hash the roster id into the
+    // shared Blitz palette for a stable accent (used for the row hover glow).
+    const managerColor = (id) => {
+        if (id === undefined || id === null) return BLITZ_COLORS[0];
+        let h = 0;
+        const s = String(id);
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+        return BLITZ_COLORS[h % BLITZ_COLORS.length];
+    };
 
     let loading = true;
     let preseason = false;
@@ -103,8 +114,8 @@
             </Head>
             <Body>
                 <!-- 	Standing	 -->
-                {#each standings as standing}
-                    <Standing {columnOrder} {standing} {leagueTeamManagers} team={getTeamFromTeamManagers(leagueTeamManagers, standing.rosterID)} />
+                {#each standings as standing, ix}
+                    <Standing {columnOrder} {standing} {leagueTeamManagers} index={ix} accent={managerColor(standing.rosterID)} team={getTeamFromTeamManagers(leagueTeamManagers, standing.rosterID)} />
                 {/each}
             </Body>
         </DataTable>

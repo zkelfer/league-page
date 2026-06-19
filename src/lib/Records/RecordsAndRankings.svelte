@@ -1,6 +1,7 @@
 <script>
     import Button, { Group, Label } from '@smui/button';
     import { generateGraph, gotoManager, round } from '$lib/utils/helper';
+    import { reveal, countUp, burst, BLITZ_COLORS } from '$lib/utils/blitzFx';
 
   	import DataTable, { Head, Body, Row, Cell } from '@smui/data-table';
 	import RecordTeam from './RecordTeam.svelte';
@@ -220,7 +221,31 @@
     $: changeTable(curGraph);
     $: changeGraph(curTable);
     $: setTables(lineupIQs)
-    
+
+    // ── Blitz helpers ────────────────────────────────────────────────────────
+    // No per-manager color exists in the app data, so derive a stable Blitz
+    // accent from the manager's id (rosterID or managerID) by index. Same id
+    // always maps to the same color across the page.
+    const managerColor = (id) => {
+        if (id === undefined || id === null) return BLITZ_COLORS[0];
+        let h = 0;
+        const s = String(id);
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+        return BLITZ_COLORS[h % BLITZ_COLORS.length];
+    };
+
+    // One-shot Tier-2 particle pop fired from the reveal `effect` callback,
+    // positioned near the revealed row. Tiny count — this is a data-dense page.
+    // `accent` null => muted gray pop (hall-of-shame). burst() no-ops under
+    // prefers-reduced-motion.
+    const rowPop = (accent) => (node) => {
+        const r = node.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const x = Math.min(0.98, Math.max(0.02, (r.left + r.width * 0.5) / window.innerWidth));
+        const y = Math.min(0.98, Math.max(0.02, (r.top + r.height * 0.5) / window.innerHeight));
+        burst({ x, y, colors: accent ? [accent] : ['#9aa0a6'], count: 14 });
+    };
+
     let innerWidth;
 
 </script>
@@ -468,7 +493,7 @@
         <DataTable class="recordTable">
             <Head>
                 <Row class="rTableHeader">
-                    <Cell class="header headerPrimary" colspan=4>{prefix} {key == "playoffData" ? "Playoff " : ""}Single Week Scoring Records</Cell>
+                    <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=4>{prefix} {key == "playoffData" ? "Playoff " : ""}Single Week Scoring Records</Cell>
                 </Row>
                 <Row>
                     <Cell class="header rank"></Cell>
@@ -479,13 +504,13 @@
             </Head>
             <Body>
                 {#each weekRecords as leagueWeekRecord, ix}
-                    <Row>
+                    <Row class={allTime && ix === 0 ? "blitz-record-1" : ""} use={[[reveal, { effect: ix === 0 ? rowPop(managerColor(leagueWeekRecord.rosterID)) : null, delay: ix * 60 }]]}>
                         <Cell class="rank">{ix + 1}</Cell>
                         <Cell class="cellName" onclick={() => gotoManager({year: leagueWeekRecord.year || prefix, leagueTeamManagers, rosterID: leagueWeekRecord.rosterID})}>
-                            <RecordTeam {leagueTeamManagers} rosterID={leagueWeekRecord.rosterID} year={allTime ? leagueWeekRecord.year : prefix} />
+                            <RecordTeam {leagueTeamManagers} rosterID={leagueWeekRecord.rosterID} year={allTime ? leagueWeekRecord.year : prefix} underlineColor={managerColor(leagueWeekRecord.rosterID)} />
                         </Cell>
                         <Cell>{allTime ? leagueWeekRecord.year + " " : "" }{key == "regularSeasonData" ? "Week " : ""}{leagueWeekRecord.week}</Cell>
-                        <Cell>{round(leagueWeekRecord.fpts)}</Cell>
+                        <Cell><span use:countUp={{ value: round(leagueWeekRecord.fpts), decimals: 2 }}>{round(leagueWeekRecord.fpts)}</span></Cell>
                     </Row>
                 {/each}
             </Body>
@@ -496,7 +521,7 @@
         <DataTable class="recordTable">
             <Head>
                 <Row>
-                    <Cell class="header headerPrimary" colspan=4>{prefix} {key == "playoffData" ? "Playoff " : ""}Single Week Scoring Lows</Cell>
+                    <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=4>{prefix} {key == "playoffData" ? "Playoff " : ""}Single Week Scoring Lows</Cell>
                 </Row>
                 <Row>
                     <Cell class="header rank"></Cell>
@@ -507,13 +532,13 @@
             </Head>
             <Body>
                 {#each weekLows as leagueWeekLow, ix}
-                    <Row>
+                    <Row use={[[reveal, { effect: ix === 0 ? rowPop(null) : null, delay: ix * 60 }]]}>
                         <Cell class="rank">{ix + 1}</Cell>
                         <Cell class="cellName" onclick={() => gotoManager({year: leagueWeekLow.year || prefix, leagueTeamManagers, rosterID: leagueWeekLow.rosterID})}>
                             <RecordTeam {leagueTeamManagers} rosterID={leagueWeekLow.rosterID} year={allTime ? leagueWeekLow.year : prefix} />
                         </Cell>
                         <Cell>{allTime ? leagueWeekLow.year + " " : "" }{key == "regularSeasonData" ? "Week " : ""}{leagueWeekLow.week}</Cell>
-                        <Cell>{round(leagueWeekLow.fpts)}</Cell>
+                        <Cell><span use:countUp={{ value: round(leagueWeekLow.fpts), decimals: 2 }}>{round(leagueWeekLow.fpts)}</span></Cell>
                     </Row>
                 {/each}
             </Body>
@@ -524,7 +549,7 @@
         <DataTable class="recordTable">
             <Head>
                 <Row>
-                    <Cell class="header headerPrimary" colspan=5>All-Time Highest Season Points<span class="italic">Ranked by PPG</span></Cell>
+                    <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=5>All-Time Highest Season Points<span class="italic">Ranked by PPG</span></Cell>
                 </Row>
                 <Row>
                     <Cell class="header rank"></Cell>
@@ -536,14 +561,14 @@
             </Head>
             <Body>
                 {#each seasonLongRecords as mostSeasonLongPoint, ix}
-                    <Row>
+                    <Row use={[[reveal, { effect: ix === 0 ? rowPop(managerColor(mostSeasonLongPoint.rosterID)) : null, delay: ix * 60 }]]}>
                         <Cell class="rank">{ix + 1}</Cell>
                         <Cell class="cellName" onclick={() => gotoManager({year: mostSeasonLongPoint.year, leagueTeamManagers, rosterID: mostSeasonLongPoint.rosterID})}>
-                            <RecordTeam {leagueTeamManagers} rosterID={mostSeasonLongPoint.rosterID} year={mostSeasonLongPoint.year} />
+                            <RecordTeam {leagueTeamManagers} rosterID={mostSeasonLongPoint.rosterID} year={mostSeasonLongPoint.year} underlineColor={managerColor(mostSeasonLongPoint.rosterID)} />
                         </Cell>
                         <Cell>{mostSeasonLongPoint.year}</Cell>
-                        <Cell>{round(mostSeasonLongPoint.fpts)}</Cell>
-                        <Cell>{mostSeasonLongPoint.fptsPerGame}</Cell>
+                        <Cell><span use:countUp={{ value: round(mostSeasonLongPoint.fpts), decimals: 2 }}>{round(mostSeasonLongPoint.fpts)}</span></Cell>
+                        <Cell><span use:countUp={{ value: mostSeasonLongPoint.fptsPerGame, decimals: 2 }}>{mostSeasonLongPoint.fptsPerGame}</span></Cell>
                     </Row>
                 {/each}
             </Body>
@@ -554,7 +579,7 @@
         <DataTable class="recordTable">
             <Head>
                 <Row>
-                    <Cell class="header headerPrimary" colspan=5>All-Time Lowest Season Points<span class="italic">Ranked by PPG</span></Cell>
+                    <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=5>All-Time Lowest Season Points<span class="italic">Ranked by PPG</span></Cell>
                 </Row>
                 <Row>
                     <Cell class="header rank"></Cell>
@@ -566,14 +591,14 @@
             </Head>
             <Body>
                 {#each seasonLongLows as leastSeasonLongPoint, ix}
-                    <Row>
+                    <Row use={[[reveal, { effect: ix === 0 ? rowPop(null) : null, delay: ix * 60 }]]}>
                         <Cell class="rank">{ix + 1}</Cell>
                         <Cell class="cellName" onclick={() => gotoManager({year: leastSeasonLongPoint.year, leagueTeamManagers, rosterID: leastSeasonLongPoint.rosterID})}>
                             <RecordTeam {leagueTeamManagers} rosterID={leastSeasonLongPoint.rosterID} year={leastSeasonLongPoint.year} />
                         </Cell>
                         <Cell>{leastSeasonLongPoint.year}</Cell>
-                        <Cell>{round(leastSeasonLongPoint.fpts)}</Cell>
-                        <Cell>{leastSeasonLongPoint.fptsPerGame}</Cell>
+                        <Cell><span use:countUp={{ value: round(leastSeasonLongPoint.fpts), decimals: 2 }}>{round(leastSeasonLongPoint.fpts)}</span></Cell>
+                        <Cell><span use:countUp={{ value: leastSeasonLongPoint.fptsPerGame, decimals: 2 }}>{leastSeasonLongPoint.fptsPerGame}</span></Cell>
                     </Row>
                 {/each}
             </Body>
@@ -584,7 +609,7 @@
         <DataTable class="recordTable">
             <Head>
                 <Row>
-                    <Cell class="header headerPrimary" colspan=4>{prefix} Largest {key == "playoffData" ? "Playoff " : ""}Blowouts</Cell>
+                    <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=4>{prefix} Largest {key == "playoffData" ? "Playoff " : ""}Blowouts</Cell>
                 </Row>
                 <Row>
                     <Cell class="header rank"></Cell>
@@ -595,7 +620,7 @@
             </Head>
             <Body>
                 {#each blowouts as blowout, ix}
-                    <Row>
+                    <Row use={[[reveal, { effect: ix === 0 ? rowPop(BLITZ_COLORS[1]) : null, delay: ix * 60 }]]}>
                         <Cell class="rank">{ix + 1}</Cell>
                         <Cell class="cellName differentialName">
                             <div class="vsRecord">
@@ -611,7 +636,7 @@
                             </div>
                         </Cell>
                         <Cell>{allTime ? blowout.year + " " : "" }{key == "regularSeasonData" ? "Week " : ""}{blowout.week}</Cell>
-                        <Cell>{round(blowout.differential)}</Cell>
+                        <Cell><span use:countUp={{ value: round(blowout.differential), decimals: 2 }}>{round(blowout.differential)}</span></Cell>
                     </Row>
                 {/each}
             </Body>
@@ -622,7 +647,7 @@
         <DataTable class="recordTable">
             <Head>
                 <Row>
-                    <Cell class="header headerPrimary" colspan=4>{prefix} Narrowest {key == "playoffData" ? "Playoff " : ""}Wins</Cell>
+                    <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=4>{prefix} Narrowest {key == "playoffData" ? "Playoff " : ""}Wins</Cell>
                 </Row>
                 <Row>
                     <Cell class="header rank"></Cell>
@@ -633,7 +658,7 @@
             </Head>
             <Body>
                 {#each closestMatchups as closestMatchup, ix}
-                    <Row>
+                    <Row use={[[reveal, { effect: ix === 0 ? rowPop(BLITZ_COLORS[2]) : null, delay: ix * 60 }]]}>
                         <Cell class="rank">{ix + 1}</Cell>
                         <Cell class="cellName differentialName">
                             <div class="vsRecord">
@@ -649,7 +674,7 @@
                             </div>
                         </Cell>
                         <Cell>{allTime ? closestMatchup.year + " " : "" }{key == "regularSeasonData" ? "Week " : ""}{closestMatchup.week}</Cell>
-                        <Cell>{round(closestMatchup.differential)}</Cell>
+                        <Cell><span use:countUp={{ value: round(closestMatchup.differential), decimals: 2 }}>{round(closestMatchup.differential)}</span></Cell>
                     </Row>
                 {/each}
             </Body>
@@ -670,7 +695,7 @@
                 <DataTable class="rankingTable">
                     <Head>
                         <Row>
-                            <Cell class="header headerPrimary" colspan=5>
+                            <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=5>
                                 {prefix} {key == "playoffData" ? "Playoff " : ""}Lineup IQ Rankings
                                 <div class="subTitle">
                                     The percentage of potential points each manager has captured
@@ -687,14 +712,14 @@
                     </Head>
                     <Body>
                         {#each lineupIQs as lineupIQ, ix}
-                            <Row>
+                            <Row use={[[reveal, { delay: ix * 50 }]]}>
                                 <Cell>{ix + 1}</Cell>
                                 <Cell class="cellName" onclick={() => gotoManager({year: lineupIQ.year || prefix, leagueTeamManagers, managerID: lineupIQ.managerID, rosterID: lineupIQ.rosterID})}>
-                                    <RecordTeam {leagueTeamManagers} managerID={lineupIQ.managerID} rosterID={lineupIQ.rosterID} year={allTime ? lineupIQ.year : prefix} />
+                                    <RecordTeam {leagueTeamManagers} managerID={lineupIQ.managerID} rosterID={lineupIQ.rosterID} year={allTime ? lineupIQ.year : prefix} underlineColor={managerColor(lineupIQ.managerID ?? lineupIQ.rosterID)} />
                                 </Cell>
-                                <Cell>{lineupIQ.iq}%</Cell>
-                                <Cell>{round(lineupIQ.fpts)}</Cell>
-                                <Cell>{round(lineupIQ.potentialPoints)}</Cell>
+                                <Cell><span use:countUp={{ value: lineupIQ.iq, decimals: 2, suffix: "%" }}>{lineupIQ.iq}%</span></Cell>
+                                <Cell><span use:countUp={{ value: round(lineupIQ.fpts), decimals: 2 }}>{round(lineupIQ.fpts)}</span></Cell>
+                                <Cell><span use:countUp={{ value: round(lineupIQ.potentialPoints), decimals: 2 }}>{round(lineupIQ.potentialPoints)}</span></Cell>
                             </Row>
                         {/each}
                     </Body>
@@ -706,7 +731,7 @@
             <DataTable class="rankingTable">
                 <Head>
                     <Row>
-                        <Cell class="header headerPrimary" colspan=6>{prefix} {key == "playoffData" ? "Playoff " : ""}Win Percentages Rankings</Cell>
+                        <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=6>{prefix} {key == "playoffData" ? "Playoff " : ""}Win Percentages Rankings</Cell>
                     </Row>
                     <Row>
                         <Cell class="header"></Cell>
@@ -721,17 +746,17 @@
                 </Head>
                 <Body>
                     {#each winPercentages as winPercentage, ix}
-                        <Row>
+                        <Row use={[[reveal, { delay: ix * 50 }]]}>
                             <Cell>{ix + 1}</Cell>
                             <Cell class="cellName" onclick={() => gotoManager({year: winPercentage.year || prefix, leagueTeamManagers, rosterID: winPercentage.rosterID, managerID: winPercentage.managerID})}>
-                                <RecordTeam {leagueTeamManagers} managerID={winPercentage.managerID} rosterID={winPercentage.rosterID} year={allTime ? winPercentage.year : prefix} />
+                                <RecordTeam {leagueTeamManagers} managerID={winPercentage.managerID} rosterID={winPercentage.rosterID} year={allTime ? winPercentage.year : prefix} underlineColor={managerColor(winPercentage.managerID ?? winPercentage.rosterID)} />
                             </Cell>
-                            <Cell>{winPercentage.percentage}%</Cell>
-                            <Cell>{winPercentage.wins}</Cell>
+                            <Cell><span use:countUp={{ value: winPercentage.percentage, decimals: 2, suffix: "%" }}>{winPercentage.percentage}%</span></Cell>
+                            <Cell><span use:countUp={{ value: winPercentage.wins }}>{winPercentage.wins}</span></Cell>
                             {#if showTies}
                                 <Cell>{winPercentage.ties}</Cell>
                             {/if}
-                            <Cell>{winPercentage.losses}</Cell>
+                            <Cell><span use:countUp={{ value: winPercentage.losses }}>{winPercentage.losses}</span></Cell>
                         </Row>
                     {/each}
                 </Body>
@@ -742,7 +767,7 @@
             <DataTable class="rankingTable">
                 <Head>
                     <Row>
-                        <Cell class="header headerPrimary" colspan=5>
+                        <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=5>
                             {prefix} {key == "playoffData" ? "Playoff " : ""}Fantasy Points Rankings
                         </Cell>
                     </Row>
@@ -756,14 +781,14 @@
                 </Head>
                 <Body>
                     {#each fptsHistories as fptsHistory, ix}
-                        <Row>
+                        <Row use={[[reveal, { delay: ix * 50 }]]}>
                             <Cell>{ix + 1}</Cell>
                             <Cell class="cellName" onclick={() => gotoManager({year: fptsHistory.year || prefix, leagueTeamManagers, rosterID: fptsHistory.rosterID, managerID: fptsHistory.managerID})}>
-                                <RecordTeam {leagueTeamManagers} managerID={fptsHistory.managerID} rosterID={fptsHistory.rosterID} year={allTime ? fptsHistory.year : prefix} />
+                                <RecordTeam {leagueTeamManagers} managerID={fptsHistory.managerID} rosterID={fptsHistory.rosterID} year={allTime ? fptsHistory.year : prefix} underlineColor={managerColor(fptsHistory.managerID ?? fptsHistory.rosterID)} />
                             </Cell>
-                            <Cell>{round(fptsHistory.fptsFor)}</Cell>
-                            <Cell>{round(fptsHistory.fptsAgainst)}</Cell>
-                            <Cell>{round(fptsHistory.fptsPerGame)}</Cell>
+                            <Cell><span use:countUp={{ value: round(fptsHistory.fptsFor), decimals: 2 }}>{round(fptsHistory.fptsFor)}</span></Cell>
+                            <Cell><span use:countUp={{ value: round(fptsHistory.fptsAgainst), decimals: 2 }}>{round(fptsHistory.fptsAgainst)}</span></Cell>
+                            <Cell><span use:countUp={{ value: round(fptsHistory.fptsPerGame), decimals: 2 }}>{round(fptsHistory.fptsPerGame)}</span></Cell>
                         </Row>
                     {/each}
                 </Body>
@@ -774,7 +799,7 @@
             <DataTable class="rankingTable">
                 <Head>
                     <Row>
-                        <Cell class="header headerPrimary" colspan=4>
+                        <Cell class="header headerPrimary blitz-glint" use={[[reveal]]} colspan=4>
                             {prefix} Transaction Totals
                         </Cell>
                     </Row>
@@ -787,13 +812,13 @@
                 </Head>
                 <Body>
                     {#each transactions as transaction, ix}
-                        <Row>
+                        <Row use={[[reveal, { delay: ix * 50 }]]}>
                             <Cell>{ix + 1}</Cell>
                             <Cell class="cellName" onclick={() => gotoManager({year: transaction.year || prefix, leagueTeamManagers, rosterID: transaction.rosterID, managerID: transaction.managerID})}>
-                                <RecordTeam {leagueTeamManagers} managerID={transaction.managerID} rosterID={transaction.rosterID} year={allTime ? transaction.year : prefix} />
+                                <RecordTeam {leagueTeamManagers} managerID={transaction.managerID} rosterID={transaction.rosterID} year={allTime ? transaction.year : prefix} underlineColor={managerColor(transaction.managerID ?? transaction.rosterID)} />
                             </Cell>
-                            <Cell>{transaction.trades}</Cell>
-                            <Cell>{transaction.waivers}</Cell>
+                            <Cell><span use:countUp={{ value: transaction.trades }}>{transaction.trades}</span></Cell>
+                            <Cell><span use:countUp={{ value: transaction.waivers }}>{transaction.waivers}</span></Cell>
                         </Row>
                     {/each}
                 </Body>

@@ -1,5 +1,12 @@
 <script>
+    import { countUp } from "$lib/utils/blitzFx";
+
     export let sideOne, sideTwo, label, unit;
+    // Opt-in count-up for the loud rivalry Head-to-Head numbers. When false the
+    // value renders statically (used by the calm performance-comparison bars).
+    export let animate = false;
+    // Decimal places for the count-up (real values may be ints or floats).
+    export let decimals = 0;
 </script>
 
 <style>
@@ -72,7 +79,12 @@
         <div class="side side_two" style="width: {sideTwo / (sideOne + sideTwo) * 50}%"/>
     </div>
     <div class="stats">
-        <span class="stat{sideOne > sideTwo ? ' oneWinner' : ''}">{sideOne} {unit}</span>
-        <span class="stat{sideTwo > sideOne ? ' twoWinner' : ''}">{sideTwo} {unit}</span>
+        {#if animate}
+            <span class="stat{sideOne > sideTwo ? ' oneWinner' : ''}"><span use:countUp={{ value: sideOne, decimals }}>{sideOne}</span> {unit}</span>
+            <span class="stat{sideTwo > sideOne ? ' twoWinner' : ''}"><span use:countUp={{ value: sideTwo, decimals }}>{sideTwo}</span> {unit}</span>
+        {:else}
+            <span class="stat{sideOne > sideTwo ? ' oneWinner' : ''}">{sideOne} {unit}</span>
+            <span class="stat{sideTwo > sideOne ? ' twoWinner' : ''}">{sideTwo} {unit}</span>
+        {/if}
     </div>
 </div>

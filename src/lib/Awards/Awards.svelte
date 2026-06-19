@@ -1,9 +1,72 @@
 <script>
     import { gotoManager } from '$lib/utils/helper';
-	import { getAvatarFromTeamManagers, getNestedTeamNamesFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+	import { getAvatarFromTeamManagers, getNestedTeamNamesFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+	import { reveal, tilt, burst, confettiRain, screenShake, reducedMotion, BLITZ_COLORS } from '$lib/utils/blitzFx';
+
 	export let podium, leagueTeamManagers;
+	// reigning champ = most recent season's podium (set by +page.svelte). Only this
+	// one gets the crowning sequence + the single allowed idle float loop.
+	export let isReigning = false;
+	// all-time championship count for THIS podium's champion (real data, from +page).
+	export let championTitles = 1;
 
 	const { year, champion, second, third, divisions, toilet } = podium;
+
+	// Real runner-up name for the engraved plaque ("def. <runner-up>"). The awards
+	// data has no scores, so we only show the matchup detail that truly exists.
+	let runnerUpName = '';
+	try {
+		if(second != null) runnerUpName = getTeamNameFromTeamManagers(leagueTeamManagers, second, year);
+	} catch (e) { runnerUpName = ''; }
+
+	// star pips for a multi-title champion (one per title), capped for layout sanity.
+	const titlePips = Array.from({ length: Math.min(Math.max(championTitles, 1), 6) });
+	const multiTitle = championTitles > 1;
+
+	// header node + champion trophy node (bound) for the crowning sequence.
+	let headerEl;
+	let champTrophyEl;
+
+	// The crowning sequence — re-fireable. Runs on reveal (via use:reveal effect)
+	// AND on click of the champion trophy. Hard-gated by reducedMotion().
+	const crown = () => {
+		if(reducedMotion()) return;
+		// trophy rise-overshoot (re-trigger by removing + re-adding the class)
+		if(champTrophyEl) {
+			champTrophyEl.classList.remove('blitz-float', 'blitz-rise');
+			// force reflow so the animation restarts on re-fire
+			void champTrophyEl.offsetWidth;
+			champTrophyEl.classList.add('blitz-rise');
+			const onRiseEnd = () => {
+				champTrophyEl.classList.remove('blitz-rise');
+				// settle into the lone allowed idle loop (reigning champ only)
+				champTrophyEl.classList.add('blitz-float');
+				champTrophyEl.removeEventListener('animationend', onRiseEnd);
+			};
+			champTrophyEl.addEventListener('animationend', onRiseEnd);
+		}
+		// gold glint sweep across the Trophy Room section header
+		if(headerEl) {
+			headerEl.classList.remove('blitz-glint', 'reveal-shown');
+			void headerEl.offsetWidth;
+			headerEl.classList.add('blitz-glint', 'reveal-shown');
+		}
+		screenShake('medium');
+		confettiRain({ colors: BLITZ_COLORS });
+		// burst from the trophy's on-screen position
+		let x = 0.5, y = 0.3;
+		if(champTrophyEl) {
+			const r = champTrophyEl.getBoundingClientRect();
+			x = (r.left + r.width / 2) / window.innerWidth;
+			y = (r.top + r.height / 2) / window.innerHeight;
+		}
+		burst({ x, y, colors: BLITZ_COLORS });
+	};
+
+	// reveal effect: only the reigning champion's podium triggers the crowning.
+	const onReveal = (node) => {
+		if(isReigning) crown();
+	};
 </script>
 
 <style>
@@ -61,6 +124,30 @@
 	.first {
 		bottom: 70%;
 		left: 50%;
+	}
+
+	/* champion wrapper span carries the absolute placement that .champ used to
+	   provide on the bare <img>; the inner trophy img then fills the wrapper. */
+	.firstChampWrap {
+		position: absolute;
+		width: 20%;
+		transform: translate(-50%, -50%);
+		border-radius: 100%;
+		display: block;
+	}
+
+	.firstChampWrap .champ {
+		position: static;
+		width: 100%;
+		transform: none;
+		display: block;
+	}
+
+	.reigningTag {
+		font-size: 0.6em;
+		color: var(--gold, #c79a1e);
+		font-weight: 600;
+		letter-spacing: 0.04em;
 	}
 
 	.second {
@@ -216,6 +303,97 @@
 		cursor: pointer;
 	}
 
+	/* ---- Blitz: trophy card wrapper (tilt target, reserves layout) ---- */
+	.trophyCard {
+		position: relative;
+		transform-style: preserve-3d;
+	}
+
+	/* champion trophy gets a gold glow that scales with title count */
+	.champGlow {
+		filter:
+			drop-shadow(0 0 6px rgba(255, 210, 74, calc(0.35 + var(--title-intensity, 0) * 0.12)))
+			drop-shadow(0 0 14px rgba(255, 138, 0, calc(0.18 + var(--title-intensity, 0) * 0.1)));
+	}
+
+	/* reigning champ trophy floats (the ONE allowed idle loop); the .blitz-float
+	   class is added in JS after the crowning rise settles. */
+
+	/* ---- Multi-title star pips ---- */
+	.titlePips {
+		position: absolute;
+		left: 50%;
+		bottom: 78%;
+		transform: translateX(-50%);
+		display: flex;
+		gap: 2px;
+		z-index: 4;
+		pointer-events: none;
+		white-space: nowrap;
+		font-size: 0.9em;
+		line-height: 1;
+		filter: drop-shadow(0 1px 1px rgba(0,0,0,0.4));
+	}
+
+	/* ---- Engraved plaque (slides up on champion hover) ---- */
+	.plaqueAnchor {
+		position: absolute;
+		bottom: 64%;
+		left: 50%;
+		transform: translateX(-50%);
+		width: max-content;
+		max-width: 90vw;
+		overflow: hidden;
+		z-index: 4;
+		pointer-events: none;
+		/* reserve space so reveal/hover never shifts layout */
+		height: 26px;
+	}
+
+	.plaque {
+		display: inline-block;
+		font-size: 0.72em;
+		line-height: 1.6;
+		padding: 2px 12px;
+		border-radius: 4px;
+		background: var(--fff);
+		border: 1px solid var(--bbb);
+		box-shadow: 0px 2px 3px -1px var(--boxShadowOne);
+		white-space: nowrap;
+		transform: translateY(120%);
+		opacity: 0;
+		transition: transform 0.32s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.32s ease;
+	}
+
+	.firstChampWrap:hover .plaque,
+	.firstChampWrap:focus-within .plaque {
+		transform: translateY(0);
+		opacity: 1;
+	}
+
+	/* ---- Toilet / last-place inverted treatment ---- */
+	.toiletBadge {
+		position: absolute;
+		top: 4px;
+		left: 55%;
+		transform: translateX(-50%);
+		font-size: 1.5em;
+		z-index: 4;
+		pointer-events: none;
+		filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+	}
+
+	.toiletWinner.cracked {
+		filter: sepia(0.5) hue-rotate(-30deg) saturate(1.3) brightness(0.92);
+		border-color: #7a3b2e;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.plaque {
+			transition: none;
+		}
+	}
+
 	:global(.curOwner) {
 		font-size: 0.75em;
 		color: var(--bbb);
@@ -326,23 +504,47 @@
 	}
 </style>
 
-<div class="awards">
-	<h3>{year} Awards</h3>
+<div class="awards" use:reveal={{ effect: onReveal }}>
+	<h3 bind:this={headerEl}>{year} Awards{#if isReigning}<span class="reigningTag"> · Reigning Champion</span>{/if}</h3>
 
 	<img src="/banner.png" class="banner" alt="The Champion's Cup" />
 
 	<div id="podium">
 		<img src="/podium.png" class="podiumImage" alt="podium" />
 
-		<!-- champs -->
-		<img src="{getAvatarFromTeamManagers(leagueTeamManagers, champion, year)}" class="first champ clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: champion})} alt="champion" />
+		<!-- champion (tilt + crowning + multi-title pips + hover plaque) -->
+		<span
+			class="first trophyCard firstChampWrap clickable"
+			use:tilt={{ max: 10 }}
+			onclick={() => isReigning ? crown() : gotoManager({year, leagueTeamManagers, rosterID: champion})}
+			ondblclick={() => gotoManager({year, leagueTeamManagers, rosterID: champion})}
+			role="button"
+			tabindex="0"
+			onkeydown={(e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); isReigning ? crown() : gotoManager({year, leagueTeamManagers, rosterID: champion}); } }}
+		>
+			{#if multiTitle}
+				<span class="titlePips" title="{championTitles}× Champion">
+					{#each titlePips as _}<span>⭐</span>{/each}
+				</span>
+			{/if}
+			{#if runnerUpName}
+				<span class="plaqueAnchor"><span class="plaque">def. {@html runnerUpName}</span></span>
+			{/if}
+			<img
+				bind:this={champTrophyEl}
+				src="{getAvatarFromTeamManagers(leagueTeamManagers, champion, year)}"
+				class="champ champGlow"
+				style="--title-intensity: {Math.min(championTitles - 1, 5)}"
+				alt="champion"
+			/>
+		</span>
 		<img src="/laurel.png" class="laurel" alt="laurel" />
 		<span class="label firstLabel clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: champion})}>{@html getNestedTeamNamesFromTeamManagers(leagueTeamManagers, year, champion)}</span>
 
-		<img src="{getAvatarFromTeamManagers(leagueTeamManagers, second, year)}" class="second champ clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: second})} alt="2nd" />
+		<img src="{getAvatarFromTeamManagers(leagueTeamManagers, second, year)}" class="second champ clickable" use:tilt={{ max: 10 }} onclick={() => gotoManager({year, leagueTeamManagers, rosterID: second})} alt="2nd" />
 		<span class="label secondLabel clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: second})}>{@html getNestedTeamNamesFromTeamManagers(leagueTeamManagers, year, second)}</span>
 
-		<img src="{getAvatarFromTeamManagers(leagueTeamManagers, third, year)}" class="third champ clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: third})} alt="3rd" />
+		<img src="{getAvatarFromTeamManagers(leagueTeamManagers, third, year)}" class="third champ clickable" use:tilt={{ max: 10 }} onclick={() => gotoManager({year, leagueTeamManagers, rosterID: third})} alt="3rd" />
 		<span class="label thirdLabel clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: third})}>{@html getNestedTeamNamesFromTeamManagers(leagueTeamManagers, year, third)}</span>
 	</div>
 	<div class="divisions">
@@ -364,14 +566,15 @@
 		{/each}
 	</div>
 
-		<!-- Toilet Bowl -->
+		<!-- Toilet Bowl — inverted/last-place treatment (real data only) -->
 	{#if toilet}
 		<div class="toiletParent">
-			
+
 			<img src="/toilet-banner.png" class="toilet-banner" alt="The Toilet Bowl" />
 
-			<div class="toiletBowl">
-				<img src="{getAvatarFromTeamManagers(leagueTeamManagers, toilet, year)}" class="toiletWinner clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: toilet})} alt="toilet bowl winner" />
+			<div class="toiletBowl trophyCard" use:tilt={{ max: 10 }} use:reveal={{ effect: (n) => { if(!reducedMotion()) { const el = n.querySelector('.toiletWinner'); if(el){ el.classList.remove('blitz-deflate'); void el.offsetWidth; el.classList.add('blitz-deflate'); } } } }}>
+				<span class="toiletBadge" aria-hidden="true">💩</span>
+				<img src="{getAvatarFromTeamManagers(leagueTeamManagers, toilet, year)}" class="toiletWinner cracked clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: toilet})} alt="toilet bowl winner" />
 				<img src="/toilet-bowl-2.png" class="toilet" alt="toilet bowl" />
 			</div>
 			<span class="genLabel clickable" onclick={() => gotoManager({year, leagueTeamManagers, rosterID: toilet})}>{@html getNestedTeamNamesFromTeamManagers(leagueTeamManagers, year, toilet)}</span>

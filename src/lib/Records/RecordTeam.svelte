@@ -1,7 +1,12 @@
 <script>
 	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers, renderManagerNames } from "$lib/utils/helperFunctions/universalFunctions";
+	import { reveal } from "$lib/utils/blitzFx";
 
     export let leagueTeamManagers, managerID = null, rosterID = null, year, compressed = false, points = null;
+    // Blitz: neon-underline swipe on the team name. `underlineColor` null => no
+    // colored underline (used for hall-of-shame / muted rows). The swipe fires
+    // once on scroll-in via use:reveal (reduced-motion safe, handled in blitz.css).
+    export let underlineColor = null;
 
     let user = null;
 
@@ -25,6 +30,11 @@
 
     .name {
         margin: auto 0;
+    }
+
+    /* inline-block so the neon-underline ::after spans only the name width */
+    .nameUnderline {
+        display: inline-block;
     }
 
     .managerNames {
@@ -68,14 +78,25 @@
         <img alt="team avatar" class="teamAvatar{compressed ? " compressed" : ""}" src="{getAvatarFromTeamManagers(leagueTeamManagers, rosterID, year)}" />
     {/if}
     <span class="name">
-        <div class="teamName">
-            {#if user}
-                {user.display_name}
-            {:else if rosterID}
-                {getTeamNameFromTeamManagers(leagueTeamManagers, rosterID, year)}
-                {points ? ` (${points})` : ""}
-            {/if}
-        </div>
+        {#if underlineColor}
+            <span class="teamName nameUnderline neon-underline" use:reveal style="--underline-color: {underlineColor};">
+                {#if user}
+                    {user.display_name}
+                {:else if rosterID}
+                    {getTeamNameFromTeamManagers(leagueTeamManagers, rosterID, year)}
+                    {points ? ` (${points})` : ""}
+                {/if}
+            </span>
+        {:else}
+            <div class="teamName">
+                {#if user}
+                    {user.display_name}
+                {:else if rosterID}
+                    {getTeamNameFromTeamManagers(leagueTeamManagers, rosterID, year)}
+                    {points ? ` (${points})` : ""}
+                {/if}
+            </div>
+        {/if}
         {#if !user}
             <div class="managerNames">
                 {renderManagerNames(leagueTeamManagers, rosterID, year)}

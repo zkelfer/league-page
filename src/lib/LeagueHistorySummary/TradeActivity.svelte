@@ -1,5 +1,6 @@
 <script>
     import { gotoManager } from '$lib/utils/helper';
+    import { reveal } from '$lib/utils/blitzFx';
 
     export let transactionTotals;
     export let leagueTeamManagers;
@@ -149,7 +150,7 @@
 </style>
 
 <div class="trade-activity">
-    <h3 class="section-title">Trade Activity</h3>
+    <h3 class="section-title blitz-glint" use:reveal>Trade Activity</h3>
 
     <div class="trade-content">
         <div class="top-traders">

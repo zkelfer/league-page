@@ -2,7 +2,7 @@
   import { waitForAll } from "$lib/utils/helper";
   import { getDynastyRankings } from "$lib/utils/helperFunctions/leaguePowerRankings";
   import BlitzLoading from "$lib/Blitz/BlitzLoading.svelte";
-  import { burst, countUp } from "$lib/utils/blitzFx";
+  import { burst, countUp, reveal } from "$lib/utils/blitzFx";
 
   export let playersData, playerValuesData;
 
@@ -27,6 +27,15 @@
   // burst() is a no-op under prefers-reduced-motion.
   const celebrate = (node, rank) => {
     if (rank === 1) setTimeout(() => burst({ y: 0.3, count: 90 }), 350);
+  };
+
+  // Reveal effect: flash a row's real 30-day value trend when it scrolls in.
+  // Green up-flash when the roster's net dynasty value is rising, red when
+  // falling — the trend IS real FantasyCalc data (no fabricated movement).
+  // .blitz-flash / .blitz-flash-red self-disable under reduced motion.
+  const flashTrend = (trend) => (node) => {
+    if (trend === 0) return;
+    node.classList.add(trend > 0 ? "blitz-flash" : "blitz-flash-red");
   };
 </script>
 
@@ -63,8 +72,13 @@
         </div>
 
         <div class="wrapper">
-          {#each rankings as team (team.rosterID)}
-            <div class="row" class:top={team.rank === 1} use:celebrate={team.rank}>
+          {#each rankings as team, i (team.rosterID)}
+            <div
+              class="row"
+              class:top={team.rank === 1}
+              use:celebrate={team.rank}
+              use:reveal={{ effect: flashTrend(team.trend), delay: i * 70 }}
+            >
               <div class="rank" class:rank-gold={team.rank === 1}>{team.rank}</div>
               {#if team.team?.avatar}
                 <img

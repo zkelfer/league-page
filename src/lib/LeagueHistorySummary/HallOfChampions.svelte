@@ -1,6 +1,8 @@
 <script>
     import { gotoManager } from '$lib/utils/helper';
     import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers, renderManagerNames } from '$lib/utils/helperFunctions/universalFunctions';
+    import { reveal } from '$lib/utils/blitzFx';
+    import Sticker from '$lib/Blitz/Sticker.svelte';
 
     export let podiums;
     export let leagueTeamManagers;
@@ -157,7 +159,7 @@
 </style>
 
 <div class="hall-of-champions">
-    <h3 class="section-title">Hall of Champions</h3>
+    <h3 class="section-title blitz-glint" use:reveal>Hall of Champions</h3>
 
     {#if championshipCounts.length > 0}
         <div class="champions-list">
@@ -182,6 +184,9 @@
                         <div class="team-name">
                             {leagueTeamManagers.users[champion.managerID]?.display_name ||
                              getTeamNameFromTeamManagers(leagueTeamManagers, champion.latestRosterID, champion.latestYear)}
+                            {#if ix === 0}
+                                <Sticker icon="👑" title="Most championships all-time" />
+                            {/if}
                         </div>
                         <div class="years">{champion.years.sort((a, b) => a - b).join(', ')}</div>
                     </div>

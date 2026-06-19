@@ -100,7 +100,7 @@
 <h6>{header}</h6>
 <div class="chartWrapper">
     <div class="barChart" >
-        {#each managerIDs as managerID, ix}
+        {#each managerIDs as managerID, ix (`${curGraph}-${managerID ?? rosterIDs[ix]}-${ix}`)}
             <Bar {leagueTeamManagers} {managerID} rosterID={rosterIDs[ix]} {xMin} {xMax} stat={stats[ix]} secondStat={secondStats[ix]} {year} label={labels.stat} color={colors[ix % colors.length]} />
         {/each}
     </div>

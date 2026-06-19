@@ -1,7 +1,29 @@
 <script>
   	import { getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+    import { reveal, TIMING } from '$lib/utils/blitzFx';
     import {Row, Cell } from '@smui/data-table';
     export let draftRow, draftType, row, reversalRound, previous=false, players, year, leagueTeamManagers;
+
+    // Pick number within the round, mirroring the display logic below, so we can
+    // flag the genuine first-overall pick (1.01) for the spotlight glint sweep.
+    function pickInRound(col) {
+        if (draftType == "snake" && !reversalRound) {
+            return row % 2 == 0 ? draftRow.length - col : col + 1;
+        }
+        if (draftType == "snake" && reversalRound) {
+            return ((row < reversalRound && row % 2 == 0) || (row >= reversalRound && row % 2 == 1))
+                ? draftRow.length - col
+                : col + 1;
+        }
+        if (!reversalRound || row < reversalRound) return col + 1;
+        return draftRow.length - col;
+    }
+    // The real first-overall pick: round 1, pick-in-round 1. (Auction has no
+    // pick order, so it never gets the spotlight.)
+    const isFirstOverall = (col) => draftType !== "auction" && row === 1 && pickInRound(col) === 1;
+
+    // Lightweight per-row "dealt card" flip-in, triggered once on reveal.
+    const dealIn = (n) => n.classList.add('deal-flip');
 </script>
 
 <style>
@@ -129,12 +151,32 @@
         color: var(--g111);
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
     }
+
+    /* "Dealt card" flip-in for a draft row, triggered once via use:reveal.
+       Transform-only + reserved row height (fixed td height) => no layout shift.
+       Gated by reduced-motion below so nothing animates and content stays put. */
+    @keyframes deal-flip {
+        0% { transform: perspective(700px) rotateX(-78deg); opacity: 0; }
+        60% { transform: perspective(700px) rotateX(8deg); opacity: 1; }
+        100% { transform: perspective(700px) rotateX(0); opacity: 1; }
+    }
+    :global(.draftCell.deal-flip) {
+        animation: deal-flip 0.45s cubic-bezier(0.2, 1, 0.3, 1) both;
+        transform-origin: top center;
+        backface-visibility: hidden;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :global(.draftCell.deal-flip) { animation: none !important; transform: none !important; opacity: 1 !important; }
+    }
 </style>
 
-<Row>
+<Row use={[[reveal, { threshold: 0.05, delay: Math.min(row, 12) * (TIMING.stagger / 3), effect: (n) => n.querySelectorAll('.draftCell').forEach(dealIn) }]]}>
     {#each draftRow as draftCol, col}
         {#if !previous || draftCol}
-            <Cell class="draftCell{draftCol ? ' changedHands' : ''}{previous ? ` prev${players[draftCol.player].pos}` : ''}">
+            <Cell
+                class="draftCell{draftCol ? ' changedHands' : ''}{previous ? ` prev${players[draftCol.player].pos}` : ''}{isFirstOverall(col) ? ' blitz-glint' : ''}"
+                use={isFirstOverall(col) ? [[reveal, { threshold: 0.05 }]] : []}
+            >
                 <span class="draftPos{previous ? "Prev" : ""}">
                     {#if draftType == "auction" && previous}
                         ${draftCol.amount}
