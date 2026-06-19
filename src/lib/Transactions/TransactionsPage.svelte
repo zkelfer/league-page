@@ -7,24 +7,11 @@
 	import Pagination from '../Pagination.svelte';
 	import { match } from 'fuzzyjs';
 	import { goto } from '$app/navigation';
-	import { getLeagueTransactions, loadPlayers, getWaiverGems } from '$lib/utils/helper';
+	import { getLeagueTransactions, loadPlayers } from '$lib/utils/helper';
 	import WaiverTransaction from './WaiverTransaction.svelte';
-	import WaiverGems from './WaiverGems.svelte';
 	import { reveal, TIMING } from '$lib/utils/blitzFx';
 
 	export let show, playersInfo, query, queryPage, transactions, stale, perPage, postUpdate=false, leagueTeamManagers;
-	// Extra data for the "Best Waiver Pickups of All Time" section (real-data only).
-	export let playerValues = null, rosters = null;
-
-	// Compute the waiver gems once data is available. getWaiverGems is pure and
-	// guards everything — missing data just yields empty lists (section hidden).
-	$: ({ gems, gotAway } = getWaiverGems({
-		transactionsData: transactions,
-		playerValues,
-		playersInfo: playersInfo?.players,
-		rosters,
-		leagueTeamManagers,
-	}));
 
 	// ── BLOCKBUSTER threshold (REAL DATA) ─────────────────────────────────────
 	// Each entry in a trade's `moves` array is one asset that changed hands
@@ -245,8 +232,6 @@
 </style>
 
 <div class="transactionsParent">
-	<WaiverGems {gems} {gotAway} {leagueTeamManagers} />
-
 	<div class="buttons {show == "trade" ? "" : "invis-buttons"}">
 		<Button class="{show == "trade" ? "disabled" : ""}" color="primary" onclick={() => setShow("trade")} variant="{show == "trade" ? "raised" : "outlined"}" touch>
 			<Label>Trades</Label>

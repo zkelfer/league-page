@@ -78,6 +78,11 @@ export const tabs = [
         dest: "/transactions",
       },
       {
+        icon: "diamond",
+        label: "Waiver Gems",
+        dest: "/waiver-gems",
+      },
+      {
         icon: "analytics",
         label: "Trade Review",
         dest: "/trade-review",
