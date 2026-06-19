@@ -2,8 +2,6 @@ import {
   getLeagueTransactions,
   loadPlayers,
   getLeagueTeamManagers,
-  getPlayerValues,
-  getLeagueRosters,
 } from "$lib/utils/helper";
 
 export async function load({ url, fetch }) {
@@ -15,9 +13,6 @@ export async function load({ url, fetch }) {
   const leagueTeamManagersData = getLeagueTeamManagers();
 
   const playersData = loadPlayers(fetch);
-  // Extra data for the "Best Waiver Pickups of All Time" section at the top.
-  const playerValuesData = getPlayerValues(fetch);
-  const rostersData = getLeagueRosters();
 
   const bannedValued = ["undefined"];
 
@@ -27,8 +22,6 @@ export async function load({ url, fetch }) {
     playersData,
     transactionsData,
     leagueTeamManagersData,
-    playerValuesData,
-    rostersData,
     page: 0,
   };
   if (show && (show == "trade" || show == "waiver" || show == "both")) {
