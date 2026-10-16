@@ -1,11 +1,11 @@
 <script>
-	import { tabs } from '$lib/utils/tabs';
+	import { tabs } from '#lib/utils/tabs';
 	import Tab, { Icon, Label } from '@smui/tab';
 	import List, { Item, Graphic, Text, Separator } from '@smui/list';
 	import TabBar from '@smui/tab-bar';
     import { page } from '$app/state';
 	import { goto, preloadData } from '$app/navigation';
-	import { enableBlog, managers } from '$lib/utils/leagueInfo';
+	import { enableBlog, managers } from '#lib/utils/leagueInfo';
 
 	let active = $state(tabs.find(tab => tab.dest == page.url.pathname || (tab.nest && tab.children.find(subTab => subTab.dest == page.url.pathname))));
 

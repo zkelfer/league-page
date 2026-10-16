@@ -1,5 +1,5 @@
 <script>
-    import { countUp } from "$lib/utils/blitzFx";
+    import { countUp } from "#lib/utils/blitzFx";
 
     export let sideOne, sideTwo, label, unit;
     // Opt-in count-up for the loud rivalry Head-to-Head numbers. When false the

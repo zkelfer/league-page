@@ -1,6 +1,6 @@
 <script>
   import { dev } from "$app/environment";
-  import { burst } from "$lib/utils/blitzFx";
+  import { burst } from "#lib/utils/blitzFx";
   import ProjectionBanner from "./ProjectionBanner.svelte";
   import ProjectedHero from "./ProjectedHero.svelte";
   import ScenarioSlider from "./ScenarioSlider.svelte";

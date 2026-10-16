@@ -2,7 +2,7 @@ import { getLeagueData } from './leagueData';
 import { getLeagueRosters } from './leagueRosters';
 import { waitForAll } from './multiPromise';
 import { get } from 'svelte/store';
-import { awards } from '$lib/stores';
+import { awards } from '#lib/stores';
 
 export const getAwards = async () => {
 	if(get(awards).length) {
@@ -86,7 +86,7 @@ const getPreviousLeagueData = async (previousSeasonID) => {
 	const [leagueRes, rostersData, losersRes, winnersRes] = await waitForAll(...resPromises).catch((err) => { console.error(err); });
 
 	if(!leagueRes.ok || !losersRes.ok || !winnersRes.ok) {
-		throw new Error(data);
+		throw new Error(`Failed to load league data for ${previousSeasonID}`);
 	}
 
 	const jsonPromises = [

@@ -1,5 +1,5 @@
 import { get } from "svelte/store";
-import { dynastyRankingsStore } from "$lib/stores";
+import { dynastyRankingsStore } from "#lib/stores";
 import { getLeagueRosters } from "./leagueRosters";
 import { getLeagueTeamManagers } from "./leagueTeamManagers";
 import { mapSleeperToFantasyCalc } from "./playerValues";

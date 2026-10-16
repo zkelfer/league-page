@@ -1,8 +1,8 @@
 <script>
     import LinearProgress from '@smui/linear-progress';
-    import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
-    import TradeReview from '$lib/TradeReview/index.svelte';
-    import { waitForAll } from '$lib/utils/helper';
+    import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
+    import TradeReview from '#lib/TradeReview/index.svelte';
+    import { waitForAll } from '#lib/utils/helper';
 
     export let data;
     const { transactionsData, playersData, leagueTeamManagersData, draftsData, playerValuesData, selectedManager, selectedSeason } = data;

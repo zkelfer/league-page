@@ -1,6 +1,6 @@
 <script>
-    import { gotoManager } from '$lib/utils/helper';
-    import { reveal } from '$lib/utils/blitzFx';
+    import { gotoManager } from '#lib/utils/helper';
+    import { reveal } from '#lib/utils/blitzFx';
 
     export let transactionTotals;
     export let leagueTeamManagers;

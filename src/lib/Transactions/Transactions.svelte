@@ -1,9 +1,9 @@
 <script>
 	import { goto } from '$app/navigation';
-	import { getLeagueTransactions, getLeagueTeamManagers, loadPlayers, waitForAll } from '$lib/utils/helper';
+	import { getLeagueTransactions, getLeagueTeamManagers, loadPlayers, waitForAll } from '#lib/utils/helper';
 	import LinearProgress from '@smui/linear-progress';
 	import { onMount } from 'svelte';
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
 	import TradeTransaction from './TradeTransaction.svelte';
 	import WaiverTransaction from './WaiverTransaction.svelte';
 

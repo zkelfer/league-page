@@ -1,7 +1,7 @@
 <script>
-    import {round} from '$lib/utils/helper'
-	import { getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import { reveal, countUp, TIMING } from '$lib/utils/blitzFx';
+    import {round} from '#lib/utils/helper'
+	import { getTeamFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+	import { reveal, countUp, TIMING } from '#lib/utils/blitzFx';
 
     export let matchup, players, active, ix, displayWeek, expandOverride=false, matchupWeek, leagueTeamManagers, year, week=null;
 

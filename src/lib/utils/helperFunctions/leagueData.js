@@ -1,6 +1,6 @@
 import { get } from "svelte/store";
-import { leagueData } from "$lib/stores";
-import { leagueID } from "$lib/utils/leagueInfo";
+import { leagueData } from "#lib/stores";
+import { leagueID } from "#lib/utils/leagueInfo";
 
 // Dedupe concurrent fetches for the same league id (single-flight). Many
 // helpers ask for league data at once; without this they each fire a request.

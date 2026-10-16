@@ -1,5 +1,5 @@
 <script>
-  import { DynastyRankings } from "$lib/components";
+  import { DynastyRankings } from "#lib/components";
 
   export let data;
   const { playersData, playerValuesData } = data;

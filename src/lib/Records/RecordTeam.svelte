@@ -1,6 +1,6 @@
 <script>
-	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers, renderManagerNames } from "$lib/utils/helperFunctions/universalFunctions";
-	import { reveal } from "$lib/utils/blitzFx";
+	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers, renderManagerNames } from "#lib/utils/helperFunctions/universalFunctions";
+	import { reveal } from "#lib/utils/blitzFx";
 
     export let leagueTeamManagers, managerID = null, rosterID = null, year, compressed = false, points = null;
     // Blitz: neon-underline swipe on the team name. `underlineColor` null => no

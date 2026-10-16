@@ -4,7 +4,7 @@
 	// Render this ONLY when the caller has real data to celebrate:
 	//   🔥 fire  = active streak     💀 skull = bench tragedy / low score
 	//   👑 crown = current #1
-	import { reveal } from '$lib/utils/blitzFx';
+	import { reveal } from '#lib/utils/blitzFx';
 
 	export let icon = '';
 	export let title = '';

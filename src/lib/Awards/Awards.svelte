@@ -1,7 +1,7 @@
 <script>
-    import { gotoManager } from '$lib/utils/helper';
-	import { getAvatarFromTeamManagers, getNestedTeamNamesFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import { reveal, tilt, burst, confettiRain, screenShake, reducedMotion, BLITZ_COLORS } from '$lib/utils/blitzFx';
+    import { gotoManager } from '#lib/utils/helper';
+	import { getAvatarFromTeamManagers, getNestedTeamNamesFromTeamManagers, getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+	import { reveal, tilt, burst, confettiRain, screenShake, reducedMotion, BLITZ_COLORS } from '#lib/utils/blitzFx';
 
 	export let podium, leagueTeamManagers;
 	// reigning champ = most recent season's podium (set by +page.svelte). Only this

@@ -1,10 +1,10 @@
 <script>
-    import { leagueName, round } from '$lib/utils/helper';
-	import { getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import { reveal, BLITZ_COLORS, TIMING } from '$lib/utils/blitzFx';
+    import { leagueName, round } from '#lib/utils/helper';
+	import { getTeamFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+	import { reveal, BLITZ_COLORS, TIMING } from '#lib/utils/blitzFx';
   	import DataTable, { Head, Body, Row, Cell } from '@smui/data-table';
 	import LinearProgress from '@smui/linear-progress';
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
     import { onMount } from 'svelte';
     import Standing from './Standing.svelte';
 

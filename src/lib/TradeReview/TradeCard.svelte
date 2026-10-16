@@ -1,7 +1,7 @@
 <script>
-    import { gotoManager } from '$lib/utils/helper';
-    import { getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-    import { getLoserGrade } from '$lib/utils/helperFunctions/tradeAnalysis';
+    import { gotoManager } from '#lib/utils/helper';
+    import { getTeamFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+    import { getLoserGrade } from '#lib/utils/helperFunctions/tradeAnalysis';
 
     export let trade, leagueTeamManagers, playersInfo;
     export let showHindsight = false;

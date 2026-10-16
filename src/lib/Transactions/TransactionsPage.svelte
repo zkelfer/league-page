@@ -7,9 +7,9 @@
 	import Pagination from '../Pagination.svelte';
 	import { match } from 'fuzzyjs';
 	import { goto } from '$app/navigation';
-	import { getLeagueTransactions, loadPlayers } from '$lib/utils/helper';
+	import { getLeagueTransactions, loadPlayers } from '#lib/utils/helper';
 	import WaiverTransaction from './WaiverTransaction.svelte';
-	import { reveal, TIMING } from '$lib/utils/blitzFx';
+	import { reveal, TIMING } from '#lib/utils/blitzFx';
 
 	export let show, playersInfo, query, queryPage, transactions, stale, perPage, postUpdate=false, leagueTeamManagers;
 

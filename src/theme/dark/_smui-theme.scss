@@ -1,9 +1,9 @@
 @use 'sass:color';
 
-@use '@material/theme/color-palette';
+@use '@smui/common/theme/color-palette';
 
 // NFL Blitz — storm-sky arcade theme (DEFAULT)
-@use '@material/theme/index' as theme with (
+@use '@smui/common/theme/index' as theme with (
   $primary: #FF8A00,
   $secondary: #3CE0FF,
   $surface: #1d0b33,
@@ -12,10 +12,10 @@
 );
 
 // Import all the styles for the classes.
-@use '@material/typography/mdc-typography';
+@use '@smui/common/typography/mdc-typography';
 
 // Import the mixins.
-@use '@material/typography/index' as typography;
+@use '@smui/common/typography/index' as typography;
 
 :root {
   /* ===== Blitz design tokens (dark / default) ===== */

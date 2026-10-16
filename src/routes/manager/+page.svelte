@@ -1,7 +1,7 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
-    import {Manager} from '$lib/components';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
+    import {Manager} from '#lib/components';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 

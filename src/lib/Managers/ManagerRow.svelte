@@ -1,7 +1,7 @@
 <script>
     import { goto } from "$app/navigation";
-	import { getDatesActive, getRosterIDFromManagerID, getTeamNameFromTeamManagers } from "$lib/utils/helperFunctions/universalFunctions";
-    import {dynasty} from "$lib/utils/leagueInfo"
+	import { getDatesActive, getRosterIDFromManagerID, getTeamNameFromTeamManagers } from "#lib/utils/helperFunctions/universalFunctions";
+    import {dynasty} from "#lib/utils/leagueInfo"
 
     export let manager, leagueTeamManagers, key;
 

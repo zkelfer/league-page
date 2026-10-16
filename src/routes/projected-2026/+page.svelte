@@ -1,5 +1,5 @@
 <script>
-  import Projected from "$lib/Projected/index.svelte";
+  import Projected from "#lib/Projected/index.svelte";
 
   export let data;
   const { projection } = data;

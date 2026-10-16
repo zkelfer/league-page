@@ -1,8 +1,8 @@
 <script>
 	import { Row, Cell } from '@smui/data-table';
-	import { reveal, TIMING } from '$lib/utils/blitzFx';
-	import { getGradeColor, formatValue } from '$lib/utils/helperFunctions/draftAnalysis';
-	import { getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+	import { reveal, TIMING } from '#lib/utils/blitzFx';
+	import { getGradeColor, formatValue } from '#lib/utils/helperFunctions/draftAnalysis';
+	import { getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
 
 	export let roundPicks;
 	export let row;

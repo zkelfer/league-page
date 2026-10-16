@@ -1,5 +1,5 @@
 <script>
-	import { Drafts } from '$lib/components';
+	import { Drafts } from '#lib/components';
 
     export let data;
     const {upcomingDraftData, previousDraftsData, leagueTeamManagersData, playersData, playerValuesData} = data;

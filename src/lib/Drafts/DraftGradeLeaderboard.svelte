@@ -1,8 +1,8 @@
 <script>
 	import DataTable, { Head, Body, Row, Cell } from '@smui/data-table';
-	import { getGradeColor, formatValue } from '$lib/utils/helperFunctions/draftAnalysis';
-	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import { gotoManager } from '$lib/utils/helper';
+	import { getGradeColor, formatValue } from '#lib/utils/helperFunctions/draftAnalysis';
+	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+	import { gotoManager } from '#lib/utils/helper';
 
 	export let managerStats;
 	export let leagueTeamManagers;

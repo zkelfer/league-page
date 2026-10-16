@@ -1,9 +1,9 @@
 import { getLeagueData } from './leagueData';
-import { leagueID } from '$lib/utils/leagueInfo';
+import { leagueID } from '#lib/utils/leagueInfo';
 import { getNflState } from './nflState';
 import { waitForAll } from './multiPromise';
 import { get } from 'svelte/store';
-import {transactionsStore} from '$lib/stores';
+import {transactionsStore} from '#lib/stores';
 import { browser } from '$app/environment';
 import { getLeagueTeamManagers } from './leagueTeamManagers';
 

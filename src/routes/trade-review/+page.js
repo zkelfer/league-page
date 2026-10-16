@@ -1,5 +1,5 @@
-import { getLeagueTransactions, loadPlayers, getLeagueTeamManagers, getPreviousDrafts } from '$lib/utils/helper';
-import { getPlayerValues } from '$lib/utils/helperFunctions/playerValues';
+import { getLeagueTransactions, loadPlayers, getLeagueTeamManagers, getPreviousDrafts } from '#lib/utils/helper';
+import { getPlayerValues } from '#lib/utils/helperFunctions/playerValues';
 
 export async function load({ url, fetch }) {
     const manager = url?.searchParams?.get('manager');

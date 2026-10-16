@@ -1,9 +1,9 @@
 @use 'sass:color';
 
-@use '@material/theme/color-palette';
+@use '@smui/common/theme/color-palette';
 
 // NFL Blitz — light counterpart (legible lavender)
-@use '@material/theme/index' as theme with (
+@use '@smui/common/theme/index' as theme with (
   $primary: #b1006b,
   $secondary: #6a1fb0,
   $surface: #ffffff,
@@ -12,10 +12,10 @@
 );
 
 // Import all the styles for the classes.
-@use '@material/typography/mdc-typography';
+@use '@smui/common/typography/mdc-typography';
 
 // Import the mixins.
-@use '@material/typography/index' as typography;
+@use '@smui/common/typography/index' as typography;
 
 :root {
   /* ===== Blitz design tokens (light) ===== */

@@ -1,5 +1,5 @@
 import { get } from 'svelte/store';
-import {nflState} from '$lib/stores';
+import {nflState} from '#lib/stores';
 
 export const getNflState = async () => {
 	if(get(nflState).season) {

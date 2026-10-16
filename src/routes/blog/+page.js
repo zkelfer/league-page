@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { enableBlog, getBlogPosts, getLeagueTeamManagers } from '$lib/utils/helper';
+import { enableBlog, getBlogPosts, getLeagueTeamManagers } from '#lib/utils/helper';
 
 export function load({ url, fetch }) {
     // Blog is disabled — the nav hides the tab, but guard direct visits too

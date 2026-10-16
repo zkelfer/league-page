@@ -1,6 +1,6 @@
 <script>
   import { createEventDispatcher } from "svelte";
-  import { burst } from "$lib/utils/blitzFx";
+  import { burst } from "#lib/utils/blitzFx";
 
   export let scenarios = [];
   export let activeIndex = 0;

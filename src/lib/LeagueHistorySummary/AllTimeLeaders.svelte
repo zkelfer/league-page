@@ -1,8 +1,8 @@
 <script>
-    import { gotoManager, round } from '$lib/utils/helper';
-    import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-    import { reveal, countUp } from '$lib/utils/blitzFx';
-    import Sticker from '$lib/Blitz/Sticker.svelte';
+    import { gotoManager, round } from '#lib/utils/helper';
+    import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+    import { reveal, countUp } from '#lib/utils/blitzFx';
+    import Sticker from '#lib/Blitz/Sticker.svelte';
 
     export let recordsData;
     export let leagueTeamManagers;

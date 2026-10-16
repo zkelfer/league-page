@@ -1,6 +1,6 @@
 <script>
-  	import { getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-    import { reveal, TIMING } from '$lib/utils/blitzFx';
+  	import { getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+    import { reveal, TIMING } from '#lib/utils/blitzFx';
     import {Row, Cell } from '@smui/data-table';
     export let draftRow, draftType, row, reversalRound, previous=false, players, year, leagueTeamManagers;
 
@@ -203,7 +203,7 @@
                 {#if previous}
                     <div class="playerAvatar" style="{players[draftCol.player].pos == "DEF" ? `background-image: url(https://sleepercdn.com/images/team_logos/nfl/${draftCol.player.toLowerCase()}.png)` : `background-image: url(https://sleepercdn.com/content/nfl/players/thumb/${draftCol.player}.jpg), url(https://sleepercdn.com/images/v2/icons/player_default.webp)`}" />
                     <br />
-                    <div class="name">{`${players[draftCol.player].fn} ${players[draftCol.player].ln}`}{players[draftCol.player].pos == "DEF" ? "" : ` (${players[draftCol.player].t})`}</div>
+                    <div class="name">{`${players[draftCol.player].fn} ${players[draftCol.player].ln}`}{players[draftCol.player].pos == "DEF" ? "" : ` (${players[draftCol.player].t || "FA"})`}</div>
                 {/if}
             </Cell>
         {/if}

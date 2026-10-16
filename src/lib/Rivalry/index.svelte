@@ -1,15 +1,15 @@
 <script>
-	import Matchup from "$lib/Matchups/Matchup.svelte";
-	import TradeTransaction from "$lib/Transactions/TradeTransaction.svelte";
-	import { getLeagueRecords, getLeagueTransactions, getRivalryMatchups, loadPlayers, round } from "$lib/utils/helper";
-	import { getRosterIDFromManagerIDAndYear } from "$lib/utils/helperFunctions/universalFunctions";
+	import Matchup from "#lib/Matchups/Matchup.svelte";
+	import TradeTransaction from "#lib/Transactions/TradeTransaction.svelte";
+	import { getLeagueRecords, getLeagueTransactions, getRivalryMatchups, loadPlayers, round } from "#lib/utils/helper";
+	import { getRosterIDFromManagerIDAndYear } from "#lib/utils/helperFunctions/universalFunctions";
 	import LinearProgress from '@smui/linear-progress';
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
 	import { onMount } from "svelte";
 	import ComparissonBar from "./ComparissonBar.svelte";
 	import ManagerSelectors from "./ManagerSelectors.svelte";
 	import RivalryControls from "./RivalryControls.svelte";
-	import { reveal } from "$lib/utils/blitzFx";
+	import { reveal } from "#lib/utils/blitzFx";
 
 	export let leagueTeamManagers, playersInfo, transactionsInfo, recordsInfo, playerOne, playerTwo;
 

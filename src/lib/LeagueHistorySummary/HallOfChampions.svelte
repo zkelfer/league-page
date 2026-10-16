@@ -1,8 +1,8 @@
 <script>
-    import { gotoManager } from '$lib/utils/helper';
-    import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers, renderManagerNames } from '$lib/utils/helperFunctions/universalFunctions';
-    import { reveal } from '$lib/utils/blitzFx';
-    import Sticker from '$lib/Blitz/Sticker.svelte';
+    import { gotoManager } from '#lib/utils/helper';
+    import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers, renderManagerNames } from '#lib/utils/helperFunctions/universalFunctions';
+    import { reveal } from '#lib/utils/blitzFx';
+    import Sticker from '#lib/Blitz/Sticker.svelte';
 
     export let podiums;
     export let leagueTeamManagers;

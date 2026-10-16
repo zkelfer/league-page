@@ -1,5 +1,5 @@
 <script>
-	import { getGradeColor } from '$lib/utils/helperFunctions/draftAnalysis';
+	import { getGradeColor } from '#lib/utils/helperFunctions/draftAnalysis';
 </script>
 
 <style>
