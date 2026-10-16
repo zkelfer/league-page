@@ -23,6 +23,21 @@ export const tabs = [
         label: "Standings",
         dest: "/standings",
       },
+      {
+        icon: "percent",
+        label: "Playoff Odds",
+        dest: "/playoff-odds",
+      },
+      {
+        icon: "newspaper",
+        label: "Weekly Recap",
+        dest: "/recap",
+      },
+      {
+        icon: "casino",
+        label: "Luck Index",
+        dest: "/luck",
+      },
     ],
   },
   {
@@ -97,7 +112,7 @@ export const tabs = [
   },
   {
     icon: "casino",
-    label: "Projected '26",
+    label: "Preseason '26",
     dest: "/projected-2026",
     key: "projected_2026",
   },
