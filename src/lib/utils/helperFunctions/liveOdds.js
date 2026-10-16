@@ -1,4 +1,5 @@
-import { getSeasonWeeks, pairsForWeek } from "./seasonWeeks";
+import { getSeasonWeeks } from "./seasonWeeks";
+import { pairsForWeek } from "#lib/utils/stats/core.js";
 import { seededBracket } from "#lib/utils/projection/engine.js";
 
 // mulberry32 — same seeded PRNG the preseason simulator uses, so a given set of

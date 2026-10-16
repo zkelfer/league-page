@@ -3,22 +3,15 @@ import { seasonWeeksStore } from "#lib/stores";
 import { leagueID } from "#lib/utils/leagueInfo";
 import { getLeagueData } from "./leagueData";
 import { waitForAll } from "./multiPromise";
+import { normalizeSeason, pairsForWeek } from "#lib/utils/stats/core.js";
+
+export { pairsForWeek };
 
 /**
- * Raw per-week regular-season matchups for ONE season, normalized and cached.
- * Shared by the luck index, live playoff odds and weekly recap so the whole
- * site fetches each season's weeks at most once.
- *
- * A week is `completed` once Sleeper has scored it: every week of a finished
- * season, otherwise weeks <= settings.last_scored_leg (the in-progress week has
- * partial points and must not count).
- *
- * @returns {Promise<null | {
- *   leagueID, year, regLen, completedWeeks, playoffTeams, rosterPositions,
- *   rosterIDs: number[],
- *   weeks: Array<{ week, completed, teams: Array<{ rosterID, matchupID, points,
- *     starters, startersPoints, playersPoints, players }> }>
- * }>}
+ * Raw per-week regular-season matchups for ONE season, normalized (see
+ * normalizeSeason in stats/core.js) and cached. Shared by the luck index, live
+ * playoff odds and weekly recap so the whole site fetches each season's weeks
+ * at most once.
  */
 export const getSeasonWeeks = async (queryLeagueID = leagueID) => {
   const cached = get(seasonWeeksStore)[queryLeagueID];
@@ -30,14 +23,6 @@ export const getSeasonWeeks = async (queryLeagueID = leagueID) => {
   if (!leagueData?.settings) return null;
 
   const regLen = (leagueData.settings.playoff_week_start || 15) - 1;
-  const finished = ["complete", "post_season"].includes(leagueData.status);
-  const notStarted = leagueData.status === "pre_draft" || leagueData.status === "drafting";
-  const completedWeeks = notStarted
-    ? 0
-    : finished
-      ? regLen
-      : Math.min(regLen, leagueData.settings.last_scored_leg || 0);
-
   const weekPromises = [];
   for (let w = 1; w <= regLen; w++) {
     weekPromises.push(
@@ -55,35 +40,7 @@ export const getSeasonWeeks = async (queryLeagueID = leagueID) => {
     console.error(err);
   });
 
-  const rosterIDs = new Set();
-  const weeks = (weeksRaw || []).map((raw, i) => {
-    const week = i + 1;
-    const teams = (raw || []).map((m) => {
-      rosterIDs.add(m.roster_id);
-      return {
-        rosterID: m.roster_id,
-        matchupID: m.matchup_id,
-        points: m.points || 0,
-        starters: m.starters || [],
-        startersPoints: m.starters_points || [],
-        playersPoints: m.players_points || {},
-        players: m.players || [],
-      };
-    });
-    return { week, completed: week <= completedWeeks, teams };
-  });
-
-  const season = {
-    leagueID: queryLeagueID,
-    year: parseInt(leagueData.season),
-    regLen,
-    completedWeeks,
-    playoffTeams: leagueData.settings.playoff_teams || 6,
-    rosterPositions: leagueData.roster_positions || [],
-    previousLeagueID: leagueData.previous_league_id,
-    rosterIDs: [...rosterIDs].sort((a, b) => a - b),
-    weeks,
-  };
+  const season = normalizeSeason({ ...leagueData, league_id: queryLeagueID }, weeksRaw);
 
   seasonWeeksStore.update((s) => {
     s[queryLeagueID] = season;
@@ -106,17 +63,4 @@ export const getAllSeasonWeeks = async () => {
     cur = season.previousLeagueID;
   }
   return seasons;
-};
-
-/**
- * Group a week's teams into head-to-head pairs by matchup_id.
- * @returns {Array<[team, team]>}
- */
-export const pairsForWeek = (weekObj) => {
-  const groups = {};
-  for (const t of weekObj?.teams || []) {
-    if (t.matchupID == null) continue;
-    (groups[t.matchupID] ||= []).push(t);
-  }
-  return Object.values(groups).filter((g) => g.length === 2);
 };

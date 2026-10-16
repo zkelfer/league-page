@@ -1,0 +1,64 @@
+name: weekly-refresh
+
+# Every Tuesday after Monday Night Football: write the AI recap for the week
+# that just finished and ship it. Live stats (odds, luck, recap awards) are
+# computed in the browser from Sleeper and need no refresh; this job only adds
+# the written recap. Commits straight to master after lint + build pass.
+on:
+  schedule:
+    - cron: '0 14 * * 2' # Tue 14:00 UTC
+  workflow_dispatch:
+    inputs:
+      week:
+        description: 'Week to (re)write (default: latest completed)'
+        required: false
+      force:
+        description: 'Overwrite an existing recap'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - id: recap
+        run: |
+          args=()
+          [[ "$WEEK" =~ ^[0-9]+$ ]] && args+=(--week "$WEEK")
+          [ "$FORCE" = "true" ] && args+=(--force)
+          node scripts/weekly-refresh.mjs "${args[@]}"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          WEEK: ${{ inputs.week }}
+          FORCE: ${{ inputs.force }}
+
+      - name: Verify the site still builds
+        if: steps.recap.outputs.wrote == 'true'
+        run: npm run lint && npm run build
+
+      - name: Commit and push
+        if: steps.recap.outputs.wrote == 'true'
+        run: |
+          # Vercel (Hobby, private repo) only deploys commits authored by the
+          # repo owner, so author the commit as zkelfer; the bot is the committer.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/data/recaps
+          git commit -m "Weekly recap: week ${{ steps.recap.outputs.week }}" \
+            --author "zkelfer <122319582+zkelfer@users.noreply.github.com>"
+          git push
