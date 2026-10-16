@@ -1,0 +1,47 @@
+name: dependabot-automerge
+
+# Merge Dependabot minor/patch PRs after the `ci` workflow passes on them.
+# (Private repo on the free plan: no branch protection, so we gate on the CI
+# run ourselves instead of relying on `gh pr merge --auto`.) Majors stay open.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Merge if minor/patch
+        run: |
+          pr=$(gh pr list --head "$BRANCH" --state open --json number,headRefOid,title \
+                 --jq ".[] | select(.headRefOid == \"$HEAD_SHA\")")
+          [ -z "$pr" ] && { echo "No open PR at $HEAD_SHA"; exit 0; }
+          num=$(jq -r .number <<<"$pr"); title=$(jq -r .title <<<"$pr")
+          # Grouped minor/patch PRs are titled "Bump the minor-and-patch group ..." or
+          # "Bump the actions group ..."; single bumps say "from X.y.z to X.y'.z'".
+          if grep -qE 'minor-and-patch group|actions group' <<<"$title"; then
+            ok=1
+          else
+            from=$(grep -oE 'from [0-9]+' <<<"$title" | grep -oE '[0-9]+')
+            to=$(grep -oE ' to [0-9]+' <<<"$title" | grep -oE '[0-9]+')
+            [ -n "$from" ] && [ "$from" = "$to" ] && ok=1 || ok=0
+          fi
+          if [ "$ok" = 1 ]; then
+            gh pr merge "$num" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+          else
+            echo "PR #$num looks like a major bump; leaving it for review: $title"
+          fi
