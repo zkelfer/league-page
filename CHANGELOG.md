@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-10-16
+
+### Added
+
+- **Playoff Odds** (`/playoff-odds`, plus a compact table on Standings): 10,000 simulations of the real remaining schedule and playoffs, with playoff, bye, title and toilet-bowl odds and remaining strength of schedule.
+- **Weekly Recap** (`/recap`): high/low score, blowout, nail-biter, points left on the bench (true optimal lineup), luckiest win and unluckiest loss, player of the week, best pickup, strength of schedule and manager tendencies.
+- **Luck Index** (`/luck`): all-play records, expected wins and luck for this season, plus the luckiest and unluckiest seasons in league history.
+- Automation: CI (lint + build), weekly Dependabot with auto-merge for minor/patch bumps. Everything new is computed live in the browser, with no AI or API keys involved.
+
+### Changed
+
+- Upgraded to SvelteKit 3, Vite 8, SMUI 9, adapter-vercel 7, contentful 11, contentful-management 12 and @vercel/analytics 2. Kit config moved into `vite.config.js`; `$lib` imports are now `#lib`.
+- "Projected '26" tab renamed "Preseason '26".
+
+### Fixed
+
+- `npm run lint` works again (ESLint 9 flat config).
+- Power rankings graph: `contnue` typo could throw on players missing from the dictionary.
+- Brackets: the Eighth-Finals round label never showed (duplicate `case 3`).
+- Drafts: players without an NFL team showed "(undefined)"; now "(FA)".
+- Awards: the error path referenced an undefined variable.
+- Blog comments: the API response now returns the sanitized comment.
+
 ## [2.5.1] - 2025-02-11
 
 ### Fixed

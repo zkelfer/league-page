@@ -63,6 +63,10 @@ import {
 } from "./helperFunctions/draftAnalysis";
 import { getDynastyRankings } from "./helperFunctions/leaguePowerRankings";
 import { getHeadToHead } from "./helperFunctions/headToHead";
+import { getSeasonWeeks, getAllSeasonWeeks } from "./helperFunctions/seasonWeeks";
+import { computeAllPlay, getLuckIndex } from "./helperFunctions/allPlay";
+import { simulateLiveOdds, getLiveOdds } from "./helperFunctions/liveOdds";
+import { getWeeklyRecap, optimalPoints } from "./helperFunctions/weeklyRecap";
 import { getProjectedStandings } from "./helperFunctions/draftProjection";
 import { getWaiverGems } from "./helperFunctions/waiverGems";
 
@@ -121,4 +125,12 @@ export {
   getHeadToHead,
   getProjectedStandings,
   getWaiverGems,
+  getSeasonWeeks,
+  getAllSeasonWeeks,
+  computeAllPlay,
+  getLuckIndex,
+  simulateLiveOdds,
+  getLiveOdds,
+  getWeeklyRecap,
+  optimalPoints,
 };

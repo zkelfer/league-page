@@ -18,3 +18,4 @@ export const standingsStore = writable({});
 export const playerValuesStore = writable({});
 export const dynastyRankingsStore = writable({});
 export const headToHeadStore = writable({});
+export const seasonWeeksStore = writable({});
