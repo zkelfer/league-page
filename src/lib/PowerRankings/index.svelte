@@ -1,8 +1,8 @@
 <script>
-    import {getNflState, getLeagueRosters, getLeagueTeamManagers, waitForAll, loadPlayers, getLeagueData} from '$lib/utils/helper';
+    import {getNflState, getLeagueRosters, getLeagueTeamManagers, waitForAll, loadPlayers, getLeagueData} from '#lib/utils/helper';
     import PowerRankingsDisplay from './PowerRankingsDisplay.svelte';
     import LinearProgress from '@smui/linear-progress';
-    import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
+    import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
 
     const helperPromises = waitForAll(
         getNflState(),

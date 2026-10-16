@@ -1,6 +1,6 @@
-import { leagueID } from "$lib/utils/leagueInfo";
+import { leagueID } from "#lib/utils/leagueInfo";
 import { get } from "svelte/store";
-import { rostersStore } from "$lib/stores";
+import { rostersStore } from "#lib/stores";
 
 // Dedupe concurrent roster fetches per league id (single-flight).
 const inFlight = {};

@@ -6,8 +6,8 @@
 	// REAL DATA ONLY — every row is a real waiver/FA add (from digested Sleeper
 	// transactions) joined to a real current FantasyCalc value, computed in
 	// getWaiverGems. NO confetti/burst on this page (owner cut confetti).
-	import { gotoManager } from '$lib/utils/helper';
-	import { reveal, countUp, BLITZ_COLORS, TIMING } from '$lib/utils/blitzFx';
+	import { gotoManager } from '#lib/utils/helper';
+	import { reveal, countUp, BLITZ_COLORS, TIMING } from '#lib/utils/blitzFx';
 
 	export let gems = [];
 	export let gotAway = [];

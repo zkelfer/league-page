@@ -1,11 +1,11 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
-	import { getNflState, leagueName, getAwards, getLeagueTeamManagers, managers, gotoManager, enableBlog, waitForAll } from '$lib/utils/helper';
-	import { Transactions, PowerRankings, HomePost, LeagueHistorySummary } from '$lib/components';
-	import { getAvatarFromTeamManagers, getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import BlitzHero from '$lib/Blitz/BlitzHero.svelte';
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
-	import Sticker from '$lib/Blitz/Sticker.svelte';
+	import { getNflState, leagueName, getAwards, getLeagueTeamManagers, managers, gotoManager, enableBlog, waitForAll } from '#lib/utils/helper';
+	import { Transactions, PowerRankings, HomePost, LeagueHistorySummary } from '#lib/components';
+	import { getAvatarFromTeamManagers, getTeamFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+	import BlitzHero from '#lib/Blitz/BlitzHero.svelte';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
+	import Sticker from '#lib/Blitz/Sticker.svelte';
 
     const nflState = getNflState();
     const podiumsData = getAwards();

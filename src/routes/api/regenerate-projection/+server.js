@@ -6,8 +6,8 @@ import { dev } from "$app/environment";
 import { env } from "$env/dynamic/private";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { buildProjectionJSON } from "$lib/utils/projection/pipeline.js";
-import { leagueID } from "$lib/utils/leagueInfo.js";
+import { buildProjectionJSON } from "#lib/utils/projection/pipeline.js";
+import { leagueID } from "#lib/utils/leagueInfo.js";
 
 const read = (rel) =>
   existsSync(resolve(process.cwd(), rel))

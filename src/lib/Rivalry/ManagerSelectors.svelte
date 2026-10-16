@@ -1,7 +1,7 @@
 <script>
 	import { goto } from "$app/navigation";
-	import { getTeamData } from "$lib/utils/helperFunctions/universalFunctions";
-	import { reveal, burst, screenShake } from "$lib/utils/blitzFx";
+	import { getTeamData } from "#lib/utils/helperFunctions/universalFunctions";
+	import { reveal, burst, screenShake } from "#lib/utils/blitzFx";
 
     export let playerOne, playerTwo, leagueTeamManagers;
 

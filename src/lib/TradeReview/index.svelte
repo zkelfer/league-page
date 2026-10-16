@@ -4,7 +4,7 @@
     import TradeCard from './TradeCard.svelte';
     import ManagerSummary from './ManagerSummary.svelte';
     import Pagination from '../Pagination.svelte';
-    import { analyzeAllTrades, analyzeTradeWithHindsight } from '$lib/utils/helperFunctions/tradeAnalysis';
+    import { analyzeAllTrades, analyzeTradeWithHindsight } from '#lib/utils/helperFunctions/tradeAnalysis';
     import { goto } from '$app/navigation';
 
     export let transactions, playersInfo, playerValues, drafts, leagueTeamManagers, selectedManager, selectedSeason;

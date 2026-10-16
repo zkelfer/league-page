@@ -1,7 +1,7 @@
 <script>
-    import { gotoManager, round } from '$lib/utils/helper';
-    import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-    import { reveal } from '$lib/utils/blitzFx';
+    import { gotoManager, round } from '#lib/utils/helper';
+    import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+    import { reveal } from '#lib/utils/blitzFx';
 
     export let recordsData;
     export let leagueTeamManagers;

@@ -1,9 +1,9 @@
 <script>
 	import DataTable, { Head, Body, Row, Cell } from '@smui/data-table';
 	import GradedDraftRow from './GradedDraftRow.svelte';
-	import { gotoManager } from '$lib/utils/helper';
-	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import { getGradeColor, formatValue, getDraftName, getDraftTypeDisplay } from '$lib/utils/helperFunctions/draftAnalysis';
+	import { gotoManager } from '#lib/utils/helper';
+	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+	import { getGradeColor, formatValue, getDraftName, getDraftTypeDisplay } from '#lib/utils/helperFunctions/draftAnalysis';
 
 	export let analyzedDraft;
 	export let leagueTeamManagers;

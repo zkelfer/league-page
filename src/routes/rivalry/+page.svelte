@@ -1,7 +1,7 @@
 <script>
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
-	import { Rivalry, HeadToHead } from '$lib/components'
-	import { waitForAll } from '$lib/utils/helper';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
+	import { Rivalry, HeadToHead } from '#lib/components'
+	import { waitForAll } from '#lib/utils/helper';
 
 	export let data;
 	const {

@@ -1,13 +1,13 @@
 <!-- __layout.svelte -->
 <script>
-	import { Nav, Footer } from "$lib/components"
+	import { Nav, Footer } from "#lib/components"
     import { dev, browser } from '$app/environment';
-    import { injectAnalytics } from '@vercel/analytics/sveltekit';
+    import { inject } from '@vercel/analytics';
     import { onMount, onDestroy } from 'svelte';
     import { afterNavigate } from '$app/navigation';
-    import { reducedMotion, initKonami, TIMING } from '$lib/utils/blitzFx';
+    import { reducedMotion, initKonami, TIMING } from '#lib/utils/blitzFx';
 
-    injectAnalytics({ mode: dev ? 'development' : 'production' });
+    if (browser) inject({ mode: dev ? 'development' : 'production', framework: 'sveltekit' });
 
     let wipeEl;
     let firstNav = true;

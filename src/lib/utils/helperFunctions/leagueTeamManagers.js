@@ -1,6 +1,6 @@
-import { leagueID, managers } from '$lib/utils/leagueInfo';
+import { leagueID, managers } from '#lib/utils/leagueInfo';
 import { get } from 'svelte/store';
-import { teamManagersStore } from '$lib/stores';
+import { teamManagersStore } from '#lib/stores';
 import { waitForAll } from './multiPromise';
 import { getManagers, getTeamData } from './universalFunctions';
 import { getLeagueData } from './leagueData';

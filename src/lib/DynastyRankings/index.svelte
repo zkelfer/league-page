@@ -1,8 +1,8 @@
 <script>
-  import { waitForAll } from "$lib/utils/helper";
-  import { getDynastyRankings } from "$lib/utils/helperFunctions/leaguePowerRankings";
-  import BlitzLoading from "$lib/Blitz/BlitzLoading.svelte";
-  import { burst, countUp, reveal } from "$lib/utils/blitzFx";
+  import { waitForAll } from "#lib/utils/helper";
+  import { getDynastyRankings } from "#lib/utils/helperFunctions/leaguePowerRankings";
+  import BlitzLoading from "#lib/Blitz/BlitzLoading.svelte";
+  import { burst, countUp, reveal } from "#lib/utils/blitzFx";
 
   export let playersData, playerValuesData;
 

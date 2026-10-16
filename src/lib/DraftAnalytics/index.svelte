@@ -1,11 +1,11 @@
 <script>
-	import { waitForAll } from '$lib/utils/helper';
+	import { waitForAll } from '#lib/utils/helper';
 	import LinearProgress from '@smui/linear-progress';
 	import DraftFacts from '../Drafts/DraftFacts.svelte';
 	import DraftMethodology from '../Drafts/DraftMethodology.svelte';
 	import ManagerPerformance from './ManagerPerformance.svelte';
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
-	import { analyzeAllDrafts } from '$lib/utils/helperFunctions/draftAnalysis';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
+	import { analyzeAllDrafts } from '#lib/utils/helperFunctions/draftAnalysis';
 
 	export let previousDraftsData, leagueTeamManagersData, playersData, playerValuesData;
 

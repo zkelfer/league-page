@@ -1,7 +1,7 @@
 import { waitForAll } from "./multiPromise";
 import { get } from "svelte/store";
-import { news } from "$lib/stores";
-import { dynasty } from "$lib/utils/leagueInfo";
+import { news } from "#lib/stores";
+import { dynasty } from "#lib/utils/leagueInfo";
 
 const REDDIT_DYNASTY = "https://www.reddit.com/r/DynastyFF/new.json";
 const REDDIT_FANTASY = "https://www.reddit.com/r/fantasyfootball/new.json";
@@ -124,7 +124,6 @@ function decodeHTML(str) {
       /*eslint no-cond-assign: 0*/
     } else if ((match = entityCode.match(/^#x([\da-fA-F]+)$/))) {
       return String.fromCharCode(parseInt(match[1], 16));
-      /*eslint no-cond-assign: 0*/
     } else if ((match = entityCode.match(/^#(\d+)$/))) {
       return String.fromCharCode(~~match[1]);
     } else {

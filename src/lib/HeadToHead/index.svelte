@@ -1,8 +1,8 @@
 <script>
   import LinearProgress from "@smui/linear-progress";
-  import BlitzLoading from "$lib/Blitz/BlitzLoading.svelte";
+  import BlitzLoading from "#lib/Blitz/BlitzLoading.svelte";
   import { goto } from "$app/navigation";
-  import { reveal } from "$lib/utils/blitzFx";
+  import { reveal } from "#lib/utils/blitzFx";
 
   export let headToHeadData;
 

@@ -1,7 +1,7 @@
 <script>
 	import { goto } from '$app/navigation';
-    import { managers } from '$lib/utils/helper';
-	import { tabs } from '$lib/utils/tabs';
+    import { managers } from '#lib/utils/helper';
+	import { tabs } from '#lib/utils/tabs';
 	import { onMount } from 'svelte';
 
 	let outOfDate = false;

@@ -1,4 +1,4 @@
-import { getPreviousDrafts, getLeagueTeamManagers, loadPlayers, getPlayerValues } from '$lib/utils/helper';
+import { getPreviousDrafts, getLeagueTeamManagers, loadPlayers, getPlayerValues } from '#lib/utils/helper';
 
 export async function load({ fetch }) {
     const previousDraftsData = getPreviousDrafts();

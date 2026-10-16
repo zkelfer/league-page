@@ -1,7 +1,7 @@
 <script>
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
-	import WaiverGems from '$lib/WaiverGems/index.svelte';
-	import { waitForAll, getWaiverGems } from '$lib/utils/helper';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
+	import WaiverGems from '#lib/WaiverGems/index.svelte';
+	import { waitForAll, getWaiverGems } from '#lib/utils/helper';
 
 	export let data;
 	const { transactionsData, playersData, leagueTeamManagersData, playerValuesData, rostersData } = data;

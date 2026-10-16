@@ -1,8 +1,8 @@
 <script>
 	import { onMount } from 'svelte';
-	import { getAwards, getLeagueTeamManagers, getLeagueTransactions, getPlayerValues } from '$lib/utils/helper';
-	import { getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import { burst } from '$lib/utils/blitzFx';
+	import { getAwards, getLeagueTeamManagers, getLeagueTransactions, getPlayerValues } from '#lib/utils/helper';
+	import { getTeamFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+	import { burst } from '#lib/utils/blitzFx';
 
 	export let leagueName;
 	export let intro = '';

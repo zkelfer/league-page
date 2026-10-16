@@ -3,11 +3,11 @@
   import LinearProgress from "@smui/linear-progress";
   import { onMount } from "svelte";
   import DraftRow from "./DraftRow.svelte";
-  import { gotoManager } from "$lib/utils/helper";
+  import { gotoManager } from "#lib/utils/helper";
   import {
     getAvatarFromTeamManagers,
     getTeamNameFromTeamManagers,
-  } from "$lib/utils/helperFunctions/universalFunctions";
+  } from "#lib/utils/helperFunctions/universalFunctions";
 
   export let draftData,
     leagueTeamManagers,

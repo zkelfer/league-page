@@ -1,7 +1,7 @@
 <script>
 	import LinearProgress from '@smui/linear-progress';
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
-	import { News, Resources } from '$lib/components';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
+	import { News, Resources } from '#lib/components';
 
 	export let data;
 	const articlesData = data.articlesData;

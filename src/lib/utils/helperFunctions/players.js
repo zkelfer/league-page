@@ -1,5 +1,5 @@
 import { get } from "svelte/store";
-import { players } from "$lib/stores";
+import { players } from "#lib/stores";
 import { browser } from "$app/environment";
 
 export const loadPlayers = async (servFetch, refresh = false) => {

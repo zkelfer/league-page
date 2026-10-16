@@ -1,8 +1,8 @@
 <script>
-	import { gotoManager } from '$lib/utils/helper';
-	import { getTeamFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+	import { gotoManager } from '#lib/utils/helper';
+	import { getTeamFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
 	import TransactionMove from './TransactionMove.svelte';
-	import { reveal } from '$lib/utils/blitzFx';
+	import { reveal } from '#lib/utils/blitzFx';
 
 	export let transaction, players, leagueTeamManagers, blockbuster = false, revealDelay = 0;
 

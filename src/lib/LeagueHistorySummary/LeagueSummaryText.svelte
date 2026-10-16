@@ -1,5 +1,5 @@
 <script>
-    import { round } from '$lib/utils/helper';
+    import { round } from '#lib/utils/helper';
 
     export let podiums;
     export let recordsData;

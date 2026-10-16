@@ -4,7 +4,7 @@ import {
   getLeagueTeamManagers,
   getPlayerValues,
   getLeagueRosters,
-} from "$lib/utils/helper";
+} from "#lib/utils/helper";
 
 // "Best Waiver Pickups of All Time" — its own dedicated page. Loads the same
 // real data the gems computation needs: all-time digested transactions, the

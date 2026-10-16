@@ -4,7 +4,7 @@ import {
   getLeagueTeamManagers,
   loadPlayers,
   getPlayerValues,
-} from "$lib/utils/helper";
+} from "#lib/utils/helper";
 
 export async function load({ fetch }) {
   // Kick off players first so the upcoming-draft projection can reuse the same

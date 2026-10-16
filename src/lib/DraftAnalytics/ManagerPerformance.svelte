@@ -1,7 +1,7 @@
 <script>
-	import { getGradeColor, formatValue, getDraftName } from '$lib/utils/helperFunctions/draftAnalysis';
-	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
-	import { gotoManager } from '$lib/utils/helper';
+	import { getGradeColor, formatValue, getDraftName } from '#lib/utils/helperFunctions/draftAnalysis';
+	import { getAvatarFromTeamManagers, getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
+	import { gotoManager } from '#lib/utils/helper';
 
 	export let analyzedDrafts;
 	export let managerStats;

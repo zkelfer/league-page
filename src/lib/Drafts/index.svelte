@@ -1,16 +1,16 @@
 <script>
-  import { waitForAll } from "$lib/utils/helper";
+  import { waitForAll } from "#lib/utils/helper";
   import LinearProgress from "@smui/linear-progress";
   import Button, { Label } from "@smui/button";
   import Draft from "./Draft.svelte";
   import GradedDraft from "./GradedDraft.svelte";
   import DraftGradeLeaderboard from "./DraftGradeLeaderboard.svelte";
   import DraftMethodology from "./DraftMethodology.svelte";
-  import BlitzLoading from "$lib/Blitz/BlitzLoading.svelte";
+  import BlitzLoading from "#lib/Blitz/BlitzLoading.svelte";
   import {
     analyzeAllDrafts,
     getDraftName,
-  } from "$lib/utils/helperFunctions/draftAnalysis";
+  } from "#lib/utils/helperFunctions/draftAnalysis";
 
   export let upcomingDraftData,
     previousDraftsData,

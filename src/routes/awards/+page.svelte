@@ -1,8 +1,8 @@
 <script>
-	import { Awards } from '$lib/components'
-	import { waitForAll } from '$lib/utils/helper';
+	import { Awards } from '#lib/components'
+	import { waitForAll } from '#lib/utils/helper';
 	import LinearProgress from '@smui/linear-progress';
-	import BlitzLoading from '$lib/Blitz/BlitzLoading.svelte';
+	import BlitzLoading from '#lib/Blitz/BlitzLoading.svelte';
 
     export let data;
     const {awardsData, teamManagersData} = data;

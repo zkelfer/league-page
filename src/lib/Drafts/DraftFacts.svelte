@@ -1,6 +1,6 @@
 <script>
-	import { getGradeColor, formatValue, getDraftName } from '$lib/utils/helperFunctions/draftAnalysis';
-	import { getTeamNameFromTeamManagers } from '$lib/utils/helperFunctions/universalFunctions';
+	import { getGradeColor, formatValue, getDraftName } from '#lib/utils/helperFunctions/draftAnalysis';
+	import { getTeamNameFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
 
 	export let draftFacts;
 	export let leagueTeamManagers;

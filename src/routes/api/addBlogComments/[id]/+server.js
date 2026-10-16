@@ -1,26 +1,22 @@
-import contentful from 'contentful-management'
+import { createClient } from 'contentful-management';
 import { json, error } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 
-import { getLeagueTeamManagers } from "$lib/utils/helper";
+import { getLeagueTeamManagers } from "#lib/utils/helper";
 
 const lang = "en-US";
 
 export async function POST({request, params}) {
-    const client = contentful.createClient({
-        // This is the access token for this space. Normally you get the token in the Contentful web app
-        accessToken: env.CONTENTFUL_ACCESS_TOKEN,
-    });
-    const space = await client.getSpace(env.CONTENTFUL_SPACE)
-        .catch(e => {
-            console.error(e);
-            throw error(500, "Problem getting contentful space");
-        });
-    const environment = await space.getEnvironment('master')
-        .catch(e => {
-            console.error(e);
-            throw error(500, "Problem getting contentful environment");
-        });
+    const client = createClient(
+        {
+            // This is the access token for this space. Normally you get the token in the Contentful web app
+            accessToken: env.CONTENTFUL_ACCESS_TOKEN,
+        },
+        {
+            type: 'plain',
+            defaults: { spaceId: env.CONTENTFUL_SPACE, environmentId: 'master' },
+        }
+    );
 
     const authorID = params.id;
     const {comment, postID} = await request.json();
@@ -53,13 +49,13 @@ export async function POST({request, params}) {
     fields.comment[lang] = sanitizedComment;
     fields.author[lang] = author;
 
-    const newComment = await environment.createEntry('blog_comment', {fields})
+    const draft = await client.entry.create({contentTypeId: 'blog_comment'}, {fields})
         .catch(e => {
             console.error(e);
             throw error(500, "Problem adding comment");
         });
 
-    await newComment.publish()
+    const newComment = await client.entry.publish({entryId: draft.sys.id}, draft)
         .catch((e) => {
             console.error(e);
             throw error(500, "Problem publishing comment");
@@ -67,7 +63,7 @@ export async function POST({request, params}) {
 
     // remove lang constraint
     newComment.fields.blogID = postID;
-    newComment.fields.comment = comment;
+    newComment.fields.comment = sanitizedComment;
     newComment.fields.author = author;
 
     return json(newComment);

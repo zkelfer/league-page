@@ -1,7 +1,7 @@
 import { get } from "svelte/store";
-import { playerValuesStore } from "$lib/stores";
+import { playerValuesStore } from "#lib/stores";
 import { browser } from "$app/environment";
-import { dynasty } from "$lib/utils/leagueInfo";
+import { dynasty } from "#lib/utils/leagueInfo";
 import { getLeagueData } from "./leagueData";
 
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
