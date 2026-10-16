@@ -1,7 +1,7 @@
 // ============================================================================
-// Pure stat math shared by the site (via helperFunctions/*) and Node scripts
-// (scripts/weekly-refresh.mjs). No imports, no stores, no fetch — keep it that
-// way so the weekly GitHub Action can import it without a bundler.
+// Pure stat math behind the luck index, playoff odds and weekly recap (wrapped
+// by helperFunctions/*). No imports, no stores, no fetch — keep it that way so
+// it stays easy to test and can run in plain Node without a bundler.
 // ============================================================================
 
 /**

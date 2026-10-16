@@ -39,7 +39,6 @@ Each season is a **separate Sleeper league**, linked by `previous_league_id`. He
   - `seasonWeeks.js` — one cached fetch of every season's regular-season weeks (`getSeasonWeeks`, `getAllSeasonWeeks`); shared by the three below
   - `allPlay.js` — Luck Index (`getLuckIndex`) · `liveOdds.js` — in-season playoff odds Monte Carlo (`getLiveOdds`, reuses `projection/engine.js` `seededBracket`) · `weeklyRecap.js` — `getWeeklyRecap`
 - `src/lib/utils/stats/core.js` — **pure** stat math (`normalizeSeason`, `pairsForWeek`, `computeAllPlay`, `optimalPoints`, `buildWeeklyRecap`). No imports/stores/fetch so plain Node scripts can import it; keep it that way.
-- `src/lib/data/recaps/<year>-wkNN.json` — AI-written weekly recaps (headline + paragraphs), written by `scripts/weekly-refresh.mjs`; `/recap` shows one when present, else a template write-up.
 
 ## Live stats pages
 `/playoff-odds` (compact table also on `/standings`), `/recap?week=N`, `/luck` — all computed in the browser from Sleeper on each visit, so they never need a data refresh. A week counts as "completed" once Sleeper has scored it (`settings.last_scored_leg`); the in-progress week is excluded. The `/projected-2026` tab ("Preseason '26") is the frozen preseason sim.
@@ -47,8 +46,7 @@ Each season is a **separate Sleeper league**, linked by `previous_league_id`. He
 ## Automation (`.github/`)
 - `ci.yml` — `npm ci`, `npm run lint`, `npm run build` on PRs and pushes to master.
 - `dependabot.yml` + `dependabot-automerge.yml` — weekly updates; minor/patch PRs squash-merge after `ci` passes (gated on the CI run, since the repo has no branch protection on the free plan). Majors wait for review.
-- `weekly-refresh.yml` — Tuesdays 14:00 UTC (+ manual `workflow_dispatch` with `week`/`force`): runs `scripts/weekly-refresh.mjs` (needs the `ANTHROPIC_API_KEY` repo secret; no-op without it or in the offseason), lints + builds, commits the recap straight to master.
-- **Vercel only deploys commits authored by `zkelfer`** (Hobby plan, private repo). Use the GitHub noreply email `122319582+zkelfer@users.noreply.github.com` (this repo's `git config user.email`); bot jobs set `--author` to it. Dependabot-authored merges ship with the next owner-authored commit.
+- **Vercel only deploys commits authored by `zkelfer`** (Hobby plan, private repo). Use the GitHub noreply email `122319582+zkelfer@users.noreply.github.com` (this repo's `git config user.email`); use it for any bot that pushes. Dependabot-authored merges ship with the next owner-authored commit.
 
 ## Adding a new page (established pattern)
 1. `src/routes/<name>/+page.js` — `load({fetch})` returns getter promises (see `routes/drafts/+page.js`).
@@ -60,7 +58,6 @@ Each season is a **separate Sleeper league**, linked by `previous_league_id`. He
 
 ## Commands
 - `npm run dev` — local dev · `npm run build` — prod build · `npm run lint` — eslint (flat config, `eslint.config.js`; legacy issues are warnings, CI fails on errors only) · `npm run format` — prettier write (the codebase is not prettier-formatted yet, so don't run it repo-wide in a feature PR).
-- `node scripts/weekly-refresh.mjs [--week N] [--force]` — write an AI recap locally (needs `ANTHROPIC_API_KEY`).
 - Node 22 (nvm default in WSL); Vite 8 needs Node ≥ 20.19.
 
 ## Gotchas

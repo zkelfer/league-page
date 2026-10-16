@@ -7,9 +7,9 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - **Playoff Odds** (`/playoff-odds`, plus a compact table on Standings): 10,000 simulations of the real remaining schedule and playoffs, with playoff, bye, title and toilet-bowl odds and remaining strength of schedule.
-- **Weekly Recap** (`/recap`): high/low score, blowout, nail-biter, points left on the bench (true optimal lineup), luckiest win and unluckiest loss, player of the week, best pickup, strength of schedule and manager tendencies. Shows an AI-written recap when the weekly job has produced one.
+- **Weekly Recap** (`/recap`): high/low score, blowout, nail-biter, points left on the bench (true optimal lineup), luckiest win and unluckiest loss, player of the week, best pickup, strength of schedule and manager tendencies.
 - **Luck Index** (`/luck`): all-play records, expected wins and luck for this season, plus the luckiest and unluckiest seasons in league history.
-- Automation: CI (lint + build), weekly Dependabot with auto-merge for minor/patch bumps, and a Tuesday job that writes and ships the AI recap.
+- Automation: CI (lint + build), weekly Dependabot with auto-merge for minor/patch bumps. Everything new is computed live in the browser, with no AI or API keys involved.
 
 ### Changed
 

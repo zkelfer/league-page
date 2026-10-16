@@ -1,18 +1,12 @@
 <script>
 	// Weekly Recap — auto-built from Sleeper every visit: awards, scoreboard,
-	// strength of schedule and manager tendencies. If the weekly-refresh job has
-	// written an AI recap for this week (src/lib/data/recaps/<year>-wkNN.json),
-	// it's shown on top; otherwise a template write-up built from the same facts.
+	// strength of schedule and manager tendencies, with a short write-up
+	// generated from the same facts.
 	import { gotoManager } from '#lib/utils/helper';
 	import { getAvatarFromTeamManagers, getTeamFromTeamManagers } from '#lib/utils/helperFunctions/universalFunctions';
 	import { reveal } from '#lib/utils/blitzFx';
 
 	let { recap, teamManagers } = $props();
-
-	const aiRecaps = import.meta.glob('/src/lib/data/recaps/*.json', { eager: true, import: 'default' });
-	const ai = $derived(
-		aiRecaps[`/src/lib/data/recaps/${recap.year}-wk${String(recap.week).padStart(2, '0')}.json`] || null,
-	);
 
 	const name = (rid) => {
 		try {
@@ -112,17 +106,8 @@
 		padding: 14px 18px;
 		line-height: 1.55;
 	}
-	.story h5 {
-		margin: 0 0 6px;
-		font-size: 1.1em;
-	}
 	.story p {
 		margin: 6px 0;
-	}
-	.byline {
-		color: var(--text-muted, #888);
-		font-size: 0.75em;
-		font-style: italic;
 	}
 	.grid {
 		display: grid;
@@ -218,15 +203,7 @@
 	</nav>
 
 	<div class="story">
-		{#if ai}
-			<h5>{ai.headline}</h5>
-			{#each ai.paragraphs || [] as p}
-				<p>{p}</p>
-			{/each}
-			<p class="byline">Written by the league's AI beat reporter from this week's Sleeper data.</p>
-		{:else}
-			<p>{summary}</p>
-		{/if}
+		<p>{summary}</p>
 	</div>
 
 	<div class="grid">
