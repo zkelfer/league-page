@@ -65,7 +65,7 @@
 		"@vercel/analytics": "^2.0.1",
 		"canvas-confetti": "^1.9.4",
 		"contentful": "^11.12.10",
-		"contentful-management": "^12.19.2",
+		"contentful-management": "^12.19.3",
 		"fast-xml-parser": "^4.2.5",
 		"fuzzyjs": "^5.0.1"
 	},
@@ -95,7 +95,7 @@
 		"prettier-plugin-svelte": "^3.5.2",
 		"smui-theme": "^9.0.6",
 		"svelte": "^5.57.2",
-		"vite": "^8.3.4"
+		"vite": "^8.3.5"
 	},
 	"overrides": {
 		"@vercel/analytics": {
