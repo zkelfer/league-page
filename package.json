@@ -66,7 +66,7 @@
 		"canvas-confetti": "^1.9.4",
 		"contentful": "^11.12.10",
 		"contentful-management": "^12.20.0",
-		"fast-xml-parser": "^4.2.5",
+		"fast-xml-parser": "^5.11.2",
 		"fuzzyjs": "^5.0.1"
 	},
 	"devDependencies": {
