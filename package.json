@@ -65,7 +65,7 @@
 		"@vercel/analytics": "^2.0.1",
 		"canvas-confetti": "^1.9.4",
 		"contentful": "^11.12.10",
-		"contentful-management": "^12.20.0",
+		"contentful-management": "^12.21.0",
 		"fast-xml-parser": "^4.2.5",
 		"fuzzyjs": "^5.0.1"
 	},
@@ -83,19 +83,19 @@
 		"@smui/tab": "^9.0.6",
 		"@smui/tab-bar": "^9.0.6",
 		"@smui/textfield": "^9.0.6",
-		"@sveltejs/adapter-node": "^6.0.1",
-		"@sveltejs/adapter-vercel": "^7.0.2",
-		"@sveltejs/kit": "^3.1.1",
+		"@sveltejs/adapter-node": "^6.0.2",
+		"@sveltejs/adapter-vercel": "^7.0.3",
+		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"eslint": "^9.39.5",
 		"eslint-config-prettier": "^10.1.8",
-		"eslint-plugin-svelte": "^3.24.0",
+		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.14.0",
-		"prettier": "^3.9.10",
+		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^3.5.2",
 		"smui-theme": "^9.0.6",
 		"svelte": "^5.57.3",
-		"vite": "^8.3.6"
+		"vite": "^8.3.8"
 	},
 	"overrides": {
 		"@vercel/analytics": {
