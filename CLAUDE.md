@@ -60,6 +60,9 @@ Each season is a **separate Sleeper league**, linked by `previous_league_id`. He
 - `npm run dev` — local dev · `npm run build` — prod build · `npm run lint` — eslint (flat config, `eslint.config.js`; legacy issues are warnings, CI fails on errors only) · `npm run format` — prettier write (the codebase is not prettier-formatted yet, so don't run it repo-wide in a feature PR).
 - Node 22 (nvm default in WSL); Vite 8 needs Node ≥ 20.19.
 
+### Testing
+There is **no automated test suite** — no `test` script in `package.json`, no vitest/jest/playwright. Don't go looking for a runner; there isn't one. The real verification gate is what `ci.yml` actually runs on PRs and pushes to master: `npm ci` → `npm run lint` → `npm run build` (lint uses the flat config, CI fails on errors only — legacy issues are warnings). For UI changes, verify manually with `npm run dev` against live Sleeper data; there's no fixture/mock layer, so every page fetches live on visit.
+
 ## Gotchas
 - **Errors are swallowed**: helpers use `.catch((err) => console.error(err))`, so on a failed fetch `res`/`data` can be `undefined` and code reading `.rosters`/`.json()` may throw at render. Guard new code; fail soft (return empty shape).
 - **playerValues cache**: 24h localStorage cache; `JSON.parse` of cached values should be guarded (treat parse failure as a miss).
